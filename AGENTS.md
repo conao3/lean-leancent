@@ -30,14 +30,21 @@ Run `nix develop -c make check` and `nix build` before committing.
   check fails, then runs the runtime cases.
 - `nix build` runs `lake build --wfail` and `lake test`; `nix run` runs the test driver.
 - `nix flake check` checks formatting with nixfmt.
+- `make test-parity-lean`: builds `leancents_parity` (`ParityMain.lean`) and evaluates all 42
+  shared JSON cases in `bindings/parity-cases.json` directly against `LeanCents.Bindings`.
 - Bindings workflow (inside `nix develop .#bindings`, which provides Lean 4, `leanfran`, Node.js/npm,
-  Python 3/`uv`, Rust/Cargo, Go, and GCC; first run needs network access for pinned registries):
+  TypeScript (`tsc`), Python 3/`uv`, Rust/Cargo, Go, and GCC; first run needs network access for
+  pinned registries):
   - `make bootstrap-bindings`: installs pinned TypeScript (`npm ci` from `package-lock.json`) and
     Python (`uv sync --frozen --no-install-project` from `uv.lock`) dependencies.
-  - `make test-bindings`: runs `bootstrap-bindings`, then parity tests and examples in all four
-    languages (`cargo --locked` and `go -mod=readonly` enforce `Cargo.lock` and `go.sum`).
+  - `make test-bindings`: runs `bootstrap-bindings`, TypeScript `tsc --noEmit`, parity tests, and
+    examples in all four languages (`cargo --locked` and `go -mod=readonly` enforce `Cargo.lock`
+    and `go.sum`).
   - `make check-generate`: runs `leanfran generate` and fails on either modified or untracked files
     under the generated directories. Do not hand-edit generated files.
+  - `make test-consumers`: runs `scripts/test-consumers.sh` to build local packages and verify fresh
+    external consumers for Lean (Lake path dependency), TypeScript (npm tarball + `tsc`), Python
+    (wheel), Rust (Cargo path dependency), and Go (local module `replace`).
 
 ## Proof scope
 
@@ -61,6 +68,8 @@ Proved for every amount and every positive divisor:
   stay non-negative, and zero weights receive `0`.
 - `Money.allocate?_nil`, `Money.allocate?_zero_sum`: the checked version rejects empty and
   all-zero weight lists.
+- `Money.percent_neg`, `Money.percent_error`, `Money.percent_one_hundred`, `Money.percent_100`:
+  percentage sign symmetry, nearest-unit rounding bound in scaled integers, and 100% identity.
 
 These properties are also tested in `Tests/Cases.lean` and `Tests/Static.lean`.
 
@@ -71,17 +80,18 @@ A separate Lake package in `audit/` runs [leanassay](https://github.com/conao3/l
 `audit/lake-manifest.json`, keeping the core library free of external dependencies) via
 `nix develop -c make audit` (`lake -d audit build --wfail`):
 
-- `Money.divRound`, `Money.split`, and `Money.allocate` carry their arithmetic/branching logic
-  directly in their public bodies so `#assay` mutates the real implementations while all
-  zero-divisor helpers (`roundNat`, `roundInt`, `splitNat`, `splitInt`, `allocGo`, `allocNat`,
-  `allocInt`) remain `private`.
-- All three `#assay` commands live in a single module (`audit/Audit.lean`) with
+- `Money.divRound`, `Money.split`, `Money.allocate`, and `Money.percent` carry their
+  arithmetic/branching logic directly in their public bodies so `#assay` mutates the real
+  implementations while all zero-divisor helpers (`roundNat`, `roundInt`, `splitNat`, `splitInt`,
+  `allocGo`, `allocNat`, `allocInt`) remain `private`.
+- All four `#assay` commands live in a single module (`audit/Audit.lean`) with
   `set_option assay.failOnHole true` so derived `Repr`/`DecidableEq`/`Arbitrary`/`Shrinkable`
   instances are generated once without cross-file clashes.
-- Results: 76 mutants total (0 holes, 0 untested, 0 timed out):
+- Results: 84 mutants total (77 killed, 0 holes, 0 untested, 0 timed out):
   - `Money.divRound`: 50 mutants (47 killed, 2 equivalent, 1 stillborn)
   - `Money.split`: 15 mutants (15 killed)
   - `Money.allocate`: 11 mutants (11 killed)
+  - `Money.percent`: 8 mutants (4 killed, 0 equivalent, 4 stillborn)
 - Three proved theorems (`Money.split_nonneg`, `Money.length_allocate`, `Money.allocate_nonneg`)
   are omitted from the `using` lists because they hold structurally for every generated body edit
   and would trigger leanassay's zero-kill warning under `--wfail`.

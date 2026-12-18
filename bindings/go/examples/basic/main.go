@@ -4,36 +4,49 @@ import (
 	"fmt"
 	"math/big"
 
-	lc "github.com/conao3/lean-leancents/bindings/go/generated/leancents"
+	leancents "github.com/conao3/lean-leancents/bindings/go"
 )
 
 func main() {
-	m, err := lc.Usd(big.NewInt(10))
+	tenCents, err := leancents.Usd(big.NewInt(10))
 	if err != nil {
 		panic(err)
 	}
-	ws := []*big.Int{
-		big.NewInt(1), big.NewInt(1), big.NewInt(1), big.NewInt(1), big.NewInt(1),
-		big.NewInt(1), big.NewInt(1), big.NewInt(1), big.NewInt(1), big.NewInt(91),
+	rawWeights := []int64{1, 1, 1, 1, 1, 1, 1, 1, 1, 91}
+	weights := make([]*big.Int, len(rawWeights))
+	for i, w := range rawWeights {
+		weights[i] = big.NewInt(w)
 	}
-	shares, err := lc.AllocateQ(m, ws)
+	shares, err := leancents.Allocate(tenCents, weights)
 	if err != nil || shares == nil {
-		panic(err)
+		panic("unexpected allocation error")
 	}
-	out := make([]string, len(*shares))
-	for i, s := range *shares {
-		out[i], err = lc.Format(s)
+	formatted := make([]string, len(*shares))
+	for i, p := range *shares {
+		formatted[i], err = leancents.Format(p)
 		if err != nil {
 			panic(err)
 		}
 	}
-	fmt.Println("allocate $0.10 by [1..1, 91]:", out)
+	fmt.Printf("allocate $0.10 by [1..1, 91]: %v\n", formatted)
 
-	two, _ := lc.Usd(big.NewInt(200))
-	rate, _ := lc.MkRate(big.NewInt(825), big.NewInt(2))
-	taxEven, _ := lc.Percent(two, rate, lc.LeanCentsRoundingModeHalfEven())
-	taxUp, _ := lc.Percent(two, rate, lc.LeanCentsRoundingModeHalfUp())
-	fEven, _ := lc.Format(taxEven)
-	fUp, _ := lc.Format(taxUp)
-	fmt.Printf("8.25%% of $2.00: halfEven=%s, halfUp=%s\n", fEven, fUp)
+	twoDollars, err := leancents.Usd(big.NewInt(200))
+	if err != nil {
+		panic(err)
+	}
+	taxRate, err := leancents.MkRate(big.NewInt(825), big.NewInt(2))
+	if err != nil {
+		panic(err)
+	}
+	taxEven, err := leancents.Percent(twoDollars, taxRate, leancents.HalfEven())
+	if err != nil {
+		panic(err)
+	}
+	taxUp, err := leancents.Percent(twoDollars, taxRate, leancents.HalfUp())
+	if err != nil {
+		panic(err)
+	}
+	sEven, _ := leancents.Format(taxEven)
+	sUp, _ := leancents.Format(taxUp)
+	fmt.Printf("8.25%% of $2.00: halfEven=%s, halfUp=%s\n", sEven, sUp)
 }

@@ -1,7 +1,10 @@
 /.lake/
 /audit/.lake/
 /bindings/typescript/node_modules/
+/bindings/typescript/dist/
+/bindings/typescript/*.tgz
 /bindings/python/.venv/
+/bindings/python/dist/
 **/__pycache__/
 /bindings/rust/target/
 /build/

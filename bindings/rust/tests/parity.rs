@@ -1,4 +1,4 @@
-use leancents_rust::generated::leancents as lc;
+use leancents::generated::leancents as lc;
 use leanfran::runtime as rt;
 use serde::Deserialize;
 

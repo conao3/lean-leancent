@@ -1,29 +1,22 @@
-use leancents_rust::generated::leancents as lc;
-use leanfran::runtime as rt;
+use leancents::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
 
 fn main() {
-    let weights: Vec<rt::Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91]
+    let ten_cents = usd(Int::from(10));
+    let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91]
         .into_iter()
-        .map(rt::Nat::from)
+        .map(Nat::from)
         .collect();
-    let shares = lc::allocate_q(lc::usd(rt::Int::from(10)), weights).expect("positive weights");
-    let formatted: Vec<String> = shares.into_iter().map(lc::format).collect();
+    let shares = allocate(ten_cents, weights).expect("valid allocation");
+    let formatted: Vec<String> = shares.into_iter().map(format).collect();
     println!("allocate $0.10 by [1..1, 91]: {formatted:?}");
 
-    let rate = lc::mk_rate(rt::Nat::from(825_u64), rt::Nat::from(2_u64));
-    let tax_even = lc::percent(
-        lc::usd(rt::Int::from(200)),
-        rate.clone(),
-        lc::LeanCentsRoundingMode::HalfEven,
-    );
-    let tax_up = lc::percent(
-        lc::usd(rt::Int::from(200)),
-        rate,
-        lc::LeanCentsRoundingMode::HalfUp,
-    );
+    let two_dollars = usd(Int::from(200));
+    let tax_rate = mk_rate(Nat::from(825_u64), Nat::from(2_u64));
+    let tax_even = percent(two_dollars.clone(), tax_rate.clone(), RoundingMode::HalfEven);
+    let tax_up = percent(two_dollars, tax_rate, RoundingMode::HalfUp);
     println!(
         "8.25% of $2.00: halfEven={}, halfUp={}",
-        lc::format(tax_even),
-        lc::format(tax_up)
+        format(tax_even),
+        format(tax_up)
     );
 }

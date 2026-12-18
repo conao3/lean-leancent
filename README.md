@@ -12,9 +12,11 @@
 </p>
 
 <p align="center">
+  <a href="#quick-start">Quick start</a> |
   <a href="#usage">Usage</a> |
   <a href="#rounding">Rounding</a> |
   <a href="#splitting">Splitting</a> |
+  <a href="#multi-language-bindings-typescript-python-rust-go">Bindings</a> |
   <a href="#development">Development</a> |
   <a href="#license">License</a>
 </p>
@@ -43,6 +45,109 @@ hands the remainder out one cent at a time from the first share:
 The shares always add up to the original amount. This is a theorem
 (`Money.total_split`), not a test, so it holds for every amount and every
 positive number of shares.
+
+Supported currencies are `USD` (2 decimal places, cents) and `JPY` (0 decimal
+places, yen). Amounts are arbitrary-precision signed integers, so values beyond
+64-bit integers stay exact.
+
+## Quick start
+
+Packages are currently **local to this repository** (not published to npm,
+PyPI, crates.io, or a Go module proxy). Clone the repository and use any of the
+five local consumer workflows below (verified end-to-end by
+`nix develop .#bindings -c make test-consumers`):
+
+### Lean 4 (Lake path dependency)
+
+In `lakefile.toml`:
+
+```toml
+[[require]]
+name = "leancents"
+path = "/path/to/lean-leancents"
+```
+
+```lean
+import LeanCents
+open LeanCents
+
+def main : IO Unit := do
+  let shares := (usd 10).allocate [1, 1, 1, 1, 1, 1, 1, 1, 1, 91] (by decide)
+  IO.println (shares.map Money.format)
+  -- [USD 0.01, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.09]
+```
+
+### TypeScript (local npm tarball)
+
+```sh
+(cd /path/to/lean-leancents/bindings/typescript && npm ci && npm run build && npm pack)
+npm install /path/to/lean-leancents/bindings/typescript/leancents-0.1.0.tgz
+```
+
+```ts
+import { allocate, format, mkRate, percent, usd } from "leancents"
+
+const shares = allocate(usd(10n), [1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 91n])!
+console.log(shares.map(format))
+// [ 'USD 0.01', 'USD 0.00', ..., 'USD 0.09' ]
+console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfEven"))) // USD 0.16
+console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfUp")))   // USD 0.17
+```
+
+### Python (local wheel, Python >= 3.12)
+
+```sh
+(cd /path/to/lean-leancents/bindings/python && uv build --wheel)
+uv pip install /path/to/lean-leancents/bindings/python/dist/leancents-0.1.0-py3-none-any.whl
+```
+
+```python
+import leancents
+
+shares = leancents.allocate(leancents.usd(10), [1, 1, 1, 1, 1, 1, 1, 1, 1, 91])
+print([leancents.format_money(p) for p in shares])
+# ['USD 0.01', 'USD 0.00', ..., 'USD 0.09']
+rate = leancents.mk_rate(825, 2)
+print(leancents.format_money(leancents.percent(leancents.usd(200), rate, leancents.RoundingMode.halfEven))) # USD 0.16
+```
+
+### Rust (Cargo path dependency)
+
+In `Cargo.toml`:
+
+```toml
+[dependencies]
+leancents = { path = "/path/to/lean-leancents/bindings/rust" }
+```
+
+```rust
+use leancents::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
+
+let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91].into_iter().map(Nat::from).collect();
+let shares = allocate(usd(Int::from(10)), weights).unwrap();
+// ["USD 0.01", "USD 0.00", ..., "USD 0.09"]
+let tax = percent(usd(Int::from(200)), mk_rate(Nat::from(825_u64), Nat::from(2_u64)), RoundingMode::HalfEven);
+// "USD 0.16"
+```
+
+### Go (local module `replace`)
+
+In `go.mod`:
+
+```go
+require github.com/conao3/lean-leancents/bindings/go v0.0.0
+replace github.com/conao3/lean-leancents/bindings/go => /path/to/lean-leancents/bindings/go
+```
+
+```go
+import (
+	"math/big"
+	leancents "github.com/conao3/lean-leancents/bindings/go"
+)
+
+ten, _ := leancents.Usd(big.NewInt(10))
+shares, _ := leancents.Allocate(ten, weights) // [USD 0.01 USD 0.00 ... USD 0.09]
+```
 
 ## Usage
 
@@ -121,26 +226,30 @@ Proved for every amount (zero and negative included) and every `k > 0`:
   share (`|p * W - m * w| < W`)
 - `Money.allocate_neg`, `Money.allocate_nonneg`, `Money.allocate_zero_weight`: negative symmetry,
   non-negativity, and zero weight implies zero share
+- `Money.percent_neg`: `(-m).percent r mode = -(m.percent r mode)`
+- `Money.percent_error`: `2 * |(m.percent r mode).amount * (100 * 10 ^ r.exponent) - m.amount * r.mantissa| ≤ 100 * 10 ^ r.exponent`
+- `Money.percent_one_hundred`, `Money.percent_100`: `m.percent 100 mode = m`
 
 ## Mutation audit
 
 A separate Lake package under `audit/` runs
 [leanassay](https://github.com/conao3/lean-leanassay) (pinned at
 `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) against `Money.divRound`,
-`Money.split`, and `Money.allocate` without adding any external dependency to
-the core `LeanCents` library:
+`Money.split`, `Money.allocate`, and `Money.percent` without adding any
+external dependency to the core `LeanCents` library:
 
 ```sh
 nix develop -c make audit   # lake -d audit build --wfail
 ```
 
-Results (76 mutants, 0 holes, 0 untested, 0 timed out):
+Results (84 mutants, 77 killed, 0 holes, 0 untested, 0 timed out):
 
 | function | mutants | killed | equivalent | stillborn | holes |
 |---|---:|---:|---:|---:|---:|
 | `Money.divRound` | 50 | 47 | 2 | 1 | 0 |
 | `Money.split` | 15 | 15 | 0 | 0 | 0 |
 | `Money.allocate` | 11 | 11 | 0 | 0 | 0 |
+| `Money.percent` | 8 | 4 | 0 | 4 | 0 |
 
 Examples of real bugs caught by the specification theorems:
 
@@ -173,10 +282,12 @@ leanassay's zero-kill warning under `--wfail`).
 manual reimplementation:
 
 ```sh
+nix develop -c make test-parity-lean               # run the 42 shared JSON parity cases in Lean (LeanCents.Bindings)
 nix develop .#bindings -c make generate            # regenerate all 4 backends
 nix develop .#bindings -c make check-generate      # verify generated files are up to date (including untracked files)
 nix develop .#bindings -c make bootstrap-bindings  # install pinned TS (npm ci) and Python (uv.lock) dependencies
-nix develop .#bindings -c make test-bindings       # bootstrap pinned deps and run parity tests + examples in all 4 languages
+nix develop .#bindings -c make test-bindings       # bootstrap pinned deps, typecheck TS, and run parity tests + examples in all 4 languages
+nix develop .#bindings -c make test-consumers      # build local packages and verify fresh Lean/TS/Python/Rust/Go downstream consumers
 ```
 
 Prerequisites for a clean checkout: `nix develop .#bindings` supplies Lean 4,

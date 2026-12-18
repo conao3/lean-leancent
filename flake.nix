@@ -94,6 +94,7 @@
               pkgs.gnumake
               leanfran
               pkgs.nodejs
+              pkgs.typescript
               pkgs.python3
               pkgs.uv
               pkgs.rustc

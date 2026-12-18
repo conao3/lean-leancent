@@ -7,7 +7,7 @@ GENERATED_DIRS := \
 	bindings/rust/src/generated \
 	bindings/go/generated
 
-.PHONY: build test test-parity-lean format format-check keel check audit generate check-generate bootstrap-bindings test-bindings
+.PHONY: build test test-parity-lean format format-check keel check audit generate check-generate bootstrap-bindings test-bindings test-consumers
 
 build:
 	lake build --wfail LeanCents Tests leancents_test
@@ -49,7 +49,10 @@ bootstrap-bindings:
 	cd bindings/python && uv sync --frozen --no-install-project
 
 test-bindings: bootstrap-bindings
-	cd bindings/typescript && npm test && npm run example
+	cd bindings/typescript && npm run typecheck && npm test && npm run example
 	cd bindings/python && PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v && PYTHONPATH=src .venv/bin/python examples/basic.py
 	cd bindings/rust && cargo test --locked && cargo run --locked --example basic
 	cd bindings/go && go test -mod=readonly -v ./... && go run -mod=readonly ./examples/basic
+
+test-consumers:
+	bash scripts/test-consumers.sh
