@@ -102,7 +102,7 @@ def main : IO Unit := do
 
 Run with `lake build --wfail && lake exe demo`.
 
-### TypeScript (local npm tarball; requires Node.js >= 22.6 for native `.ts` execution, tested on Node.js 24, + `tsc`)
+### TypeScript (local npm tarball; tested with Node.js v24.22.3 and `tsc` 7.0.2)
 
 ```sh
 (cd /path/to/lean-leancents/bindings/typescript && npm ci && npm run build && npm pack)
