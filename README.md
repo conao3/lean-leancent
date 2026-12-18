@@ -325,11 +325,19 @@ non-negativity checks in Go) and a runnable example under `examples/`.
 
 ```sh
 nix develop -c make check                 # format check, lake build --wfail, leankeel, lake test
+nix develop -c make test-parity-lean      # 42 shared JSON parity cases in Lean (LeanCents.Bindings)
 nix develop -c make audit                 # leanassay mutation audit (separate audit/ package)
-nix develop .#bindings -c make generate   # regenerate TS/Python/Rust/Go bindings via leanfran
+nix develop .#bindings -c make check-generate  # verify generated TS/Python/Rust/Go bindings have zero drift
+nix develop .#bindings -c make test-bindings   # typecheck TS and run parity tests + examples in all 4 languages
+nix develop .#bindings -c make test-consumers  # build local packages and run fresh Lean/TS/Python/Rust/Go consumers
 nix build                                 # build and test core Lean package in Nix
 nix run                                   # run the test driver
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs both jobs on every push to
+`master` and every pull request: `check` (`make check`, `make test-parity-lean`,
+`nix build`) and `bindings` (`make check-generate`, `make test-bindings`,
+`make test-consumers`).
 
 Without Nix, `lake build` and `lake test` work with Lean `v4.35.0`.
 

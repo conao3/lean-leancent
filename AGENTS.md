@@ -45,6 +45,11 @@ Run `nix develop -c make check` and `nix build` before committing.
   - `make test-consumers`: runs `scripts/test-consumers.sh` to build local packages and verify fresh
     external consumers for Lean (Lake path dependency), TypeScript (npm tarball + `tsc`), Python
     (wheel), Rust (Cargo path dependency), and Go (local module `replace`).
+- GitHub Actions (`.github/workflows/ci.yml`) runs on `master` pushes and pull requests with two
+  jobs: `check` (`nix develop --command make check`, `nix develop --command make test-parity-lean`,
+  `nix build`) and `bindings` (`nix develop .#bindings --command make check-generate`,
+  `make test-bindings`, `make test-consumers`), reusing the pinned actions in
+  `.github/workflows/actions.lock`.
 
 ## Proof scope
 
