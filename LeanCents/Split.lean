@@ -107,6 +107,59 @@ theorem split_neg (m : Money c) (k : Nat) (h : 0 < k) :
   ext
   simp [Int.neg_mul]
 
+private theorem sign_cases (a : Int) : a.sign = 1 ∨ a.sign = 0 ∨ a.sign = -1 := by
+  rcases Int.lt_trichotomy a 0 with h | h | h
+  · exact Or.inr (Or.inr (Int.sign_eq_neg_one_of_neg h))
+  · subst h; exact Or.inr (Or.inl rfl)
+  · exact Or.inl (Int.sign_eq_one_of_pos h)
+
+private theorem natAbs_le_one (z : Int) (h1 : -1 ≤ z) (h2 : z ≤ 1) : z.natAbs ≤ 1 := by
+  rcases Int.natAbs_eq z with h | h <;> omega
+
+private theorem mem_splitNat {n k x : Nat} (hx : x ∈ splitNat n k) :
+    x = n / k ∨ x = n / k + 1 := by
+  simp only [splitNat, List.mem_append, List.mem_replicate] at hx
+  omega
+
+private theorem mem_split_amount {m : Money c} {k : Nat} {h : 0 < k} {p : Money c}
+    (hp : p ∈ m.split k h) :
+    ∃ x : Nat, (x = m.amount.natAbs / k ∨ x = m.amount.natAbs / k + 1) ∧
+      p.amount = m.amount.sign * (x : Int) := by
+  unfold split splitInt at hp
+  rw [List.map_map, List.mem_map] at hp
+  obtain ⟨x, hx, rfl⟩ := hp
+  exact ⟨x, mem_splitNat hx, rfl⟩
+
+/-- **Fairness**: any two parts of a split differ by at most one minor unit. -/
+theorem split_fair (m : Money c) (k : Nat) (h : 0 < k) :
+    ∀ p ∈ m.split k h, ∀ q ∈ m.split k h, (p.amount - q.amount).natAbs ≤ 1 := by
+  intro p hp q hq
+  obtain ⟨x, hx, hpx⟩ := mem_split_amount hp
+  obtain ⟨y, hy, hqy⟩ := mem_split_amount hq
+  rw [hpx, hqy]
+  rcases sign_cases m.amount with hs | hs | hs <;> rw [hs] <;> apply natAbs_le_one <;> omega
+
+/-- **Non-negativity**: a non-negative amount splits into non-negative parts. -/
+theorem split_nonneg (m : Money c) (k : Nat) (h : 0 < k) (ha : 0 ≤ m.amount) :
+    ∀ p ∈ m.split k h, 0 ≤ p.amount := by
+  intro p hp
+  obtain ⟨x, -, hpx⟩ := mem_split_amount hp
+  rw [hpx]
+  rcases Int.lt_or_eq_of_le ha with h' | h'
+  · rw [Int.sign_eq_one_of_pos h']; omega
+  · rw [← h', Int.sign_zero]; omega
+
+/-- **Order**: the first `|m| % k` parts get `|m| / k + 1` (with the sign of `m`), the rest
+get `|m| / k`. -/
+theorem split_eq_replicate_append (m : Money c) (k : Nat) (h : 0 < k) :
+    m.split k h =
+      List.replicate (m.amount.natAbs % k)
+          (⟨m.amount.sign * ((m.amount.natAbs / k + 1 : Nat) : Int)⟩ : Money c) ++
+        List.replicate (k - m.amount.natAbs % k)
+          (⟨m.amount.sign * ((m.amount.natAbs / k : Nat) : Int)⟩ : Money c) := by
+  simp only [split, splitInt, splitNat, List.map_append,
+    List.map_replicate]
+
 end Money
 
 end LeanCents

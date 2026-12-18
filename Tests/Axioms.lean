@@ -24,3 +24,21 @@ open LeanCents
 
 /-- info: 'LeanCents.Money.divRound_exact' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.divRound_exact
+
+/-- info: 'LeanCents.Money.split_fair' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.split_fair
+
+/-- info: 'LeanCents.Money.split_nonneg' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.split_nonneg
+
+/-- info: 'LeanCents.Money.split_eq_replicate_append' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Money.split_eq_replicate_append
+
+/-- info: 'LeanCents.Money.divRound_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Money.divRound_error
+
+/-- info: 'LeanCents.Money.divRound_halfUp_tie' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Money.divRound_halfUp_tie
+
+/-- info: 'LeanCents.Money.divRound_halfEven_tie' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Money.divRound_halfEven_tie

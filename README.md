@@ -99,6 +99,12 @@ Proved for every amount (zero and negative included) and every `k > 0`:
 - `Money.split_neg : (-m).split k h = (m.split k h).map (-·)`
 - `Money.divRound_neg : (-m).divRound d mode h = -(m.divRound d mode h)`
 - `Money.divRound_exact : (⟨k * d⟩ : Money c).divRound d mode h = ⟨k⟩`
+- `Money.split_fair`: any two parts differ by at most one minor unit (`natAbs ≤ 1`)
+- `Money.split_nonneg`: a non-negative amount splits into non-negative parts
+- `Money.split_eq_replicate_append`: the first `|m| % k` parts get `|m| / k + 1`, the rest `|m| / k`
+- `Money.divRound_error : 2 * ((m.divRound d mode h).amount * d - m.amount).natAbs ≤ d`
+- `Money.divRound_halfUp_tie`, `Money.divRound_halfEven_tie`: an exact half rounds away from
+  zero (`halfUp`) or to the even neighbour (`halfEven`)
 
 ## Development
 

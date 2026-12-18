@@ -108,6 +108,79 @@ theorem divRound_exact (k : Int) (d : Nat) (mode : RoundingMode) (h : 0 < d) :
     rw [ite_eq_right this]
     omega
 
+private theorem roundNat_cases (mode : RoundingMode) (n d : Nat) :
+    (mode.roundNat n d = n / d ∧ 2 * (n % d) ≤ d) ∨
+      (mode.roundNat n d = n / d + 1 ∧ d ≤ 2 * (n % d)) := by
+  cases mode <;> simp only [RoundingMode.roundNat] <;> (repeat' split) <;> omega
+
+private theorem two_natAbs_le (z : Int) (b : Nat) (h1 : -(b : Int) ≤ 2 * z) (h2 : 2 * z ≤ b) :
+    2 * z.natAbs ≤ b := by
+  rcases Int.natAbs_eq z with h | h <;> omega
+
+private theorem roundNat_err (mode : RoundingMode) (n d : Nat) (h : 0 < d) :
+    2 * ((mode.roundNat n d : Int) * d - n).natAbs ≤ d := by
+  have hdm := Nat.div_add_mod n d
+  have hr := Nat.mod_lt n h
+  have e : ((n / d : Nat) : Int) * d = ((d * (n / d) : Nat) : Int) := by
+    rw [Int.natCast_mul, Int.mul_comm]
+  rcases roundNat_cases mode n d with ⟨hq, hle⟩ | ⟨hq, hle⟩
+  · rw [hq, e]
+    generalize d * (n / d) = P at *
+    generalize n % d = r at *
+    apply two_natAbs_le <;> omega
+  · rw [hq, Int.natCast_add, Int.add_mul, e]
+    generalize d * (n / d) = P at *
+    generalize n % d = r at *
+    apply two_natAbs_le <;> omega
+
+private theorem roundInt_eq (mode : RoundingMode) (a : Int) (d : Nat) (h : 0 < d) :
+    mode.roundInt a d = a.sign * (mode.roundNat a.natAbs d : Int) := by
+  unfold RoundingMode.roundInt
+  rcases Int.lt_trichotomy a 0 with ha | ha | ha
+  · rw [ite_eq_right (by omega), Int.sign_eq_neg_one_of_neg ha]; omega
+  · subst ha; simp [roundNat_zero mode d h]
+  · rw [ite_eq_left (by omega), Int.sign_eq_one_of_pos ha]; omega
+
+/-- **Rounding error**: the result times `d` is within `d / 2` of the original amount,
+in both modes. -/
+theorem divRound_error (m : Money c) (d : Nat) (mode : RoundingMode) (h : 0 < d) :
+    2 * ((m.divRound d mode h).amount * d - m.amount).natAbs ≤ d := by
+  have he := roundNat_err mode m.amount.natAbs d h
+  show 2 * (mode.roundInt m.amount d * d - m.amount).natAbs ≤ d
+  unfold RoundingMode.roundInt
+  by_cases ha : 0 ≤ m.amount
+  · rw [ite_eq_left ha]
+    rw [Int.natAbs_of_nonneg ha] at he
+    exact he
+  · rw [ite_eq_right ha]
+    have hn : (m.amount.natAbs : Int) = -m.amount := by
+      rw [← Int.natAbs_neg]; exact Int.natAbs_of_nonneg (by omega)
+    rw [hn] at he
+    have key : ∀ X : Int, -X - m.amount = -(X - -m.amount) := by intro X; omega
+    rw [Int.neg_mul, key, Int.natAbs_neg]
+    exact he
+
+/-- **Tie rule of `halfUp`**: an exact half rounds away from zero. -/
+theorem divRound_halfUp_tie (m : Money c) (d : Nat) (h : 0 < d)
+    (ht : 2 * (m.amount.natAbs % d) = d) :
+    (m.divRound d .halfUp h).amount = m.amount.sign * ((m.amount.natAbs / d + 1 : Nat) : Int) := by
+  have hr : RoundingMode.halfUp.roundNat m.amount.natAbs d = m.amount.natAbs / d + 1 := by
+    simp only [RoundingMode.roundNat]; split <;> omega
+  show RoundingMode.halfUp.roundInt m.amount d = _
+  rw [roundInt_eq _ _ _ h, hr]
+
+/-- **Tie rule of `halfEven`**: an exact half rounds to the even neighbour. -/
+theorem divRound_halfEven_tie (m : Money c) (d : Nat) (h : 0 < d)
+    (ht : 2 * (m.amount.natAbs % d) = d) :
+    (m.divRound d .halfEven h).amount = m.amount.sign *
+      ((if m.amount.natAbs / d % 2 = 0 then m.amount.natAbs / d else m.amount.natAbs / d + 1 :
+        Nat) : Int) := by
+  have hr : RoundingMode.halfEven.roundNat m.amount.natAbs d =
+      if m.amount.natAbs / d % 2 = 0 then m.amount.natAbs / d else m.amount.natAbs / d + 1 := by
+    simp only [RoundingMode.roundNat]; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+  show RoundingMode.halfEven.roundInt m.amount d = _
+  rw [roundInt_eq _ _ _ h, hr]
+
 end Money
 
 end LeanCents

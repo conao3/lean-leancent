@@ -33,10 +33,12 @@ Proved for every amount and every positive divisor:
 - `Money.divRound_neg`: both rounding modes are symmetric around zero.
 - `Money.divRound_exact`: an exact multiple divides exactly in both modes.
 - `Money.split?_zero`, `Money.div?_zero`: the checked versions reject `0`.
+- `Money.split_fair`, `Money.split_nonneg`, `Money.split_eq_replicate_append`: parts differ by
+  at most 1, keep the sign of a non-negative amount, and the remainder goes to the first parts.
+- `Money.divRound_error`: `2 * |result * d - m| ≤ d` in both modes (nearest value).
+- `Money.divRound_halfUp_tie`, `Money.divRound_halfEven_tie`: the tie rule of each mode.
 
-Not proved, only tested: the remainder goes to the first parts, the tie rule of each mode, and
-that a non-tie rounds to the nearest integer. The tests in `Tests/Cases.lean` and
-`Tests/Static.lean` cover these.
+These properties are also tested in `Tests/Cases.lean` and `Tests/Static.lean`.
 
 ## Mutation audit
 
