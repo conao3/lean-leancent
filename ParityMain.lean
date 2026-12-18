@@ -212,15 +212,25 @@ private def checkFormat (cases : Array Json) : Except String Nat := do
     fail s!"format count mismatch: ran {count}, fixture has {cases.size}"
   pure count
 
+private def expectedCategoryCounts : List (String × Nat) :=
+  [("allocate", 12), ("arithmetic", 4), ("div", 7), ("format", 4),
+   ("percent", 8), ("split", 5), ("total", 2)]
+
+private def expectedTotalCases : Nat := 42
+
 private def runFixture (root : Json) : Except String Nat := do
   let obj ← root.getObj?
   let keys := (obj.toList.map (·.1)).mergeSort (· ≤ ·)
   if keys != expectedCategories then
     fail s!"fixture categories mismatch: expected {repr expectedCategories}, got {repr keys}"
   let mut totalInJson := 0
-  for (_, v) in obj.toList do
-    let arr ← v.getArr?
+  for (k, expectedCount) in expectedCategoryCounts do
+    let arr ← getArr root k
+    if arr.size != expectedCount then
+      fail s!"category '{k}' case count mismatch: expected {expectedCount}, got {arr.size}"
     totalInJson := totalInJson + arr.size
+  if totalInJson != expectedTotalCases then
+    fail s!"fixture total case count mismatch: expected {expectedTotalCases}, got {totalInJson}"
   let nAllocate ← checkAllocate (← getArr root "allocate")
   let nSplit ← checkSplit (← getArr root "split")
   let nDiv ← checkDiv (← getArr root "div")
@@ -229,8 +239,8 @@ private def runFixture (root : Json) : Except String Nat := do
   let nTotal ← checkTotal (← getArr root "total")
   let nFormat ← checkFormat (← getArr root "format")
   let totalRan := nAllocate + nSplit + nDiv + nPercent + nArith + nTotal + nFormat
-  if totalRan != totalInJson then
-    fail s!"total case count mismatch: ran {totalRan}, fixture has {totalInJson}"
+  if totalRan != expectedTotalCases then
+    fail s!"total case count mismatch: ran {totalRan}, expected {expectedTotalCases}"
   pure totalRan
 
 def main (args : List String) : IO UInt32 := do

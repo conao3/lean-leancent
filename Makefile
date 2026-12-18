@@ -54,5 +54,5 @@ test-bindings: bootstrap-bindings
 	cd bindings/rust && cargo test --locked && cargo run --locked --example basic
 	cd bindings/go && go test -mod=readonly -v ./... && go run -mod=readonly ./examples/basic
 
-test-consumers:
+test-consumers: bootstrap-bindings
 	bash scripts/test-consumers.sh

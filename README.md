@@ -27,7 +27,8 @@ Type-safe money for Lean 4. An amount is a signed integer number of minor
 units (cents, yen), and the currency is part of the type, so mixing USD and
 JPY is a compile-time error. Splitting is proved to conserve the total.
 
-The name pairs `lean` with `cents`, the minor unit every amount is counted in.
+The name pairs `lean` with `cents`, though each currency uses its own minor unit
+(cents for `USD`, yen for `JPY`).
 
 Requires Lean `v4.35.0` (see `lean-toolchain`). No dependencies beyond Lean's
 standard library.
@@ -53,19 +54,41 @@ places, yen). Amounts are arbitrary-precision signed integers, so values beyond
 ## Quick start
 
 Packages are currently **local to this repository** (not published to npm,
-PyPI, crates.io, or a Go module proxy). Clone the repository and use any of the
-five local consumer workflows below (verified end-to-end by
-`nix develop .#bindings -c make test-consumers`):
+PyPI, crates.io, or a Go module proxy).
+
+**Prerequisites**: Nix with flakes (`nix develop .#bindings` supplies Lean 4,
+`leanfran`, Node.js/npm, TypeScript `tsc`, Python 3.12+/`uv`, Rust/Cargo, Go,
+and GCC) plus network access on first run to fetch pinned host dependencies.
+
+**One-command clean-checkout demo** (builds local packages and runs fresh
+external consumers for Lean, TypeScript, Python, Rust, and Go):
+
+```sh
+git clone https://github.com/conao3/lean-leancents && cd lean-leancents && nix develop .#bindings -c make test-consumers
+```
+
+Or use any language individually from a local clone at `/path/to/lean-leancents`
+(commands below assume you are inside `nix develop .#bindings` or have the
+matching language toolchain installed):
 
 ### Lean 4 (Lake path dependency)
 
-In `lakefile.toml`:
+In `lakefile.toml` (with `lean-toolchain` matching `leanprover/lean4:v4.35.0`):
 
 ```toml
+name = "demo"
+defaultTargets = ["demo"]
+
 [[require]]
 name = "leancents"
 path = "/path/to/lean-leancents"
+
+[[lean_exe]]
+name = "demo"
+root = "Main"
 ```
+
+In `Main.lean`:
 
 ```lean
 import LeanCents
@@ -77,12 +100,17 @@ def main : IO Unit := do
   -- [USD 0.01, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.09]
 ```
 
-### TypeScript (local npm tarball)
+Run with `lake build --wfail && lake exe demo`.
+
+### TypeScript (local npm tarball; requires Node.js + `tsc`)
 
 ```sh
 (cd /path/to/lean-leancents/bindings/typescript && npm ci && npm run build && npm pack)
+npm init -y && npm pkg set type=module
 npm install /path/to/lean-leancents/bindings/typescript/leancents-0.1.0.tgz
 ```
+
+In `demo.ts` (run with `node demo.ts`, or type-check with `tsc --noEmit`):
 
 ```ts
 import { allocate, format, mkRate, percent, usd } from "leancents"
@@ -94,17 +122,21 @@ console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfEven"))) // USD 0.1
 console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfUp")))   // USD 0.17
 ```
 
-### Python (local wheel, Python >= 3.12)
+### Python (local wheel; requires Python >= 3.12 + `uv`)
 
 ```sh
 (cd /path/to/lean-leancents/bindings/python && uv build --wheel)
-uv pip install /path/to/lean-leancents/bindings/python/dist/leancents-0.1.0-py3-none-any.whl
+uv venv .venv
+uv pip install --python .venv/bin/python /path/to/lean-leancents/bindings/python/dist/leancents-0.1.0-py3-none-any.whl
 ```
+
+In `demo.py` (run with `.venv/bin/python demo.py`):
 
 ```python
 import leancents
 
 shares = leancents.allocate(leancents.usd(10), [1, 1, 1, 1, 1, 1, 1, 1, 1, 91])
+assert shares is not None
 print([leancents.format_money(p) for p in shares])
 # ['USD 0.01', 'USD 0.00', ..., 'USD 0.09']
 rate = leancents.mk_rate(825, 2)
@@ -116,37 +148,81 @@ print(leancents.format_money(leancents.percent(leancents.usd(200), rate, leancen
 In `Cargo.toml`:
 
 ```toml
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2021"
+
 [dependencies]
 leancents = { path = "/path/to/lean-leancents/bindings/rust" }
 ```
 
+In `src/main.rs` (run with `cargo run`):
+
 ```rust
 use leancents::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
 
-let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91].into_iter().map(Nat::from).collect();
-let shares = allocate(usd(Int::from(10)), weights).unwrap();
-// ["USD 0.01", "USD 0.00", ..., "USD 0.09"]
-let tax = percent(usd(Int::from(200)), mk_rate(Nat::from(825_u64), Nat::from(2_u64)), RoundingMode::HalfEven);
-// "USD 0.16"
+fn main() {
+    let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91].into_iter().map(Nat::from).collect();
+    let shares = allocate(usd(Int::from(10)), weights).expect("valid allocation");
+    let formatted: Vec<String> = shares.into_iter().map(format).collect();
+    println!("{formatted:?}");
+    // ["USD 0.01", "USD 0.00", ..., "USD 0.09"]
+    let tax = percent(usd(Int::from(200)), mk_rate(Nat::from(825_u64), Nat::from(2_u64)), RoundingMode::HalfEven);
+    println!("{}", format(tax)); // USD 0.16
+}
 ```
 
-### Go (local module `replace`)
+### Go (local module `replace`; requires Go 1.26+)
 
 In `go.mod`:
 
 ```go
+module example.com/demo
+
+go 1.26
+
 require github.com/conao3/lean-leancents/bindings/go v0.0.0
+
 replace github.com/conao3/lean-leancents/bindings/go => /path/to/lean-leancents/bindings/go
 ```
 
+In `main.go` (run with `go mod tidy && go run .`):
+
 ```go
+package main
+
 import (
+	"fmt"
 	"math/big"
+
 	leancents "github.com/conao3/lean-leancents/bindings/go"
 )
 
-ten, _ := leancents.Usd(big.NewInt(10))
-shares, _ := leancents.Allocate(ten, weights) // [USD 0.01 USD 0.00 ... USD 0.09]
+func main() {
+	ten, err := leancents.Usd(big.NewInt(10))
+	if err != nil {
+		panic(err)
+	}
+	raw := []int64{1, 1, 1, 1, 1, 1, 1, 1, 1, 91}
+	weights := make([]*big.Int, len(raw))
+	for i, w := range raw {
+		weights[i] = big.NewInt(w)
+	}
+	shares, err := leancents.Allocate(ten, weights)
+	if err != nil || shares == nil {
+		panic("allocation failed")
+	}
+	out := make([]string, len(*shares))
+	for i, p := range *shares {
+		out[i], err = leancents.Format(p)
+		if err != nil {
+			panic(err)
+		}
+	}
+	fmt.Println(out)
+	// [USD 0.01 USD 0.00 ... USD 0.09]
+}
 ```
 
 ## Usage
