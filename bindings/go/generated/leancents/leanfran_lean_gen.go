@@ -379,7 +379,7 @@ func core_L_List_appendTR___redArg(frame *rt.Tail, x_1 rt.V, x_2 rt.V) rt.V {
 	return rt.V{}
 }
 
-func core_L_List_foldl___at___00LeanCents_Money_allocate_spec__1(frame *rt.Tail, x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8, x_5 rt.V, x_6 rt.V) rt.V {
+func core_L_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1(frame *rt.Tail, x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8, x_5 rt.V, x_6 rt.V) rt.V {
 	var x_7 rt.V
 	_ = x_7
 	var x_8 rt.V
@@ -519,7 +519,7 @@ _jp_25:
 		return rt.V{}
 	}
 _jp_27:
-	rt.TailCall(frame, tail_L_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg, []rt.V{x_1, x_2, x_3, x_28, x_8})
+	rt.TailCall(frame, tail_L_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1_spec__1___redArg, []rt.V{x_1, x_2, x_3, x_28, x_8})
 	return rt.V{}
 }
 
@@ -1556,7 +1556,7 @@ func l_LeanCents_Money_allocate_x3f(x_1 uint8, x_2 rt.V, x_3 rt.V) rt.V {
 	var x_15 rt.V
 	_ = x_15
 	x_4 = rt.NatFromUint64(0)
-	x_5 = l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_4, x_3)
+	x_5 = l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__0(x_4, x_3)
 	x_6 = l_Nat_decEq(x_5, x_4)
 	switch x_6 {
 	case 0:
@@ -1567,7 +1567,7 @@ func l_LeanCents_Money_allocate_x3f(x_1 uint8, x_2 rt.V, x_3 rt.V) rt.V {
 		x_10 = rt.Lean_alloc_ctor(0, 2, 0)
 		rt.Lean_ctor_set(x_10, 0, x_5)
 		rt.Lean_ctor_set(x_10, 1, x_9)
-		x_11 = l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_7, x_5, x_8, x_1, x_10, x_3)
+		x_11 = l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1(x_7, x_5, x_8, x_1, x_10, x_3)
 		rt.Lean_dec(x_8)
 		rt.Lean_dec(x_5)
 		rt.Lean_dec(x_7)
@@ -2094,7 +2094,7 @@ func l_List_appendTR___redArg(x_1 rt.V, x_2 rt.V) rt.V {
 	return frame.Result(core_L_List_appendTR___redArg(frame, x_1, x_2))
 }
 
-func l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_1 rt.V, x_2 rt.V) rt.V {
+func l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__0(x_1 rt.V, x_2 rt.V) rt.V {
 	var x_3 rt.V
 	_ = x_3
 	var x_4 rt.V
@@ -2120,13 +2120,13 @@ _start:
 	}
 }
 
-func l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8, x_5 rt.V, x_6 rt.V) rt.V {
+func l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8, x_5 rt.V, x_6 rt.V) rt.V {
 	frame := rt.AcquireTail()
 	defer rt.ReleaseTail(frame)
-	return frame.Result(core_L_List_foldl___at___00LeanCents_Money_allocate_spec__1(frame, x_1, x_2, x_3, x_4, x_5, x_6))
+	return frame.Result(core_L_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1(frame, x_1, x_2, x_3, x_4, x_5, x_6))
 }
 
-func l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 rt.V, x_5 rt.V) rt.V {
+func l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1_spec__1___redArg(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 rt.V, x_5 rt.V) rt.V {
 	var x_6 rt.V
 	_ = x_6
 	var x_7 rt.V
@@ -3299,8 +3299,8 @@ func tail_L_LeanCents_Money_split_x3f(_ *rt.Tail, args []rt.V) rt.V {
 	return l_LeanCents_Money_split_x3f(uint8(rt.Lean_unbox(args[0])), args[1], args[2])
 }
 
-func tail_L_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(_ *rt.Tail, args []rt.V) rt.V {
-	return l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(args[0], args[1], args[2], args[3], args[4])
+func tail_L_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1_spec__1___redArg(_ *rt.Tail, args []rt.V) rt.V {
+	return l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1_spec__1___redArg(args[0], args[1], args[2], args[3], args[4])
 }
 
 func tail_L_List_mapTR_loop___at___00List_mapTR_loop___at___00LeanCents_Money_split_spec__0_spec__0___redArg(frame *rt.Tail, args []rt.V) rt.V {

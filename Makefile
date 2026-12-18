@@ -1,6 +1,6 @@
 # Run inside the dev shell: `nix develop -c make check`.
 
-LEAN_SOURCES := LeanCents.lean LeanCents Tests.lean Tests TestMain.lean
+LEAN_SOURCES := LeanCents.lean LeanCents Tests.lean Tests TestMain.lean ParityMain.lean
 GENERATED_DIRS := \
 	bindings/typescript/src/generated \
 	bindings/python/src/leancents/generated \

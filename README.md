@@ -243,12 +243,20 @@ open LeanCents
 #eval ((usd (-10000)).split? 3).map (·.map (·.amount))    -- some [-3334, -3333, -3333]
 #eval ((usd 100).split? 0).isNone                          -- true
 -- Weighted allocation: cumulative-ceiling differences keep the total and every share within 1 unit.
+-- Note: allocate distributes remainder units across cumulative thresholds rather than front-loading:
+-- (usd 2).allocate [1, 1, 1, 1] = [1, 0, 1, 0], whereas (usd 2).split 4 = [1, 1, 0, 0].
 #eval ((usd 10000).allocate [50, 30, 20]).map (·.amount)            -- [5000, 3000, 2000]
 #eval ((usd 10).allocate [1, 1, 1, 1, 1, 1, 1, 1, 1, 91]).map (·.amount)
                                                                      -- [1, 0, 0, 0, 0, 0, 0, 0, 0, 9]
 #eval ((usd 2).allocate [1, 1, 98]).map (·.amount)                   -- [1, 0, 1]
-#eval ((usd 100).allocate [1, 1, 1]).map (·.amount)                  -- [34, 33, 33]
+#eval ((usd 2).allocate [1, 1, 1, 1]).map (·.amount)                 -- [1, 0, 1, 0]
 #eval ((usd 100).allocate? [0, 0]).isNone                            -- true
+
+-- Exact rational scaling / proration (exact product, rounded once):
+-- $100 for 17/31 of a month is $54.84 (not $54.91 from rounding daily first).
+#eval ((usd 10000).mulDiv 17 31 .halfEven).amount          -- 5484
+#eval ((usd 10000).mulDiv? 17 0 .halfEven).isNone          -- true
+
 -- Percentages from decimal literals, without Float.
 #eval ((usd 10000).percent 8.25 .halfEven).amount          -- 825
 
@@ -301,32 +309,41 @@ Proved for every amount (zero and negative included) and every `k > 0`:
 - `Money.allocate?_spec : m.allocate? ws = some xs → total xs = m ∧ xs.length = ws.length`
 - `Money.allocate_quota`: every share is strictly within one minor unit of its exact proportional
   share (`|p * W - m * w| < W`)
+- `Money.total_take_allocate`: exact prefix sum for every `k : Nat`, pinning the deterministic
+  order of weighted allocation (for example `(usd 2).allocate [1, 1, 1, 1] = [1, 0, 1, 0]`,
+  unlike `(usd 2).split 4 = [1, 1, 0, 0]`)
 - `Money.allocate_neg`, `Money.allocate_nonneg`, `Money.allocate_zero_weight`: negative symmetry,
   non-negativity, and zero weight implies zero share
-- `Money.percent_neg`: `(-m).percent r mode = -(m.percent r mode)`
-- `Money.percent_error`: `2 * |(m.percent r mode).amount * (100 * 10 ^ r.exponent) - m.amount * r.mantissa| ≤ 100 * 10 ^ r.exponent`
-- `Money.percent_one_hundred`, `Money.percent_100`: `m.percent 100 mode = m`
+- `Money.mulDiv_neg`, `Money.mulDiv_error`, `Money.mulDiv_exact`, `Money.mulDiv?_zero`,
+  `Money.mulDiv?_pos`: sign symmetry, scaled half-unit error bound, exact divisibility, and
+  checked zero-denominator rejection for exact rational scaling (`m * num / den` rounded once)
+- `Money.percent_neg`, `Money.percent_error`, `Money.percent_one_hundred`, `Money.percent_100`,
+  `Money.percent_eq_mulDiv`: percentage sign symmetry, nearest-unit rounding bound in scaled
+  integers, 100% identity, and definitional equivalence to `Money.mulDiv`
+- `Money.total_amount`, `Bindings.total?_eq_some_iff`, `Bindings.total?_eq_none_iff`: stack-safe
+  linear folds match their mathematical sums and reject any currency mismatch
 
 ## Mutation audit
 
 A separate Lake package under `audit/` runs
 [leanassay](https://github.com/conao3/lean-leanassay) (pinned at
 `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) against `Money.divRound`,
-`Money.split`, `Money.allocate`, and `Money.percent` without adding any
+`Money.split`, `Money.allocate`, `Money.percent`, and `Money.mulDiv` without adding any
 external dependency to the core `LeanCents` library:
 
 ```sh
 nix develop -c make audit   # lake -d audit build --wfail
 ```
 
-Results (84 mutants, 77 killed, 0 holes, 0 untested, 0 timed out):
+Results (88 mutants, 81 killed, 0 holes, 0 untested, 0 timed out):
 
 | function | mutants | killed | equivalent | stillborn | holes |
 |---|---:|---:|---:|---:|---:|
 | `Money.divRound` | 50 | 47 | 2 | 1 | 0 |
 | `Money.split` | 15 | 15 | 0 | 0 | 0 |
-| `Money.allocate` | 11 | 11 | 0 | 0 | 0 |
+| `Money.allocate` | 13 | 13 | 0 | 0 | 0 |
 | `Money.percent` | 8 | 4 | 0 | 4 | 0 |
+| `Money.mulDiv` | 2 | 2 | 0 | 0 | 0 |
 
 Examples of real bugs caught by the specification theorems:
 
@@ -359,7 +376,7 @@ leanassay's zero-kill warning under `--wfail`).
 manual reimplementation:
 
 ```sh
-nix develop -c make test-parity-lean               # run the 42 shared JSON parity cases in Lean (LeanCents.Bindings)
+nix develop -c make test-parity-lean               # run the 56 shared JSON parity cases in Lean (LeanCents.Bindings)
 nix develop .#bindings -c make generate            # regenerate all 4 backends
 nix develop .#bindings -c make check-generate      # verify generated files are up to date (including untracked files)
 nix develop .#bindings -c make bootstrap-bindings  # install pinned TS (npm ci) and Python (uv.lock) dependencies
@@ -377,24 +394,31 @@ files must remain byte-identical to `leanfran generate` output and must not be
 hand-edited.
 
 Each binding package under `bindings/{typescript,python,rust,go}` runs the same
-shared fixture (`bindings/parity-cases.json` — 42 cases covering weighted
-allocation including the `[1,...,1,91]` regression, equal split, rounding,
-8.25% tax, arithmetic, currency mismatch, formatting, and arbitrary-precision
-amounts beyond `i64`), plus language-specific boundary checks (Standard Schema
-in TypeScript, Pydantic v2 in Python, unsigned `rt::Nat` in Rust, and `*big.Int`
-non-negativity checks in Go) and a runnable example under `examples/`.
+shared fixture (`bindings/parity-cases.json` — 56 cases across 8 categories
+covering weighted allocation including the `[1,...,1,91]` regression, equal
+split, rounding, `mulDiv` proration including `$100 × 17/31 = $54.84` vs
+daily-rounded `$54.91`, 8.25% tax, arithmetic, currency mismatch, formatting,
+and arbitrary-precision amounts beyond `i64`), plus 4096-item stack-safety tests
+with ordinary runtime settings (including Python caller recursion-limit
+preservation across `import leancents`), language-specific boundary checks
+(Standard Schema in TypeScript, Pydantic v2 in Python, unsigned `rt::Nat` in
+Rust, and `*big.Int` non-negativity checks in Go), and a runnable example under
+`examples/`.
 
 ### Lean proofs vs. backend test coverage
 
 - **Proved in Lean 4**: Universal (`∀`) properties of `Money c` (conservation,
-  length, quota bound `|p * W - m * w| < W`, fairness, rounding error, tie
-  rules, negative symmetry, zero-weight invariance, and compile-time currency /
+  length, quota bound `|p * W - m * w| < W`, deterministic prefix totals,
+  fairness, rounding error, tie rules, proration `mulDiv`, negative symmetry,
+  zero-weight invariance, stack-safe fold equivalence, and compile-time currency /
   zero-divisor rejection) are machine-checked by Lean's kernel with only
   standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
-- **Tested in generated backends**: `LeanCents.Bindings` delegates every
-  operation to those proved functions over a monomorphic `TaggedMoney` type and
-  is compiled by `leanfran`. The generated TypeScript, Python, Rust, and Go code
-  is validated by the shared parity suite, boundary tests, and regeneration
+- **Tested in generated backends**: `LeanCents.Bindings` exposes a monomorphic
+  `TaggedMoney` facade (delegating to the proved `Money c` operations, with
+  `total?` using a proved single-pass streaming fold) compiled by `leanfran`.
+  The generated TypeScript, Python, Rust, and Go code is validated by the 56-case
+  shared parity suite (checking both amounts and currencies), 4096-item
+  stack-safety tests, boundary tests, consumer smoke tests, and regeneration
   checks; the `leanfran` compiler and host runtimes are part of the trusted
   computing base rather than formally verified by Lean.
 
@@ -402,7 +426,7 @@ non-negativity checks in Go) and a runnable example under `examples/`.
 
 ```sh
 nix develop -c make check                 # format check, lake build --wfail, leankeel, lake test
-nix develop -c make test-parity-lean      # 42 shared JSON parity cases in Lean (LeanCents.Bindings)
+nix develop -c make test-parity-lean      # 56 shared JSON parity cases in Lean (LeanCents.Bindings)
 nix develop -c make audit                 # leanassay mutation audit (separate audit/ package)
 nix develop .#bindings -c make check-generate  # verify generated TS/Python/Rust/Go bindings have zero drift
 nix develop .#bindings -c make test-bindings   # typecheck TS and run parity tests + examples in all 4 languages

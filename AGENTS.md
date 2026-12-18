@@ -1,12 +1,15 @@
 # Development
 
 - `LeanCents/Basic.lean`: currencies, `Money`, same-currency arithmetic and formatting.
-- `LeanCents/Rounding.lean`: `Money.divRound` and `Money.div?` with `halfEven` and `halfUp`.
+- `LeanCents/Rounding.lean`: `Money.divRound`, `Money.div?`, `Money.mulDiv`, and `Money.mulDiv?`
+  with `halfEven` and `halfUp`.
 - `LeanCents/Split.lean`: `Money.split` and `Money.split?` with the conservation proofs.
-- `LeanCents/Allocate.lean`: `Money.allocate` and `Money.allocate?` by natural-number weights.
+- `LeanCents/Allocate.lean`: `Money.allocate` and `Money.allocate?` by natural-number weights
+  (stack-safe linear folds, quota and prefix-order proofs).
 - `LeanCents/Percent.lean`: `Rate` (decimal literals such as `8.25`) and `Money.percent`.
-- `LeanCents/Bindings.lean`: monomorphic `TaggedMoney` facade delegating directly to the proved
-  `Money c` operations for `leanfran generate` (TypeScript, Python, Rust, Go).
+- `LeanCents/Bindings.lean`: monomorphic `TaggedMoney` facade for `leanfran generate` (TypeScript,
+  Python, Rust, Go); operations delegate to `Money c` except `total?`, which uses a proved
+  single-pass streaming fold.
 - `Tests/`: compile-time checks (`#guard`, `decide`, `fail_if_success`, `#guard_msgs`,
   `#print axioms`) and the runtime cases run by `lake test`.
 - `audit/`: separate Lake package running leanassay mutation checks (`make audit`).
@@ -24,14 +27,17 @@ lemmas `private`, so that callers only reach them through `Money.split`, `Money.
 Run `nix develop -c make check` and `nix build` before committing.
 
 - `make check`: `treefmt --ci`, `lake build --wfail`, leankeel and `lake test`.
-- leankeel checks the library and the tests under the six deny rules in `leankeel.toml`
-  (`hasSorry`, `customAxiom`, `nonStandardAxiom`, `unsafeDecl`, `externDecl`, `implementedBy`).
+- leankeel checks the library, tests, and `ParityMain.lean` under the six deny rules in
+  `leankeel.toml` (`hasSorry`, `customAxiom`, `nonStandardAxiom`, `unsafeDecl`, `externDecl`,
+  `implementedBy`).
 - `lake test` builds `Tests`, which fails the build when a case, a type-error check or an axiom
   check fails, then runs the runtime cases.
 - `nix build` runs `lake build --wfail` and `lake test`; `nix run` runs the test driver.
 - `nix flake check` checks formatting with nixfmt.
-- `make test-parity-lean`: builds `leancents_parity` (`ParityMain.lean`) and evaluates all 42
-  shared JSON cases in `bindings/parity-cases.json` directly against `LeanCents.Bindings`.
+- `make test-parity-lean`: builds `leancents_parity` (`ParityMain.lean`) and evaluates all 56
+  shared JSON cases in `bindings/parity-cases.json` directly against `LeanCents.Bindings`
+  (authoritative check of amounts, currencies, category counts, case names, and semantic input
+  uniqueness; host suites additionally check category counts and named-case uniqueness).
 - Bindings workflow (inside `nix develop .#bindings`, which provides Lean 4, `leanfran`, Node.js/npm,
   TypeScript (`tsc`), Python 3/`uv`, Rust/Cargo, Go, and GCC; first run needs network access for
   pinned registries):
@@ -67,14 +73,21 @@ Proved for every amount and every positive divisor:
 - `Money.divRound_halfUp_tie`, `Money.divRound_halfEven_tie`: the tie rule of each mode.
 - `Money.total_allocate`, `Money.length_allocate`, `Money.allocate?_spec`: an allocation keeps
   the total and has one part per weight, for every amount and weights with a positive sum.
-- `Money.allocate_quota`, `Money.allocate_neg`, `Money.allocate_nonneg`,
-  `Money.allocate_zero_weight`: every allocated share is strictly within one minor unit of its
-  exact proportional share (`|p * W - m * w| < W`), negation is symmetric, non-negative amounts
-  stay non-negative, and zero weights receive `0`.
-- `Money.allocate?_nil`, `Money.allocate?_zero_sum`: the checked version rejects empty and
-  all-zero weight lists.
-- `Money.percent_neg`, `Money.percent_error`, `Money.percent_one_hundred`, `Money.percent_100`:
-  percentage sign symmetry, nearest-unit rounding bound in scaled integers, and 100% identity.
+- `Money.allocate_quota`, `Money.total_take_allocate`, `Money.allocate_neg`,
+  `Money.allocate_nonneg`, `Money.allocate_zero_weight`: every allocated share is strictly within
+  one minor unit of its exact proportional share (`|p * W - m * w| < W`), every prefix sum is
+  pinned deterministically, negation is symmetric, non-negative amounts stay non-negative, and zero
+  weights receive `0`.
+- `Money.allocate?_nil`, `Money.allocate?_zero_sum`, `Money.allocate?_pos`: the checked version
+  rejects empty and all-zero weight lists and matches `Money.allocate` on positive weight sums.
+- `Money.mulDiv_neg`, `Money.mulDiv_error`, `Money.mulDiv_exact`, `Money.mulDiv?_zero`,
+  `Money.mulDiv?_pos`: exact product rounded once via `divRound`, with scaled half-unit error,
+  sign symmetry, exact divisibility, and checked zero-denominator rejection.
+- `Money.percent_neg`, `Money.percent_error`, `Money.percent_one_hundred`, `Money.percent_100`,
+  `Money.percent_eq_mulDiv`: percentage sign symmetry, nearest-unit rounding bound in scaled
+  integers, 100% identity, and definitional equivalence to `Money.mulDiv`.
+- `Money.total_amount`, `Bindings.total?_eq_some_iff`, `Bindings.total?_eq_none_iff`: stack-safe
+  linear folds match their mathematical sums and reject any currency mismatch.
 
 These properties are also tested in `Tests/Cases.lean` and `Tests/Static.lean`.
 
@@ -85,18 +98,19 @@ A separate Lake package in `audit/` runs [leanassay](https://github.com/conao3/l
 `audit/lake-manifest.json`, keeping the core library free of external dependencies) via
 `nix develop -c make audit` (`lake -d audit build --wfail`):
 
-- `Money.divRound`, `Money.split`, `Money.allocate`, and `Money.percent` carry their
-  arithmetic/branching logic directly in their public bodies so `#assay` mutates the real
+- `Money.divRound`, `Money.split`, `Money.allocate`, `Money.percent`, and `Money.mulDiv` carry
+  their arithmetic/branching logic directly in their public bodies so `#assay` mutates the real
   implementations while all zero-divisor helpers (`roundNat`, `roundInt`, `splitNat`, `splitInt`,
   `allocGo`, `allocNat`, `allocInt`) remain `private`.
-- All four `#assay` commands live in a single module (`audit/Audit.lean`) with
+- All five `#assay` commands live in a single module (`audit/Audit.lean`) with
   `set_option assay.failOnHole true` so derived `Repr`/`DecidableEq`/`Arbitrary`/`Shrinkable`
   instances are generated once without cross-file clashes.
-- Results: 84 mutants total (77 killed, 0 holes, 0 untested, 0 timed out):
+- Results: 88 mutants total (81 killed, 0 holes, 0 untested, 0 timed out):
   - `Money.divRound`: 50 mutants (47 killed, 2 equivalent, 1 stillborn)
   - `Money.split`: 15 mutants (15 killed)
-  - `Money.allocate`: 11 mutants (11 killed)
+  - `Money.allocate`: 13 mutants (13 killed)
   - `Money.percent`: 8 mutants (4 killed, 0 equivalent, 4 stillborn)
+  - `Money.mulDiv`: 2 mutants (2 killed)
 - Three proved theorems (`Money.split_nonneg`, `Money.length_allocate`, `Money.allocate_nonneg`)
   are omitted from the `using` lists because they hold structurally for every generated body edit
   and would trigger leanassay's zero-kill warning under `--wfail`.

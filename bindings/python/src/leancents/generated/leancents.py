@@ -61,7 +61,7 @@ def l_LeanCents_Bindings_allocate_x3f___lam__0(x_1, x_2, x_3):
 
 def l_LeanCents_Money_allocate_x3f(x_1, x_2, x_3):
     x_4 = 0
-    x_5 = l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_4, x_3)
+    x_5 = l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__0(x_4, x_3)
     x_6 = lean_nat_dec_eq(x_5, x_4)
     __t = x_6
     if __t == 0:
@@ -70,7 +70,7 @@ def l_LeanCents_Money_allocate_x3f(x_1, x_2, x_3):
         x_9 = 0
         lean_inc(x_5)
         x_10 = Ctor(0, [x_5, x_9])
-        x_11 = l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_7, x_5, x_8, x_1, x_10, x_3)
+        x_11 = l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1(x_7, x_5, x_8, x_1, x_10, x_3)
         lean_dec(x_8)
         lean_dec(x_5)
         lean_dec(x_7)
@@ -88,7 +88,7 @@ def l_LeanCents_Money_allocate_x3f(x_1, x_2, x_3):
     else:
         lean_internal_panic_unreachable()
 
-def l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_1, x_2):
+def l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__0(x_1, x_2):
     __blk = 0
     while True:
         if __blk == 0:
@@ -164,7 +164,7 @@ def l_Int_sign___closed__1():
         c.append(lean_mark_persistent(l_Int_sign___closed__1__init()))
     return c[0]
 
-def l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_1, x_2, x_3, x_4, x_5, x_6):
+def l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1(x_1, x_2, x_3, x_4, x_5, x_6):
     __blk = 0
     while True:
         if __blk == 0:
@@ -255,12 +255,12 @@ def l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_1, x_2, x_3, x_4, x
             else:
                 lean_internal_panic_unreachable()
         elif __blk == 4:
-            x_29 = l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(x_1, x_2, x_3, x_28, x_8)
+            x_29 = l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1_spec__1___redArg(x_1, x_2, x_3, x_28, x_8)
             return x_29
         else:
             lean_internal_panic_unreachable()
 
-def l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(x_1, x_2, x_3, x_4, x_5):
+def l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1_spec__1___redArg(x_1, x_2, x_3, x_4, x_5):
     __blk = 0
     while True:
         if __blk == 0:

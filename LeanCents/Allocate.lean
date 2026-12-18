@@ -180,7 +180,8 @@ private theorem foldl_add_eq_sum (ws : List Nat) (init : Nat) :
 /-- Allocate `m` by natural-number weights, one part per weight. The proof
 `0 < ws.sum` rejects an empty or all-zero weight list; for literal weights it
 is found automatically (`(usd 10000).allocate [50, 30, 20]`). -/
-def allocate (m : Money c) (ws : List Nat) (_h : 0 < ws.sum := by decide) : List (Money c) :=
+@[inline] def allocate (m : Money c) (ws : List Nat) (_h : 0 < ws.sum := by decide) :
+    List (Money c) :=
   let n := m.amount.natAbs
   let totalW := ws.foldl (· + ·) 0
   let s := m.amount.sign
@@ -211,18 +212,12 @@ private theorem allocate_eq_allocInt (m : Money c) (ws : List Nat) (h : 0 < ws.s
   rfl
 
 /-- Checked allocation: `none` when the weights are empty or all zero.
-Sums `ws` once in a stack-safe pass before folding shares. -/
+Calls `allocate` with a proof from the stack-safe weight sum. -/
 def allocate? (m : Money c) (ws : List Nat) : Option (List (Money c)) :=
-  let totalW := ws.foldl (· + ·) 0
-  if totalW = 0 then
+  if h : ws.foldl (· + ·) 0 = 0 then
     none
   else
-    let n := m.amount.natAbs
-    let s := m.amount.sign
-    some (ws.foldl (fun (acc : Nat × List (Money c)) w =>
-      let rem' := acc.1 - w
-      let share := n * acc.1 / totalW - n * rem' / totalW
-      (rem', ⟨s * (share : Int)⟩ :: acc.2)) (totalW, [])).2.reverse
+    some (m.allocate ws (by rw [foldl_add_eq_sum, Nat.zero_add] at h; omega))
 
 theorem allocate?_nil (m : Money c) : m.allocate? [] = none := rfl
 

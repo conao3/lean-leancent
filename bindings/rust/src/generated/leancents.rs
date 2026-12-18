@@ -74,7 +74,7 @@ let mut x_15: Obj = rt::lean_box(0);
 x_4 = rt::lean_unsigned_to_nat(0u32);
 __frame.own(x_4, 1);
 __frame.transfer(x_4);
-x_5 = l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_4, x_3);
+x_5 = l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__0(x_4, x_3);
 __frame.own(x_5, 1);
 rt::check_pending_panic();
 x_6 = rt::lean_nat_dec_eq(x_5, x_4);
@@ -97,7 +97,7 @@ x_10 = rt::lean_alloc_ctor(0, 2, 0 * core::mem::size_of::<usize>() as u32 + 0); 
 __frame.own(x_10, 1);
 __frame.transfer(x_10);
 __frame.transfer(x_3);
-x_11 = l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_7, x_5, x_8, x_1, x_10, x_3);
+x_11 = l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1(x_7, x_5, x_8, x_1, x_10, x_3);
 __frame.own(x_11, 1);
 rt::check_pending_panic();
 __frame.transfer(x_8);
@@ -136,7 +136,7 @@ _ => rt::lean_internal_panic_unreachable(),
 }
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_foldl___at___00LeanCents_Money_allocate_spec__0(mut x_1: Obj, mut x_2: Obj) -> Obj {
+pub(crate) unsafe fn l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__0(mut x_1: Obj, mut x_2: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
 __frame.own(x_1, 1);
 let mut x_3: Obj = rt::lean_box(0);
@@ -290,7 +290,7 @@ pub(crate) unsafe fn l_Int_sign___closed__1() -> Obj {
 
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_foldl___at___00LeanCents_Money_allocate_spec__1(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: u8, mut x_5: Obj, mut x_6: Obj) -> Obj {
+pub(crate) unsafe fn l_List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: u8, mut x_5: Obj, mut x_6: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
 __frame.own(x_5, 1);
 __frame.own(x_6, 1);
@@ -456,7 +456,7 @@ _ => rt::lean_internal_panic_unreachable(),
 4 => {
 __frame.transfer(x_28);
 __frame.transfer(x_8);
-x_29 = l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(x_1, x_2, x_3, x_28, x_8);
+x_29 = l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1_spec__1___redArg(x_1, x_2, x_3, x_28, x_8);
 __frame.own(x_29, 1);
 rt::check_pending_panic();
 __frame.transfer(x_29);
@@ -471,7 +471,7 @@ _ => rt::lean_internal_panic_unreachable(),
 
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: Obj, mut x_5: Obj) -> Obj {
+pub(crate) unsafe fn l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_x3f_spec__1_spec__1___redArg(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: Obj, mut x_5: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
 __frame.own(x_4, 1);
 __frame.own(x_5, 1);
