@@ -40,6 +40,37 @@ def percent (m : Money c) (r : Rate) (mode : RoundingMode) : Money c :=
   (⟨m.amount * r.mantissa⟩ : Money c).divRound (100 * 10 ^ r.exponent) mode
     (Nat.mul_pos (by decide) (Rate.ten_pow_pos _))
 
+/-- Percentage is symmetric under negation in both rounding modes. -/
+theorem percent_neg (m : Money c) (r : Rate) (mode : RoundingMode) :
+    (-m).percent r mode = -(m.percent r mode) := by
+  simp only [percent]
+  have hneg : (⟨(-m).amount * r.mantissa⟩ : Money c) = -⟨m.amount * r.mantissa⟩ := by
+    apply Money.ext
+    simp [Int.neg_mul]
+  rw [hneg, Money.divRound_neg]
+
+/-- Percentage rounds to a nearest minor unit: in scaled integers, the error is at most half a
+minor unit (`100 * 10 ^ r.exponent / 2`) in both rounding modes. -/
+theorem percent_error (m : Money c) (r : Rate) (mode : RoundingMode) :
+    2 * Int.natAbs ((m.percent r mode).amount * (100 * 10 ^ r.exponent : Nat) -
+      m.amount * (r.mantissa : Nat)) ≤ 100 * 10 ^ r.exponent :=
+  Money.divRound_error ⟨m.amount * r.mantissa⟩ (100 * 10 ^ r.exponent) mode
+    (Nat.mul_pos (by decide) (Rate.ten_pow_pos r.exponent))
+
+/-- Any decimal representation of 100% (`mantissa = 100 * 10 ^ exponent`) is the identity. -/
+theorem percent_one_hundred (m : Money c) (r : Rate) (mode : RoundingMode)
+    (hr : r.mantissa = 100 * 10 ^ r.exponent) :
+    m.percent r mode = m := by
+  unfold percent
+  rw [hr]
+  exact Money.divRound_exact m.amount (100 * 10 ^ r.exponent) mode
+    (Nat.mul_pos (by decide) (Rate.ten_pow_pos r.exponent))
+
+/-- 100% of any amount is that amount in both rounding modes. -/
+theorem percent_100 (m : Money c) (mode : RoundingMode) :
+    m.percent 100 mode = m :=
+  percent_one_hundred m 100 mode (by decide)
+
 end Money
 
 end LeanCents

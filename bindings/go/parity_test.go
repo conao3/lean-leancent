@@ -1,6 +1,7 @@
 package leancents_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"math/big"
 	"os"
@@ -67,8 +68,14 @@ func loadFixtures(t *testing.T) fixtures {
 		t.Fatalf("read parity-cases.json: %v", err)
 	}
 	var f fixtures
-	if err := json.Unmarshal(raw, &f); err != nil {
-		t.Fatalf("unmarshal parity-cases.json: %v", err)
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&f); err != nil {
+		t.Fatalf("decode parity-cases.json: %v", err)
+	}
+	if len(f.Allocate) == 0 || len(f.Split) == 0 || len(f.Div) == 0 || len(f.Percent) == 0 ||
+		len(f.Arithmetic) == 0 || len(f.Total) == 0 || len(f.Format) == 0 {
+		t.Fatalf("parity-cases.json has an empty category")
 	}
 	return f
 }

@@ -3,6 +3,7 @@ use leanfran::runtime as rt;
 use serde::Deserialize;
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Fixtures {
     allocate: Vec<AllocateCase>,
     split: Vec<SplitCase>,

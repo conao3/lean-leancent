@@ -38,3 +38,9 @@ which would otherwise trigger leanassay's zero-kill warning under `--wfail`):
   Money.allocate_neg
   Money.allocate_quota
   Money.allocate_zero_weight
+
+set_option assay.maxSize 200 in
+#assay Money.percent using
+  Money.percent_neg
+  Money.percent_error
+  Money.percent_100

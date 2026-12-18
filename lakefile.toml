@@ -18,3 +18,7 @@ name = "Tests"
 [[lean_exe]]
 name = "leancents_test"
 root = "TestMain"
+
+[[lean_exe]]
+name = "leancents_parity"
+root = "ParityMain"

@@ -63,3 +63,15 @@ open LeanCents
 
 /-- info: 'LeanCents.Money.allocate_zero_weight' depends on axioms: [propext] -/
 #guard_msgs in #print axioms Money.allocate_zero_weight
+
+/-- info: 'LeanCents.Money.percent_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Money.percent_neg
+
+/-- info: 'LeanCents.Money.percent_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Money.percent_error
+
+/-- info: 'LeanCents.Money.percent_one_hundred' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.percent_one_hundred
+
+/-- info: 'LeanCents.Money.percent_100' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.percent_100

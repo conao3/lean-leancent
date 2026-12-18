@@ -7,13 +7,17 @@ GENERATED_DIRS := \
 	bindings/rust/src/generated \
 	bindings/go/generated
 
-.PHONY: build test format format-check keel check audit generate check-generate bootstrap-bindings test-bindings
+.PHONY: build test test-parity-lean format format-check keel check audit generate check-generate bootstrap-bindings test-bindings
 
 build:
 	lake build --wfail LeanCents Tests leancents_test
 
 test: build
 	lake test
+
+test-parity-lean:
+	lake build --wfail leancents_parity
+	lake exe leancents_parity bindings/parity-cases.json
 
 format:
 	treefmt

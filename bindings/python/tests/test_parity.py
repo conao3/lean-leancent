@@ -21,7 +21,21 @@ MODES = {
 }
 
 
+EXPECTED_CATEGORIES = [
+    "allocate",
+    "arithmetic",
+    "div",
+    "format",
+    "percent",
+    "split",
+    "total",
+]
+
+
 class ParityTest(unittest.TestCase):
+    def test_fixture_categories(self) -> None:
+        self.assertEqual(sorted(FIXTURES.keys()), EXPECTED_CATEGORIES)
+
     def test_allocate(self) -> None:
         for tc in FIXTURES["allocate"]:
             with self.subTest(tc["name"]):

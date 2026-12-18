@@ -8,7 +8,21 @@ const fixtures = JSON.parse(
   readFileSync(new URL("../../parity-cases.json", import.meta.url), "utf8"),
 )
 
+const EXPECTED_CATEGORIES = [
+  "allocate",
+  "arithmetic",
+  "div",
+  "format",
+  "percent",
+  "split",
+  "total",
+]
+
 describe("leancents TypeScript bindings (parity)", () => {
+  it("fixture covers exact expected categories with no unknown/missing keys", () => {
+    assert.deepEqual(Object.keys(fixtures).sort(), EXPECTED_CATEGORIES)
+  })
+
   for (const tc of fixtures.allocate) {
     it(`allocate: ${tc.name}`, () => {
       const m = lc.mkMoney(tc.currency as LeanCents_Currency, BigInt(tc.amount))
