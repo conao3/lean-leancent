@@ -15,7 +15,7 @@ build:
 test: build
 	lake test
 
-test-parity-lean:
+test-parity-lean: build
 	lake build --wfail leancents_parity
 	lake exe leancents_parity bindings/parity-cases.json
 
@@ -25,10 +25,10 @@ format:
 format-check:
 	treefmt --ci
 
-keel:
+keel: build
 	leankeel --output text source check-source --config leankeel.toml --paths $(LEAN_SOURCES)
 
-check: format-check build keel test
+check: format-check build keel test test-parity-lean
 
 audit:
 	lake -d audit build --wfail
@@ -55,4 +55,4 @@ test-bindings: bootstrap-bindings
 	cd bindings/go && go test -mod=readonly -v ./... && go run -mod=readonly ./examples/basic
 
 test-consumers: bootstrap-bindings
-	bash scripts/test-consumers.sh
+	LEANCENTS_DIST=build/packages bash scripts/test-consumers.sh

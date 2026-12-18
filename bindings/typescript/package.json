@@ -1,7 +1,13 @@
 {
   "name": "leancents",
   "version": "0.1.0",
-  "private": true,
+  "license": "Apache-2.0",
+  "description": "Typed money and exact allocation generated from Lean 4",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conao3/lean-leancents.git",
+    "directory": "bindings/typescript"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,7 +17,9 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
@@ -19,6 +27,7 @@
     "example": "node examples/basic.ts"
   },
   "dependencies": {
+    "fast-check": "4.10.2",
     "leanfran": "0.20.0"
   }
 }

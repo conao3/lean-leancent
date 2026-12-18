@@ -52,7 +52,12 @@ echo "=== [2/5] TypeScript (local npm tarball + tsc + node) ==="
 TS_PACK="$WORK_DIR/ts-pack"
 TS_DIR="$WORK_DIR/ts-consumer"
 mkdir -p "$TS_PACK" "$TS_DIR"
-(cd "$REPO_ROOT/bindings/typescript" && npm run build && npm pack --quiet --pack-destination "$TS_PACK")
+# Build fresh declarations and JS. Never pack stale files left in dist/.
+TS_BUILD="$WORK_DIR/ts-build"
+mkdir -p "$TS_BUILD"
+(cd "$REPO_ROOT/bindings/typescript" && npm run build -- --outDir "$TS_BUILD/dist")
+cp "$REPO_ROOT/bindings/typescript/package.json" "$REPO_ROOT/LICENSE" "$TS_BUILD/"
+(cd "$TS_BUILD" && npm pack --quiet --pack-destination "$TS_PACK")
 TGZ="$(ls "$TS_PACK"/leancents-*.tgz)"
 cat > "$TS_DIR/package.json" <<'EOF'
 {
@@ -69,7 +74,7 @@ cat > "$TS_DIR/tsconfig.json" <<'EOF'
     "moduleResolution": "NodeNext",
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": false
   },
   "include": ["consumer.ts"]
 }
@@ -129,7 +134,10 @@ echo "=== [3/5] Python (local wheel consumer) ==="
 PY_DIST="$WORK_DIR/py-dist"
 PY_DIR="$WORK_DIR/py-consumer"
 mkdir -p "$PY_DIST" "$PY_DIR"
-(cd "$REPO_ROOT/bindings/python" && uv build --wheel --out-dir "$PY_DIST")
+PY_BUILD="$WORK_DIR/py-build"
+mkdir -p "$PY_BUILD"
+cp -R "$REPO_ROOT/bindings/python/"{pyproject.toml,src} "$REPO_ROOT/LICENSE" "$PY_BUILD/"
+(cd "$PY_BUILD" && uv build --wheel --out-dir "$PY_DIST")
 WHEEL="$(ls "$PY_DIST"/leancents-*.whl)"
 cat > "$PY_DIR/consumer.py" <<'EOF'
 from pydantic import ValidationError
@@ -323,4 +331,10 @@ func main() {
 EOF
 (cd "$GO_DIR" && go mod tidy && go run .)
 
+# Preserve only the exact packages exercised above, after all consumers pass.
+if [[ -n "${LEANCENTS_DIST:-}" ]]; then
+  mkdir -p "$LEANCENTS_DIST"
+  cp "$TGZ" "$WHEEL" "$LEANCENTS_DIST/"
+  (cd "$LEANCENTS_DIST" && sha256sum "$(basename "$TGZ")" "$(basename "$WHEEL")" > SHA256SUMS)
+fi
 echo "=== ALL 5 FRESH DOWNSTREAM CONSUMERS PASSED ==="

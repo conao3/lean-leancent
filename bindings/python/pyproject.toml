@@ -6,6 +6,7 @@ build-backend = "hatchling.build"
 name = "leancents"
 version = "0.1.0"
 description = "Type-safe money with proven split totals (leanfran Python bindings)"
+license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = ["leanfran==0.20.0"]
 

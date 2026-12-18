@@ -26,7 +26,7 @@ lemmas `private`, so that callers only reach them through `Money.split`, `Money.
 
 Run `nix develop -c make check` and `nix build` before committing.
 
-- `make check`: `treefmt --ci`, `lake build --wfail`, leankeel and `lake test`.
+- `make check`: `treefmt --ci`, `lake build --wfail`, leankeel, `lake test` and the shared Lean parity suite.
 - leankeel checks the library, tests, and `ParityMain.lean` under the six deny rules in
   `leankeel.toml` (`hasSorry`, `customAxiom`, `nonStandardAxiom`, `unsafeDecl`, `externDecl`,
   `implementedBy`).
@@ -52,7 +52,7 @@ Run `nix develop -c make check` and `nix build` before committing.
     external consumers for Lean (Lake path dependency), TypeScript (npm tarball + `tsc`), Python
     (wheel), Rust (Cargo path dependency), and Go (local module `replace`).
 - GitHub Actions (`.github/workflows/ci.yml`) runs on `master` pushes and pull requests with two
-  jobs: `check` (`nix develop --command make check`, `nix develop --command make test-parity-lean`,
+  jobs: `check` (`nix develop --command make check` (including Lean parity),
   `nix build`) and `bindings` (`nix develop .#bindings --command make check-generate`,
   `make test-bindings`, `make test-consumers`), reusing the pinned actions in
   `.github/workflows/actions.lock`.
@@ -102,15 +102,21 @@ A separate Lake package in `audit/` runs [leanassay](https://github.com/conao3/l
   their arithmetic/branching logic directly in their public bodies so `#assay` mutates the real
   implementations while all zero-divisor helpers (`roundNat`, `roundInt`, `splitNat`, `splitInt`,
   `allocGo`, `allocNat`, `allocInt`) remain `private`.
-- All five `#assay` commands live in a single module (`audit/Audit.lean`) with
+- All seven `#assay` commands live in a single module (`audit/Audit.lean`) with
   `set_option assay.failOnHole true` so derived `Repr`/`DecidableEq`/`Arbitrary`/`Shrinkable`
   instances are generated once without cross-file clashes.
-- Results: 88 mutants total (81 killed, 0 holes, 0 untested, 0 timed out):
+- Results: 106 mutants total (99 killed, 0 holes, 0 untested, 0 timed out):
   - `Money.divRound`: 50 mutants (47 killed, 2 equivalent, 1 stillborn)
   - `Money.split`: 15 mutants (15 killed)
   - `Money.allocate`: 13 mutants (13 killed)
   - `Money.percent`: 8 mutants (4 killed, 0 equivalent, 4 stillborn)
   - `Money.mulDiv`: 2 mutants (2 killed)
+  - `Bindings.add?`: 8 mutants (8 killed)
+  - `Bindings.sub?`: 10 mutants (10 killed)
+- The two tagged operations check that mismatched currencies fail and that
+  successful results have the correct currency and amount. Other host wrappers
+  are checked by the parity suite. The generator and language runtimes are
+  outside the Lean proofs.
 - Three proved theorems (`Money.split_nonneg`, `Money.length_allocate`, `Money.allocate_nonneg`)
   are omitted from the `using` lists because they hold structurally for every generated body edit
   and would trigger leanassay's zero-kill warning under `--wfail`.

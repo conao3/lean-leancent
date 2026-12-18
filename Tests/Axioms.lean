@@ -108,3 +108,9 @@ open LeanCents
 
 /-- info: 'LeanCents.Money.mulDiv?_pos' depends on axioms: [propext] -/
 #guard_msgs in #print axioms Money.mulDiv?_pos
+
+/-- info: 'LeanCents.Bindings.add?_spec' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.add?_spec
+
+/-- info: 'LeanCents.Bindings.sub?_spec' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.sub?_spec

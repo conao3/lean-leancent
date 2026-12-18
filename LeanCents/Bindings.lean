@@ -65,6 +65,18 @@ def sub? (a b : TaggedMoney) : Option TaggedMoney :=
   else
     none
 
+/-- The checked sum succeeds exactly for matching currencies and preserves the tag. -/
+theorem add?_spec (a b : TaggedMoney) :
+    add? a b = if a.currency = b.currency then
+      some ⟨a.currency, a.amount + b.amount⟩ else none := by
+  rcases a with ⟨_ | _, _⟩ <;> rcases b with ⟨_ | _, _⟩ <;> rfl
+
+/-- Subtraction checks the same currency contract as addition. -/
+theorem sub?_spec (a b : TaggedMoney) :
+    sub? a b = if a.currency = b.currency then
+      some ⟨a.currency, a.amount - b.amount⟩ else none := by
+  rcases a with ⟨_ | _, _⟩ <;> rcases b with ⟨_ | _, _⟩ <;> rfl
+
 private def sumCheckedLoop (c : Currency) : Int → List TaggedMoney → Option Int
   | acc, [] => some acc
   | acc, m :: ms =>

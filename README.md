@@ -53,8 +53,21 @@ places, yen). Amounts are arbitrary-precision signed integers, so values beyond
 
 ## Quick start
 
-Packages are currently **local to this repository** (not published to npm,
-PyPI, crates.io, or a Go module proxy).
+Add this to `lakefile.toml`, run `lake update`, then `import LeanCents`:
+
+```toml
+[[require]]
+name = "leancents"
+git = "https://github.com/conao3/lean-leancents"
+rev = "v0.1.0"
+```
+
+[GitHub Releases](https://github.com/conao3/lean-leancents/releases) provides
+the npm tarball, Python wheel and SHA256SUMS. Verify the downloaded files
+with `sha256sum -c SHA256SUMS` before installing them. For Go, use
+`go get github.com/conao3/lean-leancents/bindings/go@v0.1.0`.
+For Rust, use `leancents = { git = "https://github.com/conao3/lean-leancents", tag = "v0.1.0" }`.
+The examples below show how to build from a checkout.
 
 **Prerequisites**: Nix with flakes (`nix develop .#bindings` supplies Lean 4,
 `leanfran`, Node.js/npm, TypeScript `tsc`, Python 3.12+/`uv`, Rust/Cargo, Go,
@@ -328,14 +341,15 @@ Proved for every amount (zero and negative included) and every `k > 0`:
 A separate Lake package under `audit/` runs
 [leanassay](https://github.com/conao3/lean-leanassay) (pinned at
 `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) against `Money.divRound`,
-`Money.split`, `Money.allocate`, `Money.percent`, and `Money.mulDiv` without adding any
+`Money.split`, `Money.allocate`, `Money.percent`, `Money.mulDiv`,
+`Bindings.add?`, and `Bindings.sub?` without adding any
 external dependency to the core `LeanCents` library:
 
 ```sh
 nix develop -c make audit   # lake -d audit build --wfail
 ```
 
-Results (88 mutants, 81 killed, 0 holes, 0 untested, 0 timed out):
+Results (106 mutants, 99 killed, 0 holes, 0 untested, 0 timed out):
 
 | function | mutants | killed | equivalent | stillborn | holes |
 |---|---:|---:|---:|---:|---:|
@@ -344,6 +358,8 @@ Results (88 mutants, 81 killed, 0 holes, 0 untested, 0 timed out):
 | `Money.allocate` | 13 | 13 | 0 | 0 | 0 |
 | `Money.percent` | 8 | 4 | 0 | 4 | 0 |
 | `Money.mulDiv` | 2 | 2 | 0 | 0 | 0 |
+| `Bindings.add?` | 8 | 8 | 0 | 0 | 0 |
+| `Bindings.sub?` | 10 | 10 | 0 | 0 | 0 |
 
 Examples of real bugs caught by the specification theorems:
 

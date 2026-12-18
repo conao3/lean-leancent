@@ -49,7 +49,7 @@
         {
           packages.default = pkgs.stdenv.mkDerivation {
             pname = "leancents";
-            version = "0.1.0";
+            inherit (builtins.fromTOML (builtins.readFile ./lakefile.toml)) version;
             inherit src;
             nativeBuildInputs = [ pkgs.lean4 ];
             buildPhase = ''

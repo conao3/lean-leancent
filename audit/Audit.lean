@@ -9,7 +9,7 @@ set_option assay.failOnHole true
 Mutation audit of `Money.divRound`, `Money.split`, `Money.allocate`, `Money.percent`, and
 `Money.mulDiv` using leanassay.
 
-All five `#assay` commands live in one file so leanassay derives `Repr`, `DecidableEq`,
+All seven `#assay` commands live in one file so leanassay derives `Repr`, `DecidableEq`,
 `Arbitrary`, and `Shrinkable` instances once without cross-file instance clashes.
 
 Three proved theorems are intentionally omitted from the `using` lists because none of the
@@ -52,3 +52,6 @@ set_option assay.maxSize 200 in
   Money.mulDiv_neg
   Money.mulDiv_error
   Money.mulDiv_exact
+
+#assay Bindings.add? using Bindings.add?_spec
+#assay Bindings.sub? using Bindings.sub?_spec
