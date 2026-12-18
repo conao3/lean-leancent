@@ -12,8 +12,13 @@ linear time. Earlier parts receive remainders first, a zero weight always gets
 share, and a negative amount is allocated symmetrically.
 
 `Money.total_allocate` proves that the parts always add up to the original
-amount, `Money.length_allocate` that there is one part per weight, and
-`Money.allocate_quota` that every share satisfies `|p * W - m * w| < W`.
+amount, `Money.length_allocate` that there is one part per weight,
+`Money.allocate_quota` that every share satisfies `|p * W - m * w| < W`, and
+`Money.total_take_allocate` pins the exact deterministic prefix sum for every `k`.
+
+Note the intentional difference from `Money.split` (equal front-loaded splitting):
+`(usd 2).allocate [1, 1, 1, 1] = [usd 1, usd 0, usd 1, usd 0]` (each prefix tracks
+the cumulative proportion), whereas `(usd 2).split 4 = [usd 1, usd 1, usd 0, usd 0]`.
 -/
 
 namespace LeanCents
@@ -53,6 +58,35 @@ private theorem sum_allocGo (n totalW : Nat) (ws : List Nat) :
     have hle : n * ws.sum / totalW ≤ n * (w + ws.sum) / totalW :=
       Nat.div_le_div_right (Nat.mul_le_mul_left n (Nat.le_add_left ws.sum w))
     omega
+
+private theorem sum_drop_le (ws : List Nat) (k : Nat) : (ws.drop k).sum ≤ ws.sum := by
+  have h : ws = ws.take k ++ ws.drop k := (List.take_append_drop k ws).symm
+  conv => rhs; rw [h]
+  rw [List.sum_append]
+  exact Nat.le_add_left _ _
+
+private theorem sum_take_allocGo (n totalW : Nat) (ws : List Nat) (k : Nat) :
+    ((allocGo n totalW ws.sum ws).take k).sum =
+      n * ws.sum / totalW - n * (ws.drop k).sum / totalW := by
+  induction ws generalizing k with
+  | nil => simp [allocGo]
+  | cons w ws ih =>
+    cases k with
+    | zero => simp [allocGo]
+    | succ k =>
+      simp only [allocGo, List.sum_cons, List.take_succ_cons, List.drop_succ_cons]
+      have hsub : w + ws.sum - w = ws.sum := Nat.add_sub_cancel_left w ws.sum
+      rw [hsub, ih k]
+      have h1 : (ws.drop k).sum ≤ ws.sum := sum_drop_le ws k
+      have h2 : n * (ws.drop k).sum / totalW ≤ n * ws.sum / totalW :=
+        Nat.div_le_div_right (Nat.mul_le_mul_left n h1)
+      have h3 : n * ws.sum / totalW ≤ n * (w + ws.sum) / totalW :=
+        Nat.div_le_div_right (Nat.mul_le_mul_left n (Nat.le_add_left ws.sum w))
+      omega
+
+private theorem sum_take_allocNat (n : Nat) (ws : List Nat) (h : 0 < ws.sum) (k : Nat) :
+    ((allocNat n ws).take k).sum = n - n * (ws.drop k).sum / ws.sum := by
+  rw [allocNat, sum_take_allocGo, Nat.mul_div_cancel n h]
 
 private theorem sum_allocNat (n : Nat) (ws : List Nat) (h : 0 < ws.sum) :
     (allocNat n ws).sum = n := by
@@ -302,6 +336,20 @@ theorem allocate_zero_weight (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
   rw [← hp, hx0]
   ext
   simp
+
+/-- **Prefix order**: for every `k : Nat` (including `k = 0`, `k ≥ ws.length`, negative amounts,
+and zero weights), the first `k` shares of `m.allocate ws h` sum to
+`sign(m) * (|m| - ⌊|m| * (ws.drop k).sum / ws.sum⌋)`.
+
+This pins the deterministic share order of weighted allocation (for example,
+`(usd 2).allocate [1, 1, 1, 1] = [usd 1, usd 0, usd 1, usd 0]`, whereas
+`(usd 2).split 4 = [usd 1, usd 1, usd 0, usd 0]`). -/
+theorem total_take_allocate (m : Money c) (ws : List Nat) (h : 0 < ws.sum) (k : Nat) :
+    (total ((m.allocate ws h).take k)).amount =
+      m.amount.sign * ((m.amount.natAbs - m.amount.natAbs * (ws.drop k).sum / ws.sum : Nat) : Int) := by
+  rw [total_amount, allocate_eq_allocInt, allocInt, List.map_map, ← List.map_take, List.map_map]
+  simp only [Function.comp_def]
+  rw [sum_map_sign_mul, sum_take_allocNat m.amount.natAbs ws h k]
 
 end Money
 

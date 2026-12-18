@@ -151,7 +151,18 @@ def cases : List (String × Bool) := [
       let okFirst := (parts.take r).all (fun p => p.currency == .USD && p.amount == q - 1)
       let okRest := (parts.drop r).all (fun p => p.currency == .USD && p.amount == q)
       parts.length == n && okFirst && okRest &&
-        Bindings.total? .USD parts == some (Bindings.usd (-100000)))
+        Bindings.total? .USD parts == some (Bindings.usd (-100000))),
+  -- deterministic prefix order & allocate vs split distinction
+  ("allocate 2 cents by [1,1,1,1] differs from split 4",
+    amounts ((usd 2).allocate [1, 1, 1, 1]) == [1, 0, 1, 0] &&
+      amounts ((usd 2).split 4) == [1, 1, 0, 0]),
+  ("allocate prefix order k=0..6 with negative and zero weights",
+    let ws : List Nat := [0, 1, 0, 1, 98]
+    let m := usd (-10)
+    let shares := m.allocate ws
+    [0, 1, 2, 3, 4, 5, 6].all (fun k =>
+      (Money.total (shares.take k)).amount ==
+        m.amount.sign * ((m.amount.natAbs - m.amount.natAbs * (ws.drop k).sum / ws.sum : Nat) : Int)))
 ]
 
 end LeanCents.Tests

@@ -64,6 +64,9 @@ open LeanCents
 /-- info: 'LeanCents.Money.allocate_zero_weight' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate_zero_weight
 
+/-- info: 'LeanCents.Money.total_take_allocate' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.total_take_allocate
+
 /-- info: 'LeanCents.Money.total_amount' depends on axioms: [propext] -/
 #guard_msgs in #print axioms Money.total_amount
 

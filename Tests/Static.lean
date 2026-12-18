@@ -22,6 +22,8 @@ example : (usd 5).divRound 2 .halfEven = usd 2 := by decide
 example : (usd (-5)).divRound 2 .halfEven = usd (-2) := by decide
 example : amounts ((usd 10).allocate [1, 1, 1, 1, 1, 1, 1, 1, 1, 91]) = [1, 0, 0, 0, 0, 0, 0, 0, 0, 9] := by decide
 example : amounts ((usd 2).allocate [1, 1, 98]) = [1, 0, 1] := by decide
+example : amounts ((usd 2).allocate [1, 1, 1, 1]) = [1, 0, 1, 0] := by decide
+example : amounts ((usd 2).split 4) = [1, 1, 0, 0] := by decide
 example : (usd 100).allocate? [] = none := rfl
 example : (usd 100).allocate? [0, 0] = none := rfl
 example : (usd 100).split? 0 = none := rfl
