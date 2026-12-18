@@ -118,6 +118,77 @@ class ParityTest(unittest.TestCase):
         with self.assertRaises((ValueError, TypeError)):
             lc.allocate_q(lc.usd(100), [-1, 2])
 
+    def test_recursion_limit_preserved_on_import(self) -> None:
+        import os
+        import subprocess
+        import sys
+
+        env = os.environ.copy()
+        code = (
+            "import sys; "
+            "sys.setrecursionlimit(800); "
+            "import leancents; "
+            "assert sys.getrecursionlimit() == 800, sys.getrecursionlimit(); "
+            "assert leancents.total(leancents.Currency.USD, [leancents.usd(1)] * 4096).amount == 4096"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", code],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"stderr={proc.stderr}")
+
+    def test_large_4096_stack_safe(self) -> None:
+        import leancents as pub
+
+        n = 4096
+        items = [pub.usd((-1 if i % 3 == 0 else 1) * (i + 1)) for i in range(n)]
+        expected_sum = sum((-1 if i % 3 == 0 else 1) * (i + 1) for i in range(n))
+        res = pub.total(pub.Currency.USD, items)
+        self.assertIsNotNone(res)
+        assert res is not None
+        self.assertEqual(res.currency, pub.Currency.USD)
+        self.assertEqual(res.amount, expected_sum)
+
+        late_mismatch = items[:-1] + [pub.jpy(1)]
+        self.assertIsNone(pub.total(pub.Currency.USD, late_mismatch))
+
+        ws = [0 if i % 7 == 0 else (i % 5) + 1 for i in range(n)]
+        total_w = sum(ws)
+        shares = pub.allocate(pub.usd(-100000), ws)
+        self.assertIsNotNone(shares)
+        assert shares is not None
+        self.assertEqual(len(shares), n)
+        rem = total_w
+        for w, s in zip(ws, shares):
+            rem_next = rem - w
+            expected = -((100000 * rem) // total_w - (100000 * rem_next) // total_w)
+            self.assertEqual(s.currency, pub.Currency.USD)
+            self.assertEqual(s.amount, expected)
+            if w == 0:
+                self.assertEqual(s.amount, 0)
+            rem = rem_next
+        tot = pub.total(pub.Currency.USD, shares)
+        self.assertIsNotNone(tot)
+        assert tot is not None
+        self.assertEqual(tot.currency, pub.Currency.USD)
+        self.assertEqual(tot.amount, -100000)
+
+        parts = pub.split(pub.usd(-100000), n)
+        self.assertIsNotNone(parts)
+        assert parts is not None
+        self.assertEqual(len(parts), n)
+        q, r = -(100000 // n), 100000 % n
+        for i, p in enumerate(parts):
+            self.assertEqual(p.currency, pub.Currency.USD)
+            self.assertEqual(p.amount, q - 1 if i < r else q)
+        split_tot = pub.total(pub.Currency.USD, parts)
+        self.assertIsNotNone(split_tot)
+        assert split_tot is not None
+        self.assertEqual(split_tot.amount, -100000)
+
 
 if __name__ == "__main__":
     unittest.main()

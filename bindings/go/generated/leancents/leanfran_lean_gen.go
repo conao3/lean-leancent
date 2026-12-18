@@ -130,6 +130,16 @@ func compute_L_LeanCents_instReprMoney_repr___redArg___closed__13() rt.V {
 	return x_2
 }
 
+func compute_L_LeanCents_instReprTaggedMoney_repr___redArg___closed__18() rt.V {
+	var x_1 rt.V
+	_ = x_1
+	var x_2 rt.V
+	_ = x_2
+	x_1 = rt.NatFromUint64(0)
+	x_2 = l_Int_ofNat(x_1)
+	return x_2
+}
+
 func compute_L_Nat_reprFast___closed__0() rt.V {
 	var x_1 rt.V
 	_ = x_1
@@ -207,17 +217,6 @@ func compute_L___private_Init_Data_Repr_0__Nat_reprArray___closed__2() rt.V {
 	_ = x_2
 	x_1 = l___private_Init_Data_Repr_0__Nat_reprArray___closed__1()
 	x_2 = l_Array_mk(x_1)
-	return x_2
-}
-
-func compute_L___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0() rt.V {
-	var x_1 rt.V
-	_ = x_1
-	var x_2 rt.V
-	_ = x_2
-	x_1 = rt.Lean_box(0)
-	x_2 = rt.Lean_alloc_ctor(1, 1, 0)
-	rt.Lean_ctor_set(x_2, 0, x_1)
 	return x_2
 }
 
@@ -342,50 +341,6 @@ func core_L_LeanCents_Bindings_split_x3f___lam__0(frame *rt.Tail, x_1 rt.V, x_2 
 	return rt.V{}
 }
 
-func core_L_LeanCents_Money_allocate___redArg(frame *rt.Tail, x_1 uint8, x_2 rt.V, x_3 rt.V) rt.V {
-	var x_4 rt.V
-	_ = x_4
-	var x_5 rt.V
-	_ = x_5
-	var x_6 rt.V
-	_ = x_6
-	var x_7 rt.V
-	_ = x_7
-	var x_8 rt.V
-	_ = x_8
-	var x_9 rt.V
-	_ = x_9
-	var x_10 rt.V
-	_ = x_10
-	var x_11 rt.V
-	_ = x_11
-	x_4 = l_Int_natAbs(x_2)
-	{
-		extra := frame.SuspendExtra()
-		x_5 = frame.Result(core_L_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(frame, x_3))
-		frame.ResumeExtra(extra)
-	}
-	x_6 = l_Int_sign(x_2)
-	x_7 = rt.Lean_box(0)
-	rt.Lean_inc(x_5)
-	x_8 = rt.Lean_alloc_ctor(0, 2, 0)
-	rt.Lean_ctor_set(x_8, 0, x_5)
-	rt.Lean_ctor_set(x_8, 1, x_7)
-	{
-		extra := frame.SuspendExtra()
-		x_9 = frame.Result(core_L_List_foldl___at___00LeanCents_Money_allocate_spec__0(frame, x_4, x_5, x_6, x_1, x_8, x_3))
-		frame.ResumeExtra(extra)
-	}
-	rt.Lean_dec(x_6)
-	rt.Lean_dec(x_5)
-	rt.Lean_dec(x_4)
-	x_10 = rt.Lean_ctor_get(x_9, 1)
-	rt.Lean_inc(x_10)
-	rt.Lean_dec(x_9)
-	rt.TailCall(frame, tail_L_List_reverse___redArg, []rt.V{x_10})
-	return rt.V{}
-}
-
 func core_L_List_appendTR___redArg(frame *rt.Tail, x_1 rt.V, x_2 rt.V) rt.V {
 	var x_3 rt.V
 	_ = x_3
@@ -400,7 +355,7 @@ func core_L_List_appendTR___redArg(frame *rt.Tail, x_1 rt.V, x_2 rt.V) rt.V {
 	return rt.V{}
 }
 
-func core_L_List_foldl___at___00LeanCents_Money_allocate_spec__0(frame *rt.Tail, x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8, x_5 rt.V, x_6 rt.V) rt.V {
+func core_L_List_foldl___at___00LeanCents_Money_allocate_spec__1(frame *rt.Tail, x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8, x_5 rt.V, x_6 rt.V) rt.V {
 	var x_7 rt.V
 	_ = x_7
 	var x_8 rt.V
@@ -540,7 +495,7 @@ _jp_25:
 		return rt.V{}
 	}
 _jp_27:
-	rt.TailCall(frame, tail_L_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__0_spec__0___redArg, []rt.V{x_1, x_2, x_3, x_28, x_8})
+	rt.TailCall(frame, tail_L_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg, []rt.V{x_1, x_2, x_3, x_28, x_8})
 	return rt.V{}
 }
 
@@ -616,73 +571,6 @@ _jp_8:
 _jp_13:
 	rt.TailCall(frame, tail_L_List_mapTR_loop___at___00List_mapTR_loop___at___00LeanCents_Money_split_spec__0_spec__0___redArg, []rt.V{x_1, x_7, x_14})
 	return rt.V{}
-}
-
-func core_L_List_mapTR_loop___at___00LeanCents_Money_total_spec__0(frame *rt.Tail, x_1 rt.V, x_2 rt.V) rt.V {
-	var x_3 rt.V
-	_ = x_3
-	var x_4 rt.V
-	_ = x_4
-	var x_5 rt.V
-	_ = x_5
-	var x_7 rt.V
-	_ = x_7
-	var x_8 uint8
-	_ = x_8
-	var x_10 rt.V
-	_ = x_10
-	var x_11 rt.V
-	_ = x_11
-	var x_12 rt.V
-	_ = x_12
-	var x_13 uint8
-	_ = x_13
-_start:
-	switch rt.Lean_obj_tag(x_1) {
-	case 0:
-		rt.TailCall(frame, tail_L_List_reverse___redArg, []rt.V{x_2})
-		return rt.V{}
-	case 1:
-		x_4 = rt.Lean_ctor_get(x_1, 0)
-		x_5 = rt.Lean_ctor_get(x_1, 1)
-		x_13 = rt.Bool(!rt.Lean_is_exclusive(x_1))
-		switch x_13 {
-		case 0:
-			x_7, x_8 = x_1, x_13
-			goto _jp_6
-		case 1:
-			rt.Lean_inc(x_5)
-			rt.Lean_inc(x_4)
-			rt.Lean_dec(x_1)
-			x_7, x_8 = rt.V{}, x_13
-			goto _jp_6
-		default:
-			rt.Lean_internal_panic_unreachable()
-			return rt.V{}
-		}
-	default:
-		rt.Lean_internal_panic_unreachable()
-		return rt.V{}
-	}
-_jp_6:
-	switch x_8 {
-	case 0:
-		rt.Lean_ctor_set(x_7, 1, x_2)
-		x_10 = x_7
-		goto _jp_9
-	case 1:
-		x_12 = rt.Lean_alloc_ctor(1, 2, 0)
-		rt.Lean_ctor_set(x_12, 0, x_4)
-		rt.Lean_ctor_set(x_12, 1, x_2)
-		x_10 = x_12
-		goto _jp_9
-	default:
-		rt.Lean_internal_panic_unreachable()
-		return rt.V{}
-	}
-_jp_9:
-	x_1, x_2 = x_5, x_10
-	goto _start
 }
 
 func core_L_List_mapTR_loop___at___00List_mapTR_loop___at___00LeanCents_Money_split_spec__0_spec__0___redArg(frame *rt.Tail, x_1 rt.V, x_2 rt.V, x_3 rt.V) rt.V {
@@ -938,26 +826,6 @@ func core_L_List_reverse___redArg(frame *rt.Tail, x_1 rt.V) rt.V {
 	return rt.V{}
 }
 
-func core_L_List_sum___at___00LeanCents_Money_total_spec__1(frame *rt.Tail, x_1 rt.V) rt.V {
-	var x_2 rt.V
-	_ = x_2
-	var x_3 rt.V
-	_ = x_3
-	x_2 = l_LeanCents_instReprMoney_repr___redArg___closed__13()
-	rt.TailCall(frame, tail_L_List_foldr___at___00Lean_Omega_IntList_sum_spec__0, []rt.V{x_2, x_1})
-	return rt.V{}
-}
-
-func core_L_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(frame *rt.Tail, x_1 rt.V) rt.V {
-	var x_2 rt.V
-	_ = x_2
-	var x_3 rt.V
-	_ = x_3
-	x_2 = rt.NatFromUint64(0)
-	rt.TailCall(frame, tail_L_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0, []rt.V{x_2, x_1})
-	return rt.V{}
-}
-
 func core_L_Nat_toDigits(frame *rt.Tail, x_1 rt.V, x_2 rt.V) rt.V {
 	var x_3 rt.V
 	_ = x_3
@@ -998,7 +866,7 @@ func init() {
 	value_L_LeanCents_Money_format___closed__2 = rt.Lean_mark_persistent(compute_L_LeanCents_Money_format___closed__2())
 	value_L_LeanCents_Money_format___closed__3 = rt.Lean_mark_persistent(compute_L_LeanCents_Money_format___closed__3())
 	value_L_LeanCents_Bindings_neg___closed__0 = rt.Lean_mark_persistent(compute_L_LeanCents_Bindings_neg___closed__0())
-	value_L___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0 = rt.Lean_mark_persistent(compute_L___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0())
+	value_L_LeanCents_instReprTaggedMoney_repr___redArg___closed__18 = rt.Lean_mark_persistent(compute_L_LeanCents_instReprTaggedMoney_repr___redArg___closed__18())
 	value_L_LeanCents_Bindings_zero___closed__0 = rt.Lean_mark_persistent(compute_L_LeanCents_Bindings_zero___closed__0())
 }
 
@@ -1459,11 +1327,11 @@ func l_LeanCents_Bindings_total_x3f(x_1 uint8, x_2 rt.V) rt.V {
 	_ = x_4
 	var x_5 rt.V
 	_ = x_5
-	var x_7 rt.V
-	_ = x_7
-	var x_8 uint8
+	var x_6 rt.V
+	_ = x_6
+	var x_8 rt.V
 	_ = x_8
-	var x_9 rt.V
+	var x_9 uint8
 	_ = x_9
 	var x_10 rt.V
 	_ = x_10
@@ -1473,23 +1341,24 @@ func l_LeanCents_Bindings_total_x3f(x_1 uint8, x_2 rt.V) rt.V {
 	_ = x_13
 	var x_14 uint8
 	_ = x_14
-	x_3 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(x_1, x_2)
-	switch rt.Lean_obj_tag(x_3) {
+	x_3 = l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18()
+	x_4 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_sumCheckedLoop(x_1, x_3, x_2)
+	switch rt.Lean_obj_tag(x_4) {
 	case 0:
-		x_4 = rt.Lean_box(0)
-		return x_4
+		x_5 = rt.Lean_box(0)
+		return x_5
 	case 1:
-		x_5 = rt.Lean_ctor_get(x_3, 0)
-		x_14 = rt.Bool(!rt.Lean_is_exclusive(x_3))
+		x_6 = rt.Lean_ctor_get(x_4, 0)
+		x_14 = rt.Bool(!rt.Lean_is_exclusive(x_4))
 		switch x_14 {
 		case 0:
-			x_7, x_8 = x_3, x_14
-			goto _jp_6
+			x_8, x_9 = x_4, x_14
+			goto _jp_7
 		case 1:
-			rt.Lean_inc(x_5)
-			rt.Lean_dec(x_3)
-			x_7, x_8 = rt.V{}, x_14
-			goto _jp_6
+			rt.Lean_inc(x_6)
+			rt.Lean_dec(x_4)
+			x_8, x_9 = rt.V{}, x_14
+			goto _jp_7
 		default:
 			rt.Lean_internal_panic_unreachable()
 			return rt.V{}
@@ -1498,15 +1367,14 @@ func l_LeanCents_Bindings_total_x3f(x_1 uint8, x_2 rt.V) rt.V {
 		rt.Lean_internal_panic_unreachable()
 		return rt.V{}
 	}
-_jp_6:
-	x_9 = l_LeanCents_Money_total___redArg(x_5)
+_jp_7:
 	x_10 = rt.Lean_alloc_ctor(0, 1, 1)
-	rt.Lean_ctor_set(x_10, 0, x_9)
+	rt.Lean_ctor_set(x_10, 0, x_6)
 	rt.Lean_ctor_set_uint8(x_10, 8, x_1)
-	switch x_8 {
+	switch x_9 {
 	case 0:
-		rt.Lean_ctor_set(x_7, 0, x_10)
-		x_12 = x_7
+		rt.Lean_ctor_set(x_8, 0, x_10)
+		x_12 = x_8
 		goto _jp_11
 	case 1:
 		x_13 = rt.Lean_alloc_ctor(1, 1, 0)
@@ -1611,12 +1479,6 @@ func l_LeanCents_Currency_decimals(x_1 uint8) rt.V {
 	}
 }
 
-func l_LeanCents_Money_allocate___redArg(x_1 uint8, x_2 rt.V, x_3 rt.V) rt.V {
-	frame := rt.AcquireTail()
-	defer rt.ReleaseTail(frame)
-	return frame.Result(core_L_LeanCents_Money_allocate___redArg(frame, x_1, x_2, x_3))
-}
-
 func l_LeanCents_Money_allocate_x3f(x_1 uint8, x_2 rt.V, x_3 rt.V) rt.V {
 	var x_4 rt.V
 	_ = x_4
@@ -1630,20 +1492,46 @@ func l_LeanCents_Money_allocate_x3f(x_1 uint8, x_2 rt.V, x_3 rt.V) rt.V {
 	_ = x_8
 	var x_9 rt.V
 	_ = x_9
+	var x_10 rt.V
+	_ = x_10
+	var x_11 rt.V
+	_ = x_11
+	var x_12 rt.V
+	_ = x_12
+	var x_13 rt.V
+	_ = x_13
+	var x_14 rt.V
+	_ = x_14
+	var x_15 rt.V
+	_ = x_15
 	x_4 = rt.NatFromUint64(0)
-	x_5 = l_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(x_3)
-	x_6 = l_Nat_decLt(x_4, x_5)
-	rt.Lean_dec(x_5)
+	x_5 = l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_4, x_3)
+	x_6 = l_Nat_decEq(x_5, x_4)
 	switch x_6 {
 	case 0:
-		rt.Lean_dec(x_3)
-		x_7 = rt.Lean_box(0)
-		return x_7
+		x_7 = l_Int_natAbs(x_2)
+		x_8 = l_Int_sign(x_2)
+		x_9 = rt.Lean_box(0)
+		rt.Lean_inc(x_5)
+		x_10 = rt.Lean_alloc_ctor(0, 2, 0)
+		rt.Lean_ctor_set(x_10, 0, x_5)
+		rt.Lean_ctor_set(x_10, 1, x_9)
+		x_11 = l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_7, x_5, x_8, x_1, x_10, x_3)
+		rt.Lean_dec(x_8)
+		rt.Lean_dec(x_5)
+		rt.Lean_dec(x_7)
+		x_12 = rt.Lean_ctor_get(x_11, 1)
+		rt.Lean_inc(x_12)
+		rt.Lean_dec(x_11)
+		x_13 = l_List_reverse___redArg(x_12)
+		x_14 = rt.Lean_alloc_ctor(1, 1, 0)
+		rt.Lean_ctor_set(x_14, 0, x_13)
+		return x_14
 	case 1:
-		x_8 = l_LeanCents_Money_allocate___redArg(x_1, x_2, x_3)
-		x_9 = rt.Lean_alloc_ctor(1, 1, 0)
-		rt.Lean_ctor_set(x_9, 0, x_8)
-		return x_9
+		rt.Lean_dec(x_5)
+		rt.Lean_dec(x_3)
+		x_15 = rt.Lean_box(0)
+		return x_15
 	default:
 		rt.Lean_internal_panic_unreachable()
 		return rt.V{}
@@ -2090,20 +1978,6 @@ func l_LeanCents_Money_split_x3f(x_1 uint8, x_2 rt.V, x_3 rt.V) rt.V {
 	}
 }
 
-func l_LeanCents_Money_total___redArg(x_1 rt.V) rt.V {
-	var x_2 rt.V
-	_ = x_2
-	var x_3 rt.V
-	_ = x_3
-	var x_4 rt.V
-	_ = x_4
-	x_2 = rt.Lean_box(0)
-	x_3 = l_List_mapTR_loop___at___00LeanCents_Money_total_spec__0(x_1, x_2)
-	x_4 = l_List_sum___at___00LeanCents_Money_total_spec__1(x_3)
-	rt.Lean_dec(x_3)
-	return x_4
-}
-
 func l_LeanCents_Money_zero___redArg() rt.V {
 	var x_2 rt.V
 	_ = x_2
@@ -2115,19 +1989,49 @@ func l_LeanCents_instReprMoney_repr___redArg___closed__13() rt.V {
 	return value_L_LeanCents_instReprMoney_repr___redArg___closed__13
 }
 
+func l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18() rt.V {
+	return value_L_LeanCents_instReprTaggedMoney_repr___redArg___closed__18
+}
+
 func l_List_appendTR___redArg(x_1 rt.V, x_2 rt.V) rt.V {
 	frame := rt.AcquireTail()
 	defer rt.ReleaseTail(frame)
 	return frame.Result(core_L_List_appendTR___redArg(frame, x_1, x_2))
 }
 
-func l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8, x_5 rt.V, x_6 rt.V) rt.V {
-	frame := rt.AcquireTail()
-	defer rt.ReleaseTail(frame)
-	return frame.Result(core_L_List_foldl___at___00LeanCents_Money_allocate_spec__0(frame, x_1, x_2, x_3, x_4, x_5, x_6))
+func l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_1 rt.V, x_2 rt.V) rt.V {
+	var x_3 rt.V
+	_ = x_3
+	var x_4 rt.V
+	_ = x_4
+	var x_5 rt.V
+	_ = x_5
+	var x_6 rt.V
+	_ = x_6
+_start:
+	switch rt.Lean_obj_tag(x_2) {
+	case 0:
+		return x_1
+	case 1:
+		x_3 = rt.Lean_ctor_get(x_2, 0)
+		x_4 = rt.Lean_ctor_get(x_2, 1)
+		x_5 = l_Nat_add(x_1, x_3)
+		rt.Lean_dec(x_1)
+		x_1, x_2 = x_5, x_4
+		goto _start
+	default:
+		rt.Lean_internal_panic_unreachable()
+		return rt.V{}
+	}
 }
 
-func l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__0_spec__0___redArg(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 rt.V, x_5 rt.V) rt.V {
+func l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8, x_5 rt.V, x_6 rt.V) rt.V {
+	frame := rt.AcquireTail()
+	defer rt.ReleaseTail(frame)
+	return frame.Result(core_L_List_foldl___at___00LeanCents_Money_allocate_spec__1(frame, x_1, x_2, x_3, x_4, x_5, x_6))
+}
+
+func l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 rt.V, x_5 rt.V) rt.V {
 	var x_6 rt.V
 	_ = x_6
 	var x_7 rt.V
@@ -2272,68 +2176,10 @@ _jp_26:
 	goto _start
 }
 
-func l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(x_1 rt.V, x_2 rt.V) rt.V {
-	var x_3 rt.V
-	_ = x_3
-	var x_4 rt.V
-	_ = x_4
-	var x_5 rt.V
-	_ = x_5
-	var x_6 rt.V
-	_ = x_6
-	switch rt.Lean_obj_tag(x_2) {
-	case 0:
-		rt.Lean_inc(x_1)
-		return x_1
-	case 1:
-		x_3 = rt.Lean_ctor_get(x_2, 0)
-		x_4 = rt.Lean_ctor_get(x_2, 1)
-		x_5 = l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(x_1, x_4)
-		x_6 = l_Int_add(x_3, x_5)
-		rt.Lean_dec(x_5)
-		return x_6
-	default:
-		rt.Lean_internal_panic_unreachable()
-		return rt.V{}
-	}
-}
-
-func l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(x_1 rt.V, x_2 rt.V) rt.V {
-	var x_3 rt.V
-	_ = x_3
-	var x_4 rt.V
-	_ = x_4
-	var x_5 rt.V
-	_ = x_5
-	var x_6 rt.V
-	_ = x_6
-	switch rt.Lean_obj_tag(x_2) {
-	case 0:
-		rt.Lean_inc(x_1)
-		return x_1
-	case 1:
-		x_3 = rt.Lean_ctor_get(x_2, 0)
-		x_4 = rt.Lean_ctor_get(x_2, 1)
-		x_5 = l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(x_1, x_4)
-		x_6 = l_Nat_add(x_3, x_5)
-		rt.Lean_dec(x_5)
-		return x_6
-	default:
-		rt.Lean_internal_panic_unreachable()
-		return rt.V{}
-	}
-}
-
 func l_List_mapTR_loop___at___00LeanCents_Money_split_spec__0(x_1 rt.V, x_2 uint8, x_3 rt.V, x_4 rt.V) rt.V {
 	frame := rt.AcquireTail()
 	defer rt.ReleaseTail(frame)
 	return frame.Result(core_L_List_mapTR_loop___at___00LeanCents_Money_split_spec__0(frame, x_1, x_2, x_3, x_4))
-}
-
-func l_List_mapTR_loop___at___00LeanCents_Money_total_spec__0(x_1 rt.V, x_2 rt.V) rt.V {
-	frame := rt.AcquireTail()
-	defer rt.ReleaseTail(frame)
-	return frame.Result(core_L_List_mapTR_loop___at___00LeanCents_Money_total_spec__0(frame, x_1, x_2))
 }
 
 func l_List_mapTR_loop___at___00List_mapTR_loop___at___00LeanCents_Money_split_spec__0_spec__0___redArg(x_1 rt.V, x_2 rt.V, x_3 rt.V) rt.V {
@@ -2507,18 +2353,6 @@ func l_List_reverse___redArg(x_1 rt.V) rt.V {
 	frame := rt.AcquireTail()
 	defer rt.ReleaseTail(frame)
 	return frame.Result(core_L_List_reverse___redArg(frame, x_1))
-}
-
-func l_List_sum___at___00LeanCents_Money_total_spec__1(x_1 rt.V) rt.V {
-	frame := rt.AcquireTail()
-	defer rt.ReleaseTail(frame)
-	return frame.Result(core_L_List_sum___at___00LeanCents_Money_total_spec__1(frame, x_1))
-}
-
-func l_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(x_1 rt.V) rt.V {
-	frame := rt.AcquireTail()
-	defer rt.ReleaseTail(frame)
-	return frame.Result(core_L_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(frame, x_1))
 }
 
 func l_Nat_add(x_1 rt.V, x_2 rt.V) rt.V {
@@ -3029,161 +2863,6 @@ func l___private_Init_Data_Repr_0__Nat_reprArray___closed__2() rt.V {
 	return value_L___private_Init_Data_Repr_0__Nat_reprArray___closed__2
 }
 
-func l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(x_1 uint8, x_2 rt.V) rt.V {
-	var x_3 rt.V
-	_ = x_3
-	var x_4 rt.V
-	_ = x_4
-	var x_5 rt.V
-	_ = x_5
-	var x_7 rt.V
-	_ = x_7
-	var x_8 uint8
-	_ = x_8
-	var x_9 uint8
-	_ = x_9
-	var x_10 rt.V
-	_ = x_10
-	var x_11 rt.V
-	_ = x_11
-	var x_12 rt.V
-	_ = x_12
-	var x_13 uint8
-	_ = x_13
-	var x_14 rt.V
-	_ = x_14
-	var x_15 rt.V
-	_ = x_15
-	var x_16 rt.V
-	_ = x_16
-	var x_18 rt.V
-	_ = x_18
-	var x_19 uint8
-	_ = x_19
-	var x_21 rt.V
-	_ = x_21
-	var x_23 rt.V
-	_ = x_23
-	var x_24 rt.V
-	_ = x_24
-	var x_25 rt.V
-	_ = x_25
-	var x_26 uint8
-	_ = x_26
-	var x_27 uint8
-	_ = x_27
-	switch rt.Lean_obj_tag(x_2) {
-	case 0:
-		x_3 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0()
-		return x_3
-	case 1:
-		x_4 = rt.Lean_ctor_get(x_2, 0)
-		x_5 = rt.Lean_ctor_get(x_2, 1)
-		x_27 = rt.Bool(!rt.Lean_is_exclusive(x_2))
-		switch x_27 {
-		case 0:
-			x_7, x_8 = x_2, x_27
-			goto _jp_6
-		case 1:
-			rt.Lean_inc(x_5)
-			rt.Lean_inc(x_4)
-			rt.Lean_dec(x_2)
-			x_7, x_8 = rt.V{}, x_27
-			goto _jp_6
-		default:
-			rt.Lean_internal_panic_unreachable()
-			return rt.V{}
-		}
-	default:
-		rt.Lean_internal_panic_unreachable()
-		return rt.V{}
-	}
-_jp_6:
-	x_9 = rt.Lean_ctor_get_uint8(x_4, 8)
-	x_10 = rt.Lean_ctor_get(x_4, 0)
-	rt.Lean_inc(x_10)
-	rt.Lean_dec(x_4)
-	x_11 = l_LeanCents_Currency_ctorIdx(x_9)
-	x_12 = l_LeanCents_Currency_ctorIdx(x_1)
-	x_13 = l_Nat_decEq(x_11, x_12)
-	rt.Lean_dec(x_12)
-	rt.Lean_dec(x_11)
-	switch x_13 {
-	case 0:
-		rt.Lean_dec(x_10)
-		rt.Lean_dec(x_5)
-		x_14 = rt.Lean_box(0)
-		return x_14
-	case 1:
-		x_15 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(x_1, x_5)
-		switch rt.Lean_obj_tag(x_15) {
-		case 0:
-			rt.Lean_dec(x_10)
-			return x_15
-		case 1:
-			x_16 = rt.Lean_ctor_get(x_15, 0)
-			x_26 = rt.Bool(!rt.Lean_is_exclusive(x_15))
-			switch x_26 {
-			case 0:
-				x_18, x_19 = x_15, x_26
-				goto _jp_17
-			case 1:
-				rt.Lean_inc(x_16)
-				rt.Lean_dec(x_15)
-				x_18, x_19 = rt.V{}, x_26
-				goto _jp_17
-			default:
-				rt.Lean_internal_panic_unreachable()
-				return rt.V{}
-			}
-		default:
-			rt.Lean_internal_panic_unreachable()
-			return rt.V{}
-		}
-	default:
-		rt.Lean_internal_panic_unreachable()
-		return rt.V{}
-	}
-_jp_17:
-	switch x_8 {
-	case 0:
-		rt.Lean_ctor_set(x_7, 1, x_16)
-		rt.Lean_ctor_set(x_7, 0, x_10)
-		x_21 = x_7
-		goto _jp_20
-	case 1:
-		x_25 = rt.Lean_alloc_ctor(1, 2, 0)
-		rt.Lean_ctor_set(x_25, 0, x_10)
-		rt.Lean_ctor_set(x_25, 1, x_16)
-		x_21 = x_25
-		goto _jp_20
-	default:
-		rt.Lean_internal_panic_unreachable()
-		return rt.V{}
-	}
-_jp_20:
-	switch x_19 {
-	case 0:
-		rt.Lean_ctor_set(x_18, 0, x_21)
-		x_23 = x_18
-		goto _jp_22
-	case 1:
-		x_24 = rt.Lean_alloc_ctor(1, 1, 0)
-		rt.Lean_ctor_set(x_24, 0, x_21)
-		x_23 = x_24
-		goto _jp_22
-	default:
-		rt.Lean_internal_panic_unreachable()
-		return rt.V{}
-	}
-_jp_22:
-	return x_23
-}
-
-func l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0() rt.V {
-	return value_L___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0
-}
-
 func l___private_LeanCents_Bindings_0__LeanCents_Bindings_liftOption(x_1 rt.V, x_2 rt.V) rt.V {
 	var x_3 uint8
 	_ = x_3
@@ -3430,6 +3109,65 @@ _jp_10:
 	return x_11
 }
 
+func l___private_LeanCents_Bindings_0__LeanCents_Bindings_sumCheckedLoop(x_1 uint8, x_2 rt.V, x_3 rt.V) rt.V {
+	var x_4 rt.V
+	_ = x_4
+	var x_5 rt.V
+	_ = x_5
+	var x_6 rt.V
+	_ = x_6
+	var x_7 uint8
+	_ = x_7
+	var x_8 rt.V
+	_ = x_8
+	var x_9 rt.V
+	_ = x_9
+	var x_10 rt.V
+	_ = x_10
+	var x_11 uint8
+	_ = x_11
+	var x_12 rt.V
+	_ = x_12
+	var x_13 rt.V
+	_ = x_13
+	var x_14 rt.V
+	_ = x_14
+_start:
+	switch rt.Lean_obj_tag(x_3) {
+	case 0:
+		x_4 = rt.Lean_alloc_ctor(1, 1, 0)
+		rt.Lean_ctor_set(x_4, 0, x_2)
+		return x_4
+	case 1:
+		x_5 = rt.Lean_ctor_get(x_3, 0)
+		x_6 = rt.Lean_ctor_get(x_3, 1)
+		x_7 = rt.Lean_ctor_get_uint8(x_5, 8)
+		x_8 = rt.Lean_ctor_get(x_5, 0)
+		x_9 = l_LeanCents_Currency_ctorIdx(x_7)
+		x_10 = l_LeanCents_Currency_ctorIdx(x_1)
+		x_11 = l_Nat_decEq(x_9, x_10)
+		rt.Lean_dec(x_10)
+		rt.Lean_dec(x_9)
+		switch x_11 {
+		case 0:
+			rt.Lean_dec(x_2)
+			x_12 = rt.Lean_box(0)
+			return x_12
+		case 1:
+			x_13 = l_Int_add(x_2, x_8)
+			rt.Lean_dec(x_2)
+			x_2, x_3 = x_13, x_6
+			goto _start
+		default:
+			rt.Lean_internal_panic_unreachable()
+			return rt.V{}
+		}
+	default:
+		rt.Lean_internal_panic_unreachable()
+		return rt.V{}
+	}
+}
+
 func l___private_LeanCents_Rounding_0__LeanCents_RoundingMode_roundInt___closed__0() rt.V {
 	return value_L___private_LeanCents_Rounding_0__LeanCents_RoundingMode_roundInt___closed__0
 }
@@ -3462,16 +3200,8 @@ func tail_L_LeanCents_Money_split_x3f(_ *rt.Tail, args []rt.V) rt.V {
 	return l_LeanCents_Money_split_x3f(uint8(rt.Lean_unbox(args[0])), args[1], args[2])
 }
 
-func tail_L_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__0_spec__0___redArg(_ *rt.Tail, args []rt.V) rt.V {
-	return l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__0_spec__0___redArg(args[0], args[1], args[2], args[3], args[4])
-}
-
-func tail_L_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(_ *rt.Tail, args []rt.V) rt.V {
-	return l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(args[0], args[1])
-}
-
-func tail_L_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(_ *rt.Tail, args []rt.V) rt.V {
-	return l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(args[0], args[1])
+func tail_L_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(_ *rt.Tail, args []rt.V) rt.V {
+	return l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(args[0], args[1], args[2], args[3], args[4])
 }
 
 func tail_L_List_mapTR_loop___at___00List_mapTR_loop___at___00LeanCents_Money_split_spec__0_spec__0___redArg(frame *rt.Tail, args []rt.V) rt.V {
@@ -3536,6 +3266,8 @@ var value_L_LeanCents_Money_format___closed__3 rt.V
 
 var value_L_LeanCents_instReprMoney_repr___redArg___closed__13 rt.V
 
+var value_L_LeanCents_instReprTaggedMoney_repr___redArg___closed__18 rt.V
+
 var value_L_Nat_reprFast___closed__0 rt.V
 
 var value_L_Nat_reprFast___closed__1 rt.V
@@ -3551,7 +3283,5 @@ var value_L___private_Init_Data_Repr_0__Nat_reprArray___closed__0 rt.V
 var value_L___private_Init_Data_Repr_0__Nat_reprArray___closed__1 rt.V
 
 var value_L___private_Init_Data_Repr_0__Nat_reprArray___closed__2 rt.V
-
-var value_L___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0 rt.V
 
 var value_L___private_LeanCents_Rounding_0__LeanCents_RoundingMode_roundInt___closed__0 rt.V

@@ -137,3 +137,53 @@ describe("leancents TypeScript boundary checks", () => {
     assert.ok("issues" in badMoney && badMoney.issues && badMoney.issues.length > 0)
   })
 })
+
+describe("leancents TypeScript stack-safe 4096-item regressions", () => {
+  const N = 4096
+
+  it("handles 4096 signed items in total and rejects late currency mismatch", () => {
+    const items = Array.from({ length: N }, (_, i) =>
+      lc.usd(BigInt((i % 3 === 0 ? -1 : 1) * (i + 1))),
+    )
+    const expectedSum = items.reduce((acc, m) => acc + m.amount, 0n)
+    const res = lc.totalQ("USD", items)
+    assert.ok(res !== null)
+    assert.equal(res.currency, "USD")
+    assert.equal(res.amount, expectedSum)
+
+    const lateMismatch = [...items.slice(0, -1), lc.jpy(1n)]
+    assert.equal(lc.totalQ("USD", lateMismatch), null)
+  })
+
+  it("handles 4096 mixed/zero weights and signed amount in allocate with exact order and total", () => {
+    const ws = Array.from({ length: N }, (_, i) => BigInt(i % 7 === 0 ? 0 : (i % 5) + 1))
+    const totalW = ws.reduce((acc, w) => acc + w, 0n)
+    const shares = lc.allocateQ(lc.usd(-100000n), ws)
+    assert.ok(shares !== null)
+    assert.equal(shares.length, N)
+    let rem = totalW
+    for (let i = 0; i < N; i++) {
+      const remNext = rem - ws[i]
+      const expected = -((100000n * rem) / totalW - (100000n * remNext) / totalW)
+      assert.equal(shares[i].currency, "USD")
+      assert.equal(shares[i].amount, expected)
+      if (ws[i] === 0n) assert.equal(shares[i].amount, 0n)
+      rem = remNext
+    }
+    const tot = lc.totalQ("USD", shares)
+    assert.deepEqual(tot, { currency: "USD", amount: -100000n })
+  })
+
+  it("handles 4096-way signed split with exact order and total", () => {
+    const parts = lc.splitQ(lc.usd(-100000n), BigInt(N))
+    assert.ok(parts !== null)
+    assert.equal(parts.length, N)
+    const q = -(100000n / BigInt(N))
+    const r = Number(100000n % BigInt(N))
+    for (let i = 0; i < N; i++) {
+      assert.equal(parts[i].currency, "USD")
+      assert.equal(parts[i].amount, i < r ? q - 1n : q)
+    }
+    assert.deepEqual(lc.totalQ("USD", parts), { currency: "USD", amount: -100000n })
+  })
+})

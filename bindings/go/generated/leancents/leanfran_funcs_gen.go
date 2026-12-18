@@ -220,6 +220,7 @@ func TotalQ(a0 LeanCentsCurrency, a1 []LeanCentsTaggedMoney) (*LeanCentsTaggedMo
 	}
 	v0 := _lfCodecLeanCentsCurrency.ToLean(a0)
 	v1 := _lfCodec4.ToLean(a1)
+	defer rt.Lean_dec(v1)
 	_lfResult := l_LeanCents_Bindings_total_x3f(uint8(rt.Lean_unbox(v0)), v1)
 	defer rt.Lean_dec(_lfResult)
 	return _lfCodec2.FromLean(_lfResult), nil
@@ -442,6 +443,7 @@ func (api lfScopedHandle) TotalQ(a0 leanfran.ValueInput[LeanCentsCurrency], a1 l
 	op := leanfran.BeginValueOperation(api.scope, inputs[:])
 	defer op.End()
 	op.Acquire(inputs[:])
+	defer rt.Lean_dec(inputs[1].Lean())
 	raw := l_LeanCents_Bindings_total_x3f(uint8(rt.Lean_unbox(inputs[0].Lean())), inputs[1].Lean())
 	return leanfran.WrapValueIn[leanfran.OptionType[LeanCentsTaggedMoney]](op, raw)
 }

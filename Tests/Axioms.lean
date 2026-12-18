@@ -46,7 +46,7 @@ open LeanCents
 /-- info: 'LeanCents.Money.total_allocate' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.total_allocate
 
-/-- info: 'LeanCents.Money.length_allocate' depends on axioms: [propext] -/
+/-- info: 'LeanCents.Money.length_allocate' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.length_allocate
 
 /-- info: 'LeanCents.Money.allocate?_spec' depends on axioms: [propext, Quot.sound] -/
@@ -61,8 +61,17 @@ open LeanCents
 /-- info: 'LeanCents.Money.allocate_quota' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate_quota
 
-/-- info: 'LeanCents.Money.allocate_zero_weight' depends on axioms: [propext] -/
+/-- info: 'LeanCents.Money.allocate_zero_weight' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate_zero_weight
+
+/-- info: 'LeanCents.Money.total_amount' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Money.total_amount
+
+/-- info: 'LeanCents.Bindings.total?_eq_some_iff' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.total?_eq_some_iff
+
+/-- info: 'LeanCents.Bindings.total?_eq_none_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.total?_eq_none_iff
 
 /-- info: 'LeanCents.Money.percent_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.percent_neg

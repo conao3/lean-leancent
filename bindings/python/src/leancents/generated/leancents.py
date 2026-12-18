@@ -61,57 +61,52 @@ def l_LeanCents_Bindings_allocate_x3f___lam__0(x_1, x_2, x_3):
 
 def l_LeanCents_Money_allocate_x3f(x_1, x_2, x_3):
     x_4 = 0
-    x_5 = l_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(x_3)
-    x_6 = lean_nat_dec_lt(x_4, x_5)
-    lean_dec(x_5)
+    x_5 = l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_4, x_3)
+    x_6 = lean_nat_dec_eq(x_5, x_4)
     __t = x_6
     if __t == 0:
-        lean_dec(x_3)
-        x_7 = 0
-        return x_7
-    elif __t == 1:
-        x_8 = l_LeanCents_Money_allocate___redArg(x_1, x_2, x_3)
-        x_9 = Ctor(1, [x_8])
-        return x_9
-    else:
-        lean_internal_panic_unreachable()
-
-def l_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(x_1):
-    x_2 = 0
-    x_3 = l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(x_2, x_1)
-    return x_3
-
-def l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(x_1, x_2):
-    __t = lean_obj_tag(x_2)
-    if __t == 0:
-        lean_inc(x_1)
-        return x_1
-    elif __t == 1:
-        x_3 = x_2.objs[0]
-        x_4 = x_2.objs[1]
-        x_5 = l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(x_1, x_4)
-        x_6 = lean_nat_add(x_3, x_5)
+        x_7 = lean_nat_abs(x_2)
+        x_8 = l_Int_sign(x_2)
+        x_9 = 0
+        lean_inc(x_5)
+        x_10 = Ctor(0, [x_5, x_9])
+        x_11 = l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_7, x_5, x_8, x_1, x_10, x_3)
+        lean_dec(x_8)
         lean_dec(x_5)
-        return x_6
+        lean_dec(x_7)
+        x_12 = x_11.objs[1]
+        lean_inc(x_12)
+        lean_dec(x_11)
+        x_13 = l_List_reverse___redArg(x_12)
+        x_14 = Ctor(1, [x_13])
+        return x_14
+    elif __t == 1:
+        lean_dec(x_5)
+        lean_dec(x_3)
+        x_15 = 0
+        return x_15
     else:
         lean_internal_panic_unreachable()
 
-def l_LeanCents_Money_allocate___redArg(x_1, x_2, x_3):
-    x_4 = lean_nat_abs(x_2)
-    x_5 = l_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(x_3)
-    x_6 = l_Int_sign(x_2)
-    x_7 = 0
-    lean_inc(x_5)
-    x_8 = Ctor(0, [x_5, x_7])
-    x_9 = l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_4, x_5, x_6, x_1, x_8, x_3)
-    lean_dec(x_6)
-    lean_dec(x_5)
-    lean_dec(x_4)
-    x_10 = x_9.objs[1]
-    lean_inc(x_10)
-    lean_dec(x_9)
-    x_11 = l_List_reverse___redArg(x_10)
-    return x_11
+def l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_1, x_2):
+    __blk = 0
+    while True:
+        if __blk == 0:
+            __t = lean_obj_tag(x_2)
+            if __t == 0:
+                return x_1
+            elif __t == 1:
+                x_3 = x_2.objs[0]
+                x_4 = x_2.objs[1]
+                x_5 = lean_nat_add(x_1, x_3)
+                lean_dec(x_1)
+                x_1, x_2 = x_5, x_4
+                __blk = 0
+                continue
+            else:
+                lean_internal_panic_unreachable()
+        else:
+            lean_internal_panic_unreachable()
 
 def l_Int_sign(x_1):
     x_2 = 0
@@ -169,7 +164,7 @@ def l_Int_sign___closed__1():
         c.append(lean_mark_persistent(l_Int_sign___closed__1__init()))
     return c[0]
 
-def l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_1, x_2, x_3, x_4, x_5, x_6):
+def l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_1, x_2, x_3, x_4, x_5, x_6):
     __blk = 0
     while True:
         if __blk == 0:
@@ -260,12 +255,12 @@ def l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_1, x_2, x_3, x_4, x
             else:
                 lean_internal_panic_unreachable()
         elif __blk == 4:
-            x_29 = l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__0_spec__0___redArg(x_1, x_2, x_3, x_28, x_8)
+            x_29 = l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(x_1, x_2, x_3, x_28, x_8)
             return x_29
         else:
             lean_internal_panic_unreachable()
 
-def l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__0_spec__0___redArg(x_1, x_2, x_3, x_4, x_5):
+def l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(x_1, x_2, x_3, x_4, x_5):
     __blk = 0
     while True:
         if __blk == 0:
@@ -823,23 +818,24 @@ def l_LeanCents_Bindings_total_x3f(x_1, x_2):
     __blk = 0
     while True:
         if __blk == 0:
-            x_3 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(x_1, x_2)
-            __t = lean_obj_tag(x_3)
+            x_3 = l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18()
+            x_4 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_sumCheckedLoop(x_1, x_3, x_2)
+            __t = lean_obj_tag(x_4)
             if __t == 0:
-                x_4 = 0
-                return x_4
+                x_5 = 0
+                return x_5
             elif __t == 1:
-                x_5 = x_3.objs[0]
-                x_14 = lean_is_shared(x_3)
+                x_6 = x_4.objs[0]
+                x_14 = lean_is_shared(x_4)
                 __t = x_14
                 if __t == 0:
-                    x_7, x_8 = x_3, x_14
+                    x_8, x_9 = x_4, x_14
                     __blk = 1
                     continue
                 elif __t == 1:
-                    lean_inc(x_5)
-                    lean_dec(x_3)
-                    x_7, x_8 = 0, x_14
+                    lean_inc(x_6)
+                    lean_dec(x_4)
+                    x_8, x_9 = 0, x_14
                     __blk = 1
                     continue
                 else:
@@ -847,13 +843,12 @@ def l_LeanCents_Bindings_total_x3f(x_1, x_2):
             else:
                 lean_internal_panic_unreachable()
         elif __blk == 1:
-            x_9 = l_LeanCents_Money_total___redArg(x_5)
-            x_10 = Ctor(0, [x_9])
+            x_10 = Ctor(0, [x_6])
             x_10.sc[8] = x_1
-            __t = x_8
+            __t = x_9
             if __t == 0:
-                x_7.objs[0] = x_10
-                x_12 = x_7
+                x_8.objs[0] = x_10
+                x_12 = x_8
                 __blk = 2
                 continue
             elif __t == 1:
@@ -868,207 +863,52 @@ def l_LeanCents_Bindings_total_x3f(x_1, x_2):
         else:
             lean_internal_panic_unreachable()
 
-def l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(x_1, x_2):
-    __blk = 0
-    while True:
-        if __blk == 0:
-            __t = lean_obj_tag(x_2)
-            if __t == 0:
-                x_3 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0()
-                return x_3
-            elif __t == 1:
-                x_4 = x_2.objs[0]
-                x_5 = x_2.objs[1]
-                x_27 = lean_is_shared(x_2)
-                __t = x_27
-                if __t == 0:
-                    x_7, x_8 = x_2, x_27
-                    __blk = 1
-                    continue
-                elif __t == 1:
-                    lean_inc(x_5)
-                    lean_inc(x_4)
-                    lean_dec(x_2)
-                    x_7, x_8 = 0, x_27
-                    __blk = 1
-                    continue
-                else:
-                    lean_internal_panic_unreachable()
-            else:
-                lean_internal_panic_unreachable()
-        elif __blk == 1:
-            x_9 = x_4.sc[8]
-            x_10 = x_4.objs[0]
-            lean_inc(x_10)
-            lean_dec(x_4)
-            x_11 = l_LeanCents_Currency_ctorIdx(x_9)
-            x_12 = l_LeanCents_Currency_ctorIdx(x_1)
-            x_13 = lean_nat_dec_eq(x_11, x_12)
-            lean_dec(x_12)
-            lean_dec(x_11)
-            __t = x_13
-            if __t == 0:
-                lean_dec(x_10)
-                lean_dec(x_5)
-                x_14 = 0
-                return x_14
-            elif __t == 1:
-                x_15 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(x_1, x_5)
-                __t = lean_obj_tag(x_15)
-                if __t == 0:
-                    lean_dec(x_10)
-                    return x_15
-                elif __t == 1:
-                    x_16 = x_15.objs[0]
-                    x_26 = lean_is_shared(x_15)
-                    __t = x_26
-                    if __t == 0:
-                        x_18, x_19 = x_15, x_26
-                        __blk = 2
-                        continue
-                    elif __t == 1:
-                        lean_inc(x_16)
-                        lean_dec(x_15)
-                        x_18, x_19 = 0, x_26
-                        __blk = 2
-                        continue
-                    else:
-                        lean_internal_panic_unreachable()
-                else:
-                    lean_internal_panic_unreachable()
-            else:
-                lean_internal_panic_unreachable()
-        elif __blk == 2:
-            __t = x_8
-            if __t == 0:
-                x_7.objs[1] = x_16
-                x_7.objs[0] = x_10
-                x_21 = x_7
-                __blk = 3
-                continue
-            elif __t == 1:
-                x_25 = Ctor(1, [x_10, x_16])
-                x_21 = x_25
-                __blk = 3
-                continue
-            else:
-                lean_internal_panic_unreachable()
-        elif __blk == 3:
-            __t = x_19
-            if __t == 0:
-                x_18.objs[0] = x_21
-                x_23 = x_18
-                __blk = 4
-                continue
-            elif __t == 1:
-                x_24 = Ctor(1, [x_21])
-                x_23 = x_24
-                __blk = 4
-                continue
-            else:
-                lean_internal_panic_unreachable()
-        elif __blk == 4:
-            return x_23
-        else:
-            lean_internal_panic_unreachable()
-
-def l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0__init():
-    x_1 = 0
-    x_2 = Ctor(1, [x_1])
-    return x_2
-l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0__cell = []
-def l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0():
-    c = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0__cell
-    if not c:
-        c.append(lean_mark_persistent(l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0__init()))
-    return c[0]
-
-def l_LeanCents_Money_total___redArg(x_1):
-    x_2 = 0
-    x_3 = l_List_mapTR_loop___at___00LeanCents_Money_total_spec__0(x_1, x_2)
-    x_4 = l_List_sum___at___00LeanCents_Money_total_spec__1(x_3)
-    lean_dec(x_3)
-    return x_4
-
-def l_List_mapTR_loop___at___00LeanCents_Money_total_spec__0(x_1, x_2):
-    __blk = 0
-    while True:
-        if __blk == 0:
-            __t = lean_obj_tag(x_1)
-            if __t == 0:
-                x_3 = l_List_reverse___redArg(x_2)
-                return x_3
-            elif __t == 1:
-                x_4 = x_1.objs[0]
-                x_5 = x_1.objs[1]
-                x_13 = lean_is_shared(x_1)
-                __t = x_13
-                if __t == 0:
-                    x_7, x_8 = x_1, x_13
-                    __blk = 1
-                    continue
-                elif __t == 1:
-                    lean_inc(x_5)
-                    lean_inc(x_4)
-                    lean_dec(x_1)
-                    x_7, x_8 = 0, x_13
-                    __blk = 1
-                    continue
-                else:
-                    lean_internal_panic_unreachable()
-            else:
-                lean_internal_panic_unreachable()
-        elif __blk == 1:
-            __t = x_8
-            if __t == 0:
-                x_7.objs[1] = x_2
-                x_10 = x_7
-                __blk = 2
-                continue
-            elif __t == 1:
-                x_12 = Ctor(1, [x_4, x_2])
-                x_10 = x_12
-                __blk = 2
-                continue
-            else:
-                lean_internal_panic_unreachable()
-        elif __blk == 2:
-            x_1, x_2 = x_5, x_10
-            __blk = 0
-            continue
-        else:
-            lean_internal_panic_unreachable()
-
-def l_List_sum___at___00LeanCents_Money_total_spec__1(x_1):
-    x_2 = l_LeanCents_instReprMoney_repr___redArg___closed__13()
-    x_3 = l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(x_2, x_1)
-    return x_3
-
-def l_LeanCents_instReprMoney_repr___redArg___closed__13__init():
+def l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18__init():
     x_1 = 0
     x_2 = lean_nat_to_int(x_1)
     return x_2
-l_LeanCents_instReprMoney_repr___redArg___closed__13__cell = []
-def l_LeanCents_instReprMoney_repr___redArg___closed__13():
-    c = l_LeanCents_instReprMoney_repr___redArg___closed__13__cell
+l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18__cell = []
+def l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18():
+    c = l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18__cell
     if not c:
-        c.append(lean_mark_persistent(l_LeanCents_instReprMoney_repr___redArg___closed__13__init()))
+        c.append(lean_mark_persistent(l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18__init()))
     return c[0]
 
-def l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(x_1, x_2):
-    __t = lean_obj_tag(x_2)
-    if __t == 0:
-        lean_inc(x_1)
-        return x_1
-    elif __t == 1:
-        x_3 = x_2.objs[0]
-        x_4 = x_2.objs[1]
-        x_5 = l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(x_1, x_4)
-        x_6 = lean_int_add(x_3, x_5)
-        lean_dec(x_5)
-        return x_6
-    else:
-        lean_internal_panic_unreachable()
+def l___private_LeanCents_Bindings_0__LeanCents_Bindings_sumCheckedLoop(x_1, x_2, x_3):
+    __blk = 0
+    while True:
+        if __blk == 0:
+            __t = lean_obj_tag(x_3)
+            if __t == 0:
+                x_4 = Ctor(1, [x_2])
+                return x_4
+            elif __t == 1:
+                x_5 = x_3.objs[0]
+                x_6 = x_3.objs[1]
+                x_7 = x_5.sc[8]
+                x_8 = x_5.objs[0]
+                x_9 = l_LeanCents_Currency_ctorIdx(x_7)
+                x_10 = l_LeanCents_Currency_ctorIdx(x_1)
+                x_11 = lean_nat_dec_eq(x_9, x_10)
+                lean_dec(x_10)
+                lean_dec(x_9)
+                __t = x_11
+                if __t == 0:
+                    lean_dec(x_2)
+                    x_12 = 0
+                    return x_12
+                elif __t == 1:
+                    x_13 = lean_int_add(x_2, x_8)
+                    lean_dec(x_2)
+                    x_1, x_2, x_3 = x_1, x_13, x_6
+                    __blk = 0
+                    continue
+                else:
+                    lean_internal_panic_unreachable()
+            else:
+                lean_internal_panic_unreachable()
+        else:
+            lean_internal_panic_unreachable()
 
 def l_LeanCents_Bindings_split_x3f(x_1, x_2):
     x_3 = Closure(l_LeanCents_Bindings_split_x3f___lam__0___boxed, 3, [x_2])
@@ -1278,6 +1118,17 @@ def l_LeanCents_Bindings_zero___closed__0():
 def l_LeanCents_Money_zero___redArg():
     x_2 = l_LeanCents_instReprMoney_repr___redArg___closed__13()
     return x_2
+
+def l_LeanCents_instReprMoney_repr___redArg___closed__13__init():
+    x_1 = 0
+    x_2 = lean_nat_to_int(x_1)
+    return x_2
+l_LeanCents_instReprMoney_repr___redArg___closed__13__cell = []
+def l_LeanCents_instReprMoney_repr___redArg___closed__13():
+    c = l_LeanCents_instReprMoney_repr___redArg___closed__13__cell
+    if not c:
+        c.append(lean_mark_persistent(l_LeanCents_instReprMoney_repr___redArg___closed__13__init()))
+    return c[0]
 
 def l_LeanCents_Bindings_div_x3f(x_1, x_2, x_3):
     x_4 = x_3
@@ -2247,9 +2098,11 @@ def _pub_total_q__lean(c: "LeanCents_Currency | Lean[LeanCents_Currency]", ms: "
 def _pub_total_q__local(c: "LeanCents_Currency | Lean[LeanCents_Currency] | Local[LeanCents_Currency]", ms: "list[LeanCents_TaggedMoney] | Lean[list[LeanCents_TaggedMoney]] | Local[list[LeanCents_TaggedMoney]]") -> "Local[LeanCents_TaggedMoney | None]":
     "Lean `LeanCents.Bindings.total?`, on local handles."
     __a0 = _m.local_arg(_D9, c, "c", True)
-    __a1 = _m.local_arg(_D19, ms, "ms", True)
+    __a1 = _m.local_arg(_D19, ms, "ms", False)
     _m.give(c, ms)
-    return _m.local_handle(_D7, l_LeanCents_Bindings_total_x3f(__a0, __a1))
+    __r = l_LeanCents_Bindings_total_x3f(__a0, __a1)
+    _m.local_done(ms, __a1)
+    return _m.local_handle(_D7, __r)
 
 
 _m.attach(globals(), ["total_q"], _pub_total_q, "LeanCents.Bindings.total?", _pub_total_q__lean, {"c": _D9, "ms": _D19}, _D7, _pub_total_q__local)

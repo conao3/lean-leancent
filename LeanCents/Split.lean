@@ -82,7 +82,7 @@ def split? (m : Money c) (k : Nat) : Option (List (Money c)) :=
 /-- **Conservation**: the parts of a split always add up to the original. -/
 theorem total_split (m : Money c) (k : Nat) (h : 0 < k) : total (m.split k h) = m := by
   ext
-  simp [total, split_eq_splitInt, List.map_map, Function.comp_def, sum_splitInt _ _ h]
+  simp [total_amount, split_eq_splitInt, List.map_map, Function.comp_def, sum_splitInt _ _ h]
 
 /-- **Count**: a split into `k` parts has exactly `k` parts. -/
 theorem length_split (m : Money c) (k : Nat) (h : 0 < k) : (m.split k h).length = k := by

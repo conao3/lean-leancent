@@ -58,8 +58,21 @@ instance (a b : Money c) : Decidable (a < b) := inferInstanceAs (Decidable (a.am
 @[simp] theorem sub_amount (a b : Money c) : (a - b).amount = a.amount - b.amount := rfl
 @[simp] theorem neg_amount (a : Money c) : (-a).amount = -a.amount := rfl
 
-/-- Sum of a list of amounts in the same currency. -/
-def total (xs : List (Money c)) : Money c := ⟨(xs.map Money.amount).sum⟩
+private theorem foldl_add_amount (xs : List (Money c)) (init : Int) :
+    xs.foldl (fun acc m => acc + m.amount) init = init + (xs.map Money.amount).sum := by
+  induction xs generalizing init with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih, Int.add_assoc]
+
+/-- Sum of a list of amounts in the same currency, computed in one stack-safe pass. -/
+def total (xs : List (Money c)) : Money c :=
+  ⟨xs.foldl (fun acc m => acc + m.amount) 0⟩
+
+/-- `Money.total` equals the mathematical sum of the amounts. -/
+@[simp] theorem total_amount (xs : List (Money c)) :
+    (total xs).amount = (xs.map Money.amount).sum := by
+  simp [total, foldl_add_amount]
 
 /-- Render as e.g. `USD 12.34`, `USD -0.05`, `JPY 500`. -/
 def format (m : Money c) : String :=

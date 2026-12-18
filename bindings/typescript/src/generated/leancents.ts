@@ -2,40 +2,35 @@
 import * as L from "leanfran/runtime"
 import type { Obj } from "leanfran/runtime"
 
-function l_List_foldr__at__List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0_spec_0__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
-  switch (L.lean_tag(x_2)) {
-    case 0: {
-      L.lean_inc(x_1)
-      return x_1
-    }
-    case 1: {
-      const x_3: Obj = L.lean_ctor_get(x_2, 0)
-      const x_4: Obj = L.lean_ctor_get(x_2, 1)
-      const x_5: Obj = l_List_foldr__at__List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0_spec_0(x_1, x_4)
-      const x_6: Obj = L.lean_nat_add(x_3, x_5)
-      L.lean_dec(x_5)
-      return x_6
-    }
-    default: {
-      throw new Error("no matching case")
+function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
+  for (;;) {
+    switch (L.lean_tag(x_2)) {
+      case 0: {
+        return x_1
+      }
+      case 1: {
+        const x_3: Obj = L.lean_ctor_get(x_2, 0)
+        const x_4: Obj = L.lean_ctor_get(x_2, 1)
+        const x_5: Obj = L.lean_nat_add(x_1, x_3)
+        L.lean_dec(x_1)
+        const t_1: Obj = x_5
+        const t_2: Obj = x_4
+        x_1 = t_1
+        x_2 = t_2
+        continue
+      }
+      default: {
+        throw new Error("no matching case")
+      }
     }
   }
 }
 
-function l_List_foldr__at__List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0_spec_0(x_1: Obj, x_2: Obj): Obj {
-  return L.lean_trampoline(l_List_foldr__at__List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0_spec_0__tc(x_1, x_2))
+function l_List_foldl__at__LeanCents_Money_allocate_spec_0(x_1: Obj, x_2: Obj): Obj {
+  return L.lean_trampoline(l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1, x_2))
 }
 
-function l_List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0__tc(x_1: Obj): Obj | L.Bounce {
-  const x_2: Obj = 0n
-  return { tc: 1, f: l_List_foldr__at__List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0_spec_0__tc, a: [x_2, x_1] }
-}
-
-function l_List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0(x_1: Obj): Obj {
-  return L.lean_trampoline(l_List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0__tc(x_1))
-}
-
-function l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc(x_1: Obj, x_2: Obj, x_3: Obj, x_4: Obj, x_5: Obj): Obj | L.Bounce {
+function l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc(x_1: Obj, x_2: Obj, x_3: Obj, x_4: Obj, x_5: Obj): Obj | L.Bounce {
   for (;;) {
     switch (L.lean_tag(x_5)) {
       case 0: {
@@ -511,7 +506,7 @@ function l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_
   }
 }
 
-function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Obj, x_3: Obj, _x_4: number, x_5: Obj, x_6: Obj): Obj | L.Bounce {
+function l_List_foldl__at__LeanCents_Money_allocate_spec_1__tc(x_1: Obj, x_2: Obj, x_3: Obj, _x_4: number, x_5: Obj, x_6: Obj): Obj | L.Bounce {
   switch (L.lean_tag(x_6)) {
     case 0: {
       return x_5
@@ -556,12 +551,12 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
                       L.lean_ctor_set(x_15, 1, x_26)
                       L.lean_ctor_set(x_15, 0, x_17)
                       const x_28: Obj = x_15
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     case 1: {
                       const x_30: Obj = L.lean_ctor(0, 2, 0, 0, x_17, x_26)
                       const x_28: Obj = x_30
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     default: {
                       throw new Error("no matching case")
@@ -576,12 +571,12 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
                       L.lean_ctor_set(x_15, 1, x_26)
                       L.lean_ctor_set(x_15, 0, x_17)
                       const x_28: Obj = x_15
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     case 1: {
                       const x_30: Obj = L.lean_ctor(0, 2, 0, 0, x_17, x_26)
                       const x_28: Obj = x_30
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     default: {
                       throw new Error("no matching case")
@@ -624,12 +619,12 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
                       L.lean_ctor_set(x_15, 1, x_26)
                       L.lean_ctor_set(x_15, 0, x_17)
                       const x_28: Obj = x_15
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     case 1: {
                       const x_30: Obj = L.lean_ctor(0, 2, 0, 0, x_17, x_26)
                       const x_28: Obj = x_30
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     default: {
                       throw new Error("no matching case")
@@ -644,12 +639,12 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
                       L.lean_ctor_set(x_15, 1, x_26)
                       L.lean_ctor_set(x_15, 0, x_17)
                       const x_28: Obj = x_15
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     case 1: {
                       const x_30: Obj = L.lean_ctor(0, 2, 0, 0, x_17, x_26)
                       const x_28: Obj = x_30
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     default: {
                       throw new Error("no matching case")
@@ -704,12 +699,12 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
                       L.lean_ctor_set(x_15, 1, x_26)
                       L.lean_ctor_set(x_15, 0, x_17)
                       const x_28: Obj = x_15
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     case 1: {
                       const x_30: Obj = L.lean_ctor(0, 2, 0, 0, x_17, x_26)
                       const x_28: Obj = x_30
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     default: {
                       throw new Error("no matching case")
@@ -724,12 +719,12 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
                       L.lean_ctor_set(x_15, 1, x_26)
                       L.lean_ctor_set(x_15, 0, x_17)
                       const x_28: Obj = x_15
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     case 1: {
                       const x_30: Obj = L.lean_ctor(0, 2, 0, 0, x_17, x_26)
                       const x_28: Obj = x_30
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     default: {
                       throw new Error("no matching case")
@@ -772,12 +767,12 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
                       L.lean_ctor_set(x_15, 1, x_26)
                       L.lean_ctor_set(x_15, 0, x_17)
                       const x_28: Obj = x_15
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     case 1: {
                       const x_30: Obj = L.lean_ctor(0, 2, 0, 0, x_17, x_26)
                       const x_28: Obj = x_30
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     default: {
                       throw new Error("no matching case")
@@ -792,12 +787,12 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
                       L.lean_ctor_set(x_15, 1, x_26)
                       L.lean_ctor_set(x_15, 0, x_17)
                       const x_28: Obj = x_15
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     case 1: {
                       const x_30: Obj = L.lean_ctor(0, 2, 0, 0, x_17, x_26)
                       const x_28: Obj = x_30
-                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_0_spec_0__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
+                      return { tc: 1, f: l_List_foldl__at__List_foldl__at__LeanCents_Money_allocate_spec_1_spec_1__redArg__tc, a: [x_1, x_2, x_3, x_28, x_8] }
                     }
                     default: {
                       throw new Error("no matching case")
@@ -825,46 +820,37 @@ function l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1: Obj, x_2: Ob
   }
 }
 
-function l_List_foldl__at__LeanCents_Money_allocate_spec_0(x_1: Obj, x_2: Obj, x_3: Obj, x_4: number, x_5: Obj, x_6: Obj): Obj {
-  return L.lean_trampoline(l_List_foldl__at__LeanCents_Money_allocate_spec_0__tc(x_1, x_2, x_3, x_4, x_5, x_6))
-}
-
-function l_LeanCents_Money_allocate__redArg__tc(x_1: number, x_2: Obj, x_3: Obj): Obj | L.Bounce {
-  const x_4: Obj = L.lean_nat_abs(x_2)
-  const x_5: Obj = l_List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0(x_3)
-  const x_6: Obj = l_Int_sign(x_2)
-  const x_7: Obj = 0
-  L.lean_inc(x_5)
-  const x_8: Obj = L.lean_ctor(0, 2, 0, 0, x_5, x_7)
-  const x_9: Obj = l_List_foldl__at__LeanCents_Money_allocate_spec_0(x_4, x_5, x_6, x_1, x_8, x_3)
-  L.lean_dec(x_6)
-  L.lean_dec(x_5)
-  L.lean_dec(x_4)
-  const x_10: Obj = L.lean_ctor_get(x_9, 1)
-  L.lean_inc(x_10)
-  L.lean_dec(x_9)
-  return { tc: 1, f: l_List_reverse__redArg__tc, a: [x_10] }
-}
-
-function l_LeanCents_Money_allocate__redArg(x_1: number, x_2: Obj, x_3: Obj): Obj {
-  return L.lean_trampoline(l_LeanCents_Money_allocate__redArg__tc(x_1, x_2, x_3))
+function l_List_foldl__at__LeanCents_Money_allocate_spec_1(x_1: Obj, x_2: Obj, x_3: Obj, x_4: number, x_5: Obj, x_6: Obj): Obj {
+  return L.lean_trampoline(l_List_foldl__at__LeanCents_Money_allocate_spec_1__tc(x_1, x_2, x_3, x_4, x_5, x_6))
 }
 
 function l_LeanCents_Money_allocate_x63__tc(x_1: number, x_2: Obj, x_3: Obj): Obj | L.Bounce {
   const x_4: Obj = 0n
-  const x_5: Obj = l_List_sum__at___private_LeanCents_Allocate_0_LeanCents_allocNat_spec_0(x_3)
-  const x_6: number = L.lean_nat_dec_lt(x_4, x_5)
-  L.lean_dec(x_5)
+  const x_5: Obj = l_List_foldl__at__LeanCents_Money_allocate_spec_0(x_4, x_3)
+  const x_6: number = L.lean_nat_dec_eq(x_5, x_4)
   switch (x_6) {
     case 0: {
-      L.lean_dec(x_3)
-      const x_7: Obj = 0
-      return x_7
+      const x_7: Obj = L.lean_nat_abs(x_2)
+      const x_8: Obj = l_Int_sign(x_2)
+      const x_9: Obj = 0
+      L.lean_inc(x_5)
+      const x_10: Obj = L.lean_ctor(0, 2, 0, 0, x_5, x_9)
+      const x_11: Obj = l_List_foldl__at__LeanCents_Money_allocate_spec_1(x_7, x_5, x_8, x_1, x_10, x_3)
+      L.lean_dec(x_8)
+      L.lean_dec(x_5)
+      L.lean_dec(x_7)
+      const x_12: Obj = L.lean_ctor_get(x_11, 1)
+      L.lean_inc(x_12)
+      L.lean_dec(x_11)
+      const x_13: Obj = l_List_reverse__redArg(x_12)
+      const x_14: Obj = L.lean_ctor(1, 1, 0, 0, x_13)
+      return x_14
     }
     case 1: {
-      const x_8: Obj = l_LeanCents_Money_allocate__redArg(x_1, x_2, x_3)
-      const x_9: Obj = L.lean_ctor(1, 1, 0, 0, x_8)
-      return x_9
+      L.lean_dec(x_5)
+      L.lean_dec(x_3)
+      const x_15: Obj = 0
+      return x_15
     }
     default: {
       throw new Error("no matching case")
@@ -1049,391 +1035,45 @@ function l_LeanCents_Bindings_usd(x_1: Obj): Obj {
   return x_3
 }
 
-function l__private_LeanCents_Bindings_0_LeanCents_Bindings_extractAmounts__closed_0(): Obj {
-  const x_1: Obj = 0
-  const x_2: Obj = L.lean_ctor(1, 1, 0, 0, x_1)
+function l_LeanCents_instReprTaggedMoney_repr__redArg__closed_18(): Obj {
+  const x_1: Obj = 0n
+  const x_2: Obj = L.lean_int_of_nat(x_1)
   return x_2
 }
 
-function l__private_LeanCents_Bindings_0_LeanCents_Bindings_extractAmounts(x_1: number, x_2: Obj): Obj {
-  switch (L.lean_tag(x_2)) {
-    case 0: {
-      const x_3: Obj = l__private_LeanCents_Bindings_0_LeanCents_Bindings_extractAmounts__closed_0()
-      L.lean_inc(x_3)
-      return x_3
-    }
-    case 1: {
-      const x_4: Obj = L.lean_ctor_get(x_2, 0)
-      const x_5: Obj = L.lean_ctor_get(x_2, 1)
-      const x_27: number = L.lean_is_shared(x_2)
-      switch (x_27) {
-        case 0: {
-          const x_7: Obj = x_2
-          const x_8: number = x_27
-          const x_9: number = L.lean_ctor_get_u8(x_4, 0)
-          const x_10: Obj = L.lean_ctor_get(x_4, 0)
-          L.lean_inc(x_10)
-          L.lean_dec(x_4)
-          const x_11: Obj = l_LeanCents_Currency_ctorIdx(x_9)
-          const x_12: Obj = l_LeanCents_Currency_ctorIdx(x_1)
-          const x_13: number = L.lean_nat_dec_eq(x_11, x_12)
-          L.lean_dec(x_12)
-          L.lean_dec(x_11)
-          switch (x_13) {
-            case 0: {
-              L.lean_dec(x_10)
-              L.lean_dec(x_5)
-              const x_14: Obj = 0
-              return x_14
-            }
-            case 1: {
-              const x_15: Obj = l__private_LeanCents_Bindings_0_LeanCents_Bindings_extractAmounts(x_1, x_5)
-              switch (L.lean_tag(x_15)) {
-                case 0: {
-                  L.lean_dec(x_10)
-                  return x_15
-                }
-                case 1: {
-                  const x_16: Obj = L.lean_ctor_get(x_15, 0)
-                  const x_26: number = L.lean_is_shared(x_15)
-                  switch (x_26) {
-                    case 0: {
-                      const x_18: Obj = x_15
-                      const x_19: number = x_26
-                      switch (x_8) {
-                        case 0: {
-                          L.lean_ctor_set(x_7, 1, x_16)
-                          L.lean_ctor_set(x_7, 0, x_10)
-                          const x_21: Obj = x_7
-                          switch (x_19) {
-                            case 0: {
-                              L.lean_ctor_set(x_18, 0, x_21)
-                              const x_23: Obj = x_18
-                              return x_23
-                            }
-                            case 1: {
-                              const x_24: Obj = L.lean_ctor(1, 1, 0, 0, x_21)
-                              const x_23: Obj = x_24
-                              return x_23
-                            }
-                            default: {
-                              throw new Error("no matching case")
-                            }
-                          }
-                        }
-                        case 1: {
-                          const x_25: Obj = L.lean_ctor(1, 2, 0, 0, x_10, x_16)
-                          const x_21: Obj = x_25
-                          switch (x_19) {
-                            case 0: {
-                              L.lean_ctor_set(x_18, 0, x_21)
-                              const x_23: Obj = x_18
-                              return x_23
-                            }
-                            case 1: {
-                              const x_24: Obj = L.lean_ctor(1, 1, 0, 0, x_21)
-                              const x_23: Obj = x_24
-                              return x_23
-                            }
-                            default: {
-                              throw new Error("no matching case")
-                            }
-                          }
-                        }
-                        default: {
-                          throw new Error("no matching case")
-                        }
-                      }
-                    }
-                    case 1: {
-                      L.lean_inc(x_16)
-                      L.lean_dec(x_15)
-                      const x_18: Obj = undefined
-                      const x_19: number = x_26
-                      switch (x_8) {
-                        case 0: {
-                          L.lean_ctor_set(x_7, 1, x_16)
-                          L.lean_ctor_set(x_7, 0, x_10)
-                          const x_21: Obj = x_7
-                          switch (x_19) {
-                            case 0: {
-                              L.lean_ctor_set(x_18, 0, x_21)
-                              const x_23: Obj = x_18
-                              return x_23
-                            }
-                            case 1: {
-                              const x_24: Obj = L.lean_ctor(1, 1, 0, 0, x_21)
-                              const x_23: Obj = x_24
-                              return x_23
-                            }
-                            default: {
-                              throw new Error("no matching case")
-                            }
-                          }
-                        }
-                        case 1: {
-                          const x_25: Obj = L.lean_ctor(1, 2, 0, 0, x_10, x_16)
-                          const x_21: Obj = x_25
-                          switch (x_19) {
-                            case 0: {
-                              L.lean_ctor_set(x_18, 0, x_21)
-                              const x_23: Obj = x_18
-                              return x_23
-                            }
-                            case 1: {
-                              const x_24: Obj = L.lean_ctor(1, 1, 0, 0, x_21)
-                              const x_23: Obj = x_24
-                              return x_23
-                            }
-                            default: {
-                              throw new Error("no matching case")
-                            }
-                          }
-                        }
-                        default: {
-                          throw new Error("no matching case")
-                        }
-                      }
-                    }
-                    default: {
-                      throw new Error("no matching case")
-                    }
-                  }
-                }
-                default: {
-                  throw new Error("no matching case")
-                }
-              }
-            }
-            default: {
-              throw new Error("no matching case")
-            }
-          }
-        }
-        case 1: {
-          L.lean_inc(x_5)
-          L.lean_inc(x_4)
-          L.lean_dec(x_2)
-          const x_7: Obj = undefined
-          const x_8: number = x_27
-          const x_9: number = L.lean_ctor_get_u8(x_4, 0)
-          const x_10: Obj = L.lean_ctor_get(x_4, 0)
-          L.lean_inc(x_10)
-          L.lean_dec(x_4)
-          const x_11: Obj = l_LeanCents_Currency_ctorIdx(x_9)
-          const x_12: Obj = l_LeanCents_Currency_ctorIdx(x_1)
-          const x_13: number = L.lean_nat_dec_eq(x_11, x_12)
-          L.lean_dec(x_12)
-          L.lean_dec(x_11)
-          switch (x_13) {
-            case 0: {
-              L.lean_dec(x_10)
-              L.lean_dec(x_5)
-              const x_14: Obj = 0
-              return x_14
-            }
-            case 1: {
-              const x_15: Obj = l__private_LeanCents_Bindings_0_LeanCents_Bindings_extractAmounts(x_1, x_5)
-              switch (L.lean_tag(x_15)) {
-                case 0: {
-                  L.lean_dec(x_10)
-                  return x_15
-                }
-                case 1: {
-                  const x_16: Obj = L.lean_ctor_get(x_15, 0)
-                  const x_26: number = L.lean_is_shared(x_15)
-                  switch (x_26) {
-                    case 0: {
-                      const x_18: Obj = x_15
-                      const x_19: number = x_26
-                      switch (x_8) {
-                        case 0: {
-                          L.lean_ctor_set(x_7, 1, x_16)
-                          L.lean_ctor_set(x_7, 0, x_10)
-                          const x_21: Obj = x_7
-                          switch (x_19) {
-                            case 0: {
-                              L.lean_ctor_set(x_18, 0, x_21)
-                              const x_23: Obj = x_18
-                              return x_23
-                            }
-                            case 1: {
-                              const x_24: Obj = L.lean_ctor(1, 1, 0, 0, x_21)
-                              const x_23: Obj = x_24
-                              return x_23
-                            }
-                            default: {
-                              throw new Error("no matching case")
-                            }
-                          }
-                        }
-                        case 1: {
-                          const x_25: Obj = L.lean_ctor(1, 2, 0, 0, x_10, x_16)
-                          const x_21: Obj = x_25
-                          switch (x_19) {
-                            case 0: {
-                              L.lean_ctor_set(x_18, 0, x_21)
-                              const x_23: Obj = x_18
-                              return x_23
-                            }
-                            case 1: {
-                              const x_24: Obj = L.lean_ctor(1, 1, 0, 0, x_21)
-                              const x_23: Obj = x_24
-                              return x_23
-                            }
-                            default: {
-                              throw new Error("no matching case")
-                            }
-                          }
-                        }
-                        default: {
-                          throw new Error("no matching case")
-                        }
-                      }
-                    }
-                    case 1: {
-                      L.lean_inc(x_16)
-                      L.lean_dec(x_15)
-                      const x_18: Obj = undefined
-                      const x_19: number = x_26
-                      switch (x_8) {
-                        case 0: {
-                          L.lean_ctor_set(x_7, 1, x_16)
-                          L.lean_ctor_set(x_7, 0, x_10)
-                          const x_21: Obj = x_7
-                          switch (x_19) {
-                            case 0: {
-                              L.lean_ctor_set(x_18, 0, x_21)
-                              const x_23: Obj = x_18
-                              return x_23
-                            }
-                            case 1: {
-                              const x_24: Obj = L.lean_ctor(1, 1, 0, 0, x_21)
-                              const x_23: Obj = x_24
-                              return x_23
-                            }
-                            default: {
-                              throw new Error("no matching case")
-                            }
-                          }
-                        }
-                        case 1: {
-                          const x_25: Obj = L.lean_ctor(1, 2, 0, 0, x_10, x_16)
-                          const x_21: Obj = x_25
-                          switch (x_19) {
-                            case 0: {
-                              L.lean_ctor_set(x_18, 0, x_21)
-                              const x_23: Obj = x_18
-                              return x_23
-                            }
-                            case 1: {
-                              const x_24: Obj = L.lean_ctor(1, 1, 0, 0, x_21)
-                              const x_23: Obj = x_24
-                              return x_23
-                            }
-                            default: {
-                              throw new Error("no matching case")
-                            }
-                          }
-                        }
-                        default: {
-                          throw new Error("no matching case")
-                        }
-                      }
-                    }
-                    default: {
-                      throw new Error("no matching case")
-                    }
-                  }
-                }
-                default: {
-                  throw new Error("no matching case")
-                }
-              }
-            }
-            default: {
-              throw new Error("no matching case")
-            }
-          }
-        }
-        default: {
-          throw new Error("no matching case")
-        }
-      }
-    }
-    default: {
-      throw new Error("no matching case")
-    }
-  }
-}
-
-function l_List_mapTR_loop__at__LeanCents_Money_total_spec_0__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
+function l__private_LeanCents_Bindings_0_LeanCents_Bindings_sumCheckedLoop__tc(x_1: number, x_2: Obj, x_3: Obj): Obj | L.Bounce {
   for (;;) {
-    switch (L.lean_tag(x_1)) {
+    switch (L.lean_tag(x_3)) {
       case 0: {
-        return { tc: 1, f: l_List_reverse__redArg__tc, a: [x_2] }
+        const x_4: Obj = L.lean_ctor(1, 1, 0, 0, x_2)
+        return x_4
       }
       case 1: {
-        const x_4: Obj = L.lean_ctor_get(x_1, 0)
-        const x_5: Obj = L.lean_ctor_get(x_1, 1)
-        const x_13: number = L.lean_is_shared(x_1)
-        switch (x_13) {
+        const x_5: Obj = L.lean_ctor_get(x_3, 0)
+        const x_6: Obj = L.lean_ctor_get(x_3, 1)
+        const x_7: number = L.lean_ctor_get_u8(x_5, 0)
+        const x_8: Obj = L.lean_ctor_get(x_5, 0)
+        const x_9: Obj = l_LeanCents_Currency_ctorIdx(x_7)
+        const x_10: Obj = l_LeanCents_Currency_ctorIdx(x_1)
+        const x_11: number = L.lean_nat_dec_eq(x_9, x_10)
+        L.lean_dec(x_10)
+        L.lean_dec(x_9)
+        switch (x_11) {
           case 0: {
-            const x_7: Obj = x_1
-            const x_8: number = x_13
-            switch (x_8) {
-              case 0: {
-                L.lean_ctor_set(x_7, 1, x_2)
-                const x_10: Obj = x_7
-                const t_1: Obj = x_5
-                const t_2: Obj = x_10
-                x_1 = t_1
-                x_2 = t_2
-                continue
-              }
-              case 1: {
-                const x_12: Obj = L.lean_ctor(1, 2, 0, 0, x_4, x_2)
-                const x_10: Obj = x_12
-                const t_1: Obj = x_5
-                const t_2: Obj = x_10
-                x_1 = t_1
-                x_2 = t_2
-                continue
-              }
-              default: {
-                throw new Error("no matching case")
-              }
-            }
+            L.lean_dec(x_2)
+            const x_12: Obj = 0
+            return x_12
           }
           case 1: {
-            L.lean_inc(x_5)
-            L.lean_inc(x_4)
-            L.lean_dec(x_1)
-            const x_7: Obj = undefined
-            const x_8: number = x_13
-            switch (x_8) {
-              case 0: {
-                L.lean_ctor_set(x_7, 1, x_2)
-                const x_10: Obj = x_7
-                const t_1: Obj = x_5
-                const t_2: Obj = x_10
-                x_1 = t_1
-                x_2 = t_2
-                continue
-              }
-              case 1: {
-                const x_12: Obj = L.lean_ctor(1, 2, 0, 0, x_4, x_2)
-                const x_10: Obj = x_12
-                const t_1: Obj = x_5
-                const t_2: Obj = x_10
-                x_1 = t_1
-                x_2 = t_2
-                continue
-              }
-              default: {
-                throw new Error("no matching case")
-              }
-            }
+            const x_13: Obj = L.lean_int_add(x_2, x_8)
+            L.lean_dec(x_2)
+            const t_1: number = x_1
+            const t_2: Obj = x_13
+            const t_3: Obj = x_6
+            x_1 = t_1
+            x_2 = t_2
+            x_3 = t_3
+            continue
           }
           default: {
             throw new Error("no matching case")
@@ -1447,70 +1087,32 @@ function l_List_mapTR_loop__at__LeanCents_Money_total_spec_0__tc(x_1: Obj, x_2: 
   }
 }
 
-function l_List_mapTR_loop__at__LeanCents_Money_total_spec_0(x_1: Obj, x_2: Obj): Obj {
-  return L.lean_trampoline(l_List_mapTR_loop__at__LeanCents_Money_total_spec_0__tc(x_1, x_2))
-}
-
-function l_List_foldr__at__Lean_Omega_IntList_sum_spec_0__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
-  switch (L.lean_tag(x_2)) {
-    case 0: {
-      L.lean_inc(x_1)
-      return x_1
-    }
-    case 1: {
-      const x_3: Obj = L.lean_ctor_get(x_2, 0)
-      const x_4: Obj = L.lean_ctor_get(x_2, 1)
-      const x_5: Obj = l_List_foldr__at__Lean_Omega_IntList_sum_spec_0(x_1, x_4)
-      const x_6: Obj = L.lean_int_add(x_3, x_5)
-      L.lean_dec(x_5)
-      return x_6
-    }
-    default: {
-      throw new Error("no matching case")
-    }
-  }
-}
-
-function l_List_foldr__at__Lean_Omega_IntList_sum_spec_0(x_1: Obj, x_2: Obj): Obj {
-  return L.lean_trampoline(l_List_foldr__at__Lean_Omega_IntList_sum_spec_0__tc(x_1, x_2))
-}
-
-function l_List_sum__at__LeanCents_Money_total_spec_1__tc(x_1: Obj): Obj | L.Bounce {
-  const x_2: Obj = l_LeanCents_instReprMoney_repr__redArg__closed_13()
-  return { tc: 1, f: l_List_foldr__at__Lean_Omega_IntList_sum_spec_0__tc, a: [x_2, x_1] }
-}
-
-function l_LeanCents_Money_total__redArg__tc(x_1: Obj): Obj | L.Bounce {
-  const x_2: Obj = 0
-  const x_3: Obj = l_List_mapTR_loop__at__LeanCents_Money_total_spec_0(x_1, x_2)
-  return { tc: 1, f: l_List_sum__at__LeanCents_Money_total_spec_1__tc, a: [x_3] }
-}
-
-function l_LeanCents_Money_total__redArg(x_1: Obj): Obj {
-  return L.lean_trampoline(l_LeanCents_Money_total__redArg__tc(x_1))
+function l__private_LeanCents_Bindings_0_LeanCents_Bindings_sumCheckedLoop(x_1: number, x_2: Obj, x_3: Obj): Obj {
+  return L.lean_trampoline(l__private_LeanCents_Bindings_0_LeanCents_Bindings_sumCheckedLoop__tc(x_1, x_2, x_3))
 }
 
 function l_LeanCents_Bindings_total_x63(x_1: number, x_2: Obj): Obj {
-  const x_3: Obj = l__private_LeanCents_Bindings_0_LeanCents_Bindings_extractAmounts(x_1, x_2)
-  switch (L.lean_tag(x_3)) {
+  const x_3: Obj = l_LeanCents_instReprTaggedMoney_repr__redArg__closed_18()
+  L.lean_inc(x_3)
+  const x_4: Obj = l__private_LeanCents_Bindings_0_LeanCents_Bindings_sumCheckedLoop(x_1, x_3, x_2)
+  switch (L.lean_tag(x_4)) {
     case 0: {
-      const x_4: Obj = 0
-      return x_4
+      const x_5: Obj = 0
+      return x_5
     }
     case 1: {
-      const x_5: Obj = L.lean_ctor_get(x_3, 0)
-      const x_14: number = L.lean_is_shared(x_3)
+      const x_6: Obj = L.lean_ctor_get(x_4, 0)
+      const x_14: number = L.lean_is_shared(x_4)
       switch (x_14) {
         case 0: {
-          const x_7: Obj = x_3
-          const x_8: number = x_14
-          const x_9: Obj = l_LeanCents_Money_total__redArg(x_5)
-          const x_10: Obj = L.lean_ctor(0, 1, 0, 1, x_9)
+          const x_8: Obj = x_4
+          const x_9: number = x_14
+          const x_10: Obj = L.lean_ctor(0, 1, 0, 1, x_6)
           L.lean_ctor_set_u8(x_10, 0, x_1)
-          switch (x_8) {
+          switch (x_9) {
             case 0: {
-              L.lean_ctor_set(x_7, 0, x_10)
-              const x_12: Obj = x_7
+              L.lean_ctor_set(x_8, 0, x_10)
+              const x_12: Obj = x_8
               return x_12
             }
             case 1: {
@@ -1524,17 +1126,16 @@ function l_LeanCents_Bindings_total_x63(x_1: number, x_2: Obj): Obj {
           }
         }
         case 1: {
-          L.lean_inc(x_5)
-          L.lean_dec(x_3)
-          const x_7: Obj = undefined
-          const x_8: number = x_14
-          const x_9: Obj = l_LeanCents_Money_total__redArg(x_5)
-          const x_10: Obj = L.lean_ctor(0, 1, 0, 1, x_9)
+          L.lean_inc(x_6)
+          L.lean_dec(x_4)
+          const x_8: Obj = undefined
+          const x_9: number = x_14
+          const x_10: Obj = L.lean_ctor(0, 1, 0, 1, x_6)
           L.lean_ctor_set_u8(x_10, 0, x_1)
-          switch (x_8) {
+          switch (x_9) {
             case 0: {
-              L.lean_ctor_set(x_7, 0, x_10)
-              const x_12: Obj = x_7
+              L.lean_ctor_set(x_8, 0, x_10)
+              const x_12: Obj = x_8
               return x_12
             }
             case 1: {

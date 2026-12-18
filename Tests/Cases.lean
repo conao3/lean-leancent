@@ -114,7 +114,44 @@ def cases : List (String × Bool) := [
   ("exact 100/4", divAmount (jpy 100) 4 halfEven == some 25),
   ("exact -100/4", divAmount (jpy (-100)) 4 halfUp == some (-25)),
   ("div by 0 rejected (halfUp)", divAmount (usd 100) 0 halfUp == none),
-  ("div by 0 rejected (halfEven)", divAmount (usd 100) 0 halfEven == none)
+  ("div by 0 rejected (halfEven)", divAmount (usd 100) 0 halfEven == none),
+  -- stack-safe 4096-item regressions (mixed weights, zeros, signed amounts, late currency mismatch)
+  ("total 4096 signed items",
+    let n : Nat := 4096
+    let ms := (List.range n).map (fun i =>
+      let v : Int := (if i % 3 == 0 then -1 else 1) * ((i + 1 : Nat) : Int)
+      Bindings.usd v)
+    let expected := (List.range n).foldl (fun acc i =>
+      acc + (if i % 3 == 0 then -1 else 1) * ((i + 1 : Nat) : Int)) (0 : Int)
+    Bindings.total? .USD ms == some (Bindings.usd expected)),
+  ("total 4096 late currency mismatch",
+    let ms := List.replicate 4095 (Bindings.usd 1) ++ [Bindings.jpy 1]
+    Bindings.total? .USD ms == none),
+  ("allocate 4096 mixed/zero/signed exact order and total",
+    let n : Nat := 4096
+    let ws := (List.range n).map (fun i => if i % 7 == 0 then 0 else (i % 5) + 1)
+    let totalW := ws.foldl (· + ·) 0
+    match Bindings.allocate? (Bindings.usd (-100000)) ws with
+    | none => false
+    | some shares =>
+      let okOrder :=
+        (ws.zip shares).foldl (fun (st : Nat × Bool) (p : Nat × TaggedMoney) =>
+          let rem' := st.1 - p.1
+          let exp : Int := -(((100000 * st.1 / totalW - 100000 * rem' / totalW : Nat) : Int))
+          (rem', st.2 && p.2.currency == .USD && p.2.amount == exp)) (totalW, true)
+      shares.length == n && okOrder.2 &&
+        Bindings.total? .USD shares == some (Bindings.usd (-100000))),
+  ("split 4096 signed exact order and total",
+    let n : Nat := 4096
+    match Bindings.split? (Bindings.usd (-100000)) n with
+    | none => false
+    | some parts =>
+      let q : Int := -(100000 / 4096 : Int)
+      let r : Nat := 100000 % 4096
+      let okFirst := (parts.take r).all (fun p => p.currency == .USD && p.amount == q - 1)
+      let okRest := (parts.drop r).all (fun p => p.currency == .USD && p.amount == q)
+      parts.length == n && okFirst && okRest &&
+        Bindings.total? .USD parts == some (Bindings.usd (-100000)))
 ]
 
 end LeanCents.Tests

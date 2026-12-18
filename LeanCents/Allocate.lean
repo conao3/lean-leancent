@@ -137,12 +137,18 @@ namespace Money
 
 variable {c : Currency}
 
+private theorem foldl_add_eq_sum (ws : List Nat) (init : Nat) :
+    ws.foldl (· + ·) init = init + ws.sum := by
+  induction ws generalizing init with
+  | nil => simp
+  | cons w ws ih => simp [ih, Nat.add_assoc]
+
 /-- Allocate `m` by natural-number weights, one part per weight. The proof
 `0 < ws.sum` rejects an empty or all-zero weight list; for literal weights it
 is found automatically (`(usd 10000).allocate [50, 30, 20]`). -/
 def allocate (m : Money c) (ws : List Nat) (_h : 0 < ws.sum := by decide) : List (Money c) :=
   let n := m.amount.natAbs
-  let totalW := ws.sum
+  let totalW := ws.foldl (· + ·) 0
   let s := m.amount.sign
   (ws.foldl (fun (acc : Nat × List (Money c)) w =>
     let rem' := acc.1 - w
@@ -166,28 +172,42 @@ private theorem foldl_alloc_eq (n totalW : Nat) (s : Int) (rem : Nat) (acc : Lis
 private theorem allocate_eq_allocInt (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
     m.allocate ws h = (allocInt m.amount ws).map Money.mk := by
   unfold allocate allocInt allocNat
+  simp only [foldl_add_eq_sum, Nat.zero_add]
   rw [foldl_alloc_eq, List.reverse_nil, List.nil_append, List.map_map]
   rfl
 
-/-- Checked allocation: `none` when the weights are empty or all zero. -/
+/-- Checked allocation: `none` when the weights are empty or all zero.
+Sums `ws` once in a stack-safe pass before folding shares. -/
 def allocate? (m : Money c) (ws : List Nat) : Option (List (Money c)) :=
-  if h : 0 < ws.sum then some (m.allocate ws h) else none
+  let totalW := ws.foldl (· + ·) 0
+  if totalW = 0 then
+    none
+  else
+    let n := m.amount.natAbs
+    let s := m.amount.sign
+    some (ws.foldl (fun (acc : Nat × List (Money c)) w =>
+      let rem' := acc.1 - w
+      let share := n * acc.1 / totalW - n * rem' / totalW
+      (rem', ⟨s * (share : Int)⟩ :: acc.2)) (totalW, [])).2.reverse
 
 theorem allocate?_nil (m : Money c) : m.allocate? [] = none := rfl
 
 theorem allocate?_zero_sum (m : Money c) (ws : List Nat) (h : ws.sum = 0) :
     m.allocate? ws = none := by
-  simp [allocate?, h]
+  simp [allocate?, foldl_add_eq_sum, h]
 
 theorem allocate?_pos (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
     m.allocate? ws = some (m.allocate ws h) := by
-  simp [allocate?, h]
+  have hne : ws.foldl (· + ·) 0 ≠ 0 := by
+    rw [foldl_add_eq_sum, Nat.zero_add]
+    omega
+  simp [allocate?, allocate, hne]
 
 /-- **Conservation**: the parts of an allocation always add up to the original. -/
 theorem total_allocate (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
     total (m.allocate ws h) = m := by
   ext
-  simp [total, allocate_eq_allocInt, List.map_map, Function.comp_def, sum_allocInt _ _ h]
+  simp [total_amount, allocate_eq_allocInt, List.map_map, Function.comp_def, sum_allocInt _ _ h]
 
 /-- **Count**: an allocation has one part per weight. -/
 theorem length_allocate (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
@@ -197,12 +217,13 @@ theorem length_allocate (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
 /-- A checked allocation that succeeds keeps the total and has one part per weight. -/
 theorem allocate?_spec (m : Money c) (ws : List Nat) (xs : List (Money c))
     (hx : m.allocate? ws = some xs) : total xs = m ∧ xs.length = ws.length := by
-  unfold allocate? at hx
-  split at hx
-  · next h =>
+  by_cases h : 0 < ws.sum
+  · rw [allocate?_pos m ws h] at hx
     cases hx
     exact ⟨total_allocate m ws h, length_allocate m ws h⟩
-  · cases hx
+  · have hz : ws.sum = 0 := by omega
+    rw [allocate?_zero_sum m ws hz] at hx
+    cases hx
 
 /-- **Symmetry**: allocating `-m` negates every part of allocating `m`. -/
 theorem allocate_neg (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :

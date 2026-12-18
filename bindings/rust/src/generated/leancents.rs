@@ -65,139 +65,111 @@ let mut x_6: u8 = 0;
 let mut x_7: Obj = rt::lean_box(0);
 let mut x_8: Obj = rt::lean_box(0);
 let mut x_9: Obj = rt::lean_box(0);
+let mut x_10: Obj = rt::lean_box(0);
+let mut x_11: Obj = rt::lean_box(0);
+let mut x_12: Obj = rt::lean_box(0);
+let mut x_13: Obj = rt::lean_box(0);
+let mut x_14: Obj = rt::lean_box(0);
+let mut x_15: Obj = rt::lean_box(0);
 x_4 = rt::lean_unsigned_to_nat(0u32);
 __frame.own(x_4, 1);
-x_5 = l_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(x_3);
+__frame.transfer(x_4);
+x_5 = l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_4, x_3);
 __frame.own(x_5, 1);
 rt::check_pending_panic();
-x_6 = rt::lean_nat_dec_lt(x_4, x_5);
+x_6 = rt::lean_nat_dec_eq(x_5, x_4);
 rt::check_pending_panic();
-__frame.transfer(x_5);
-rt::lean_dec(x_5);
 match x_6 as u32 {
 0 => {
-__frame.transfer(x_3);
-rt::lean_dec(x_3);
-x_7 = rt::lean_box(0);
+x_7 = rt::lean_nat_abs(x_2);
 __frame.own(x_7, 1);
-__frame.transfer(x_7);
-return x_7;
-}
-1 => {
-__frame.transfer(x_3);
-x_8 = l_LeanCents_Money_allocate___redArg(x_1, x_2, x_3);
+rt::check_pending_panic();
+x_8 = l_Int_sign(x_2);
 __frame.own(x_8, 1);
 rt::check_pending_panic();
-__frame.transfer(x_8);
-x_9 = rt::lean_alloc_ctor(1, 1, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_9, 0, x_8);
+x_9 = rt::lean_box(0);
 __frame.own(x_9, 1);
+rt::lean_inc(x_5);
+__frame.own(x_5, 1);
+__frame.transfer(x_5);
 __frame.transfer(x_9);
-return x_9;
+x_10 = rt::lean_alloc_ctor(0, 2, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_10, 0, x_5); rt::lean_ctor_set(x_10, 1, x_9);
+__frame.own(x_10, 1);
+__frame.transfer(x_10);
+__frame.transfer(x_3);
+x_11 = l_List_foldl___at___00LeanCents_Money_allocate_spec__1(x_7, x_5, x_8, x_1, x_10, x_3);
+__frame.own(x_11, 1);
+rt::check_pending_panic();
+__frame.transfer(x_8);
+rt::lean_dec(x_8);
+__frame.transfer(x_5);
+rt::lean_dec(x_5);
+__frame.transfer(x_7);
+rt::lean_dec(x_7);
+x_12 = rt::lean_ctor_get(x_11, 1);
+rt::lean_inc(x_12);
+__frame.own(x_12, 1);
+__frame.transfer(x_11);
+rt::lean_dec_ref(x_11);
+__frame.transfer(x_12);
+x_13 = l_List_reverse___redArg(x_12);
+__frame.own(x_13, 1);
+rt::check_pending_panic();
+__frame.transfer(x_13);
+x_14 = rt::lean_alloc_ctor(1, 1, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_14, 0, x_13);
+__frame.own(x_14, 1);
+__frame.transfer(x_14);
+return x_14;
+}
+1 => {
+__frame.transfer(x_5);
+rt::lean_dec(x_5);
+__frame.transfer(x_3);
+rt::lean_dec(x_3);
+x_15 = rt::lean_box(0);
+__frame.own(x_15, 1);
+__frame.transfer(x_15);
+return x_15;
 }
 _ => rt::lean_internal_panic_unreachable(),
 }
 }
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(mut x_1: Obj) -> Obj {
+pub(crate) unsafe fn l_List_foldl___at___00LeanCents_Money_allocate_spec__0(mut x_1: Obj, mut x_2: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
-let mut x_2: Obj = rt::lean_box(0);
-let mut x_3: Obj = rt::lean_box(0);
-x_2 = rt::lean_unsigned_to_nat(0u32);
-__frame.own(x_2, 1);
-x_3 = l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(x_2, x_1);
-__frame.own(x_3, 1);
-rt::check_pending_panic();
-__frame.transfer(x_3);
-return x_3;
-}
-
-#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(mut x_1: Obj, mut x_2: Obj) -> Obj {
-let mut __frame = rt::PanicFrame::new();
+__frame.own(x_1, 1);
 let mut x_3: Obj = rt::lean_box(0);
 let mut x_4: Obj = rt::lean_box(0);
 let mut x_5: Obj = rt::lean_box(0);
 let mut x_6: Obj = rt::lean_box(0);
+let mut __blk: u32 = 0;
+'body: loop { match __blk {
+0 => {
 match rt::lean_obj_tag(x_2) {
 0 => {
-rt::lean_inc(x_1);
-__frame.own(x_1, 1);
 __frame.transfer(x_1);
 return x_1;
 }
 1 => {
 x_3 = rt::lean_ctor_get(x_2, 0);
 x_4 = rt::lean_ctor_get(x_2, 1);
-x_5 = l_List_foldr___at___00List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0_spec__0(x_1, x_4);
+x_5 = rt::lean_nat_add(x_1, x_3);
 __frame.own(x_5, 1);
 rt::check_pending_panic();
-x_6 = rt::lean_nat_add(x_3, x_5);
-__frame.own(x_6, 1);
-rt::check_pending_panic();
-__frame.transfer(x_5);
-rt::lean_dec(x_5);
-__frame.transfer(x_6);
-return x_6;
+__frame.transfer(x_1);
+rt::lean_dec(x_1);
+{ let t_0 = x_5; let t_1 = x_4; x_1 = t_0; x_2 = t_1; }
+__blk = 0; continue 'body;
 }
 _ => rt::lean_internal_panic_unreachable(),
 }
 }
-
-
-
-#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_LeanCents_Money_allocate___redArg(mut x_1: u8, mut x_2: Obj, mut x_3: Obj) -> Obj {
-let mut __frame = rt::PanicFrame::new();
-__frame.own(x_3, 1);
-let mut x_4: Obj = rt::lean_box(0);
-let mut x_5: Obj = rt::lean_box(0);
-let mut x_6: Obj = rt::lean_box(0);
-let mut x_7: Obj = rt::lean_box(0);
-let mut x_8: Obj = rt::lean_box(0);
-let mut x_9: Obj = rt::lean_box(0);
-let mut x_10: Obj = rt::lean_box(0);
-let mut x_11: Obj = rt::lean_box(0);
-x_4 = rt::lean_nat_abs(x_2);
-__frame.own(x_4, 1);
-rt::check_pending_panic();
-x_5 = l_List_sum___at___00__private_LeanCents_Allocate_0__LeanCents_allocNat_spec__0(x_3);
-__frame.own(x_5, 1);
-rt::check_pending_panic();
-x_6 = l_Int_sign(x_2);
-__frame.own(x_6, 1);
-rt::check_pending_panic();
-x_7 = rt::lean_box(0);
-__frame.own(x_7, 1);
-rt::lean_inc(x_5);
-__frame.own(x_5, 1);
-__frame.transfer(x_5);
-__frame.transfer(x_7);
-x_8 = rt::lean_alloc_ctor(0, 2, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_8, 0, x_5); rt::lean_ctor_set(x_8, 1, x_7);
-__frame.own(x_8, 1);
-__frame.transfer(x_8);
-__frame.transfer(x_3);
-x_9 = l_List_foldl___at___00LeanCents_Money_allocate_spec__0(x_4, x_5, x_6, x_1, x_8, x_3);
-__frame.own(x_9, 1);
-rt::check_pending_panic();
-__frame.transfer(x_6);
-rt::lean_dec(x_6);
-__frame.transfer(x_5);
-rt::lean_dec(x_5);
-__frame.transfer(x_4);
-rt::lean_dec(x_4);
-x_10 = rt::lean_ctor_get(x_9, 1);
-rt::lean_inc(x_10);
-__frame.own(x_10, 1);
-__frame.transfer(x_9);
-rt::lean_dec_ref(x_9);
-__frame.transfer(x_10);
-x_11 = l_List_reverse___redArg(x_10);
-__frame.own(x_11, 1);
-rt::check_pending_panic();
-__frame.transfer(x_11);
-return x_11;
+_ => rt::lean_internal_panic_unreachable(),
+} }
 }
+
+
 
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
@@ -273,7 +245,6 @@ pub(crate) unsafe fn l_Int_instInhabited___closed__0() -> Obj {
 
 
 
-
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, clippy::all)]
 unsafe fn l_Int_sign___closed__0_init() -> Obj {
 let mut __frame = rt::PanicFrame::new();
@@ -319,7 +290,7 @@ pub(crate) unsafe fn l_Int_sign___closed__1() -> Obj {
 
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_foldl___at___00LeanCents_Money_allocate_spec__0(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: u8, mut x_5: Obj, mut x_6: Obj) -> Obj {
+pub(crate) unsafe fn l_List_foldl___at___00LeanCents_Money_allocate_spec__1(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: u8, mut x_5: Obj, mut x_6: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
 __frame.own(x_5, 1);
 __frame.own(x_6, 1);
@@ -485,7 +456,7 @@ _ => rt::lean_internal_panic_unreachable(),
 4 => {
 __frame.transfer(x_28);
 __frame.transfer(x_8);
-x_29 = l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__0_spec__0___redArg(x_1, x_2, x_3, x_28, x_8);
+x_29 = l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(x_1, x_2, x_3, x_28, x_8);
 __frame.own(x_29, 1);
 rt::check_pending_panic();
 __frame.transfer(x_29);
@@ -500,7 +471,7 @@ _ => rt::lean_internal_panic_unreachable(),
 
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__0_spec__0___redArg(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: Obj, mut x_5: Obj) -> Obj {
+pub(crate) unsafe fn l_List_foldl___at___00List_foldl___at___00LeanCents_Money_allocate_spec__1_spec__1___redArg(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: Obj, mut x_5: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
 __frame.own(x_4, 1);
 __frame.own(x_5, 1);
@@ -1457,6 +1428,7 @@ pub(crate) unsafe fn l___private_LeanCents_Rounding_0__LeanCents_RoundingMode_ro
 
 
 
+
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
 pub(crate) unsafe fn l___private_LeanCents_Bindings_0__LeanCents_Bindings_liftUnary(mut x_1: Obj, mut x_2: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
@@ -1561,13 +1533,12 @@ return x_3;
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
 pub(crate) unsafe fn l_LeanCents_Bindings_total_x3f(mut x_1: u8, mut x_2: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
-__frame.own(x_2, 1);
 let mut x_3: Obj = rt::lean_box(0);
 let mut x_4: Obj = rt::lean_box(0);
 let mut x_5: Obj = rt::lean_box(0);
-let mut x_7: Obj = rt::lean_box(0);
-let mut x_8: u8 = 0;
-let mut x_9: Obj = rt::lean_box(0);
+let mut x_6: Obj = rt::lean_box(0);
+let mut x_8: Obj = rt::lean_box(0);
+let mut x_9: u8 = 0;
 let mut x_10: Obj = rt::lean_box(0);
 let mut x_12: Obj = rt::lean_box(0);
 let mut x_13: Obj = rt::lean_box(0);
@@ -1575,31 +1546,33 @@ let mut x_14: u8 = 0;
 let mut __blk: u32 = 0;
 'body: loop { match __blk {
 0 => {
-__frame.transfer(x_2);
-x_3 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(x_1, x_2);
-__frame.own(x_3, 1);
+x_3 = l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18();
 rt::check_pending_panic();
-match rt::lean_obj_tag(x_3) {
-0 => {
-x_4 = rt::lean_box(0);
+__frame.transfer(x_3);
+x_4 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_sumCheckedLoop(x_1, x_3, x_2);
 __frame.own(x_4, 1);
-__frame.transfer(x_4);
-return x_4;
+rt::check_pending_panic();
+match rt::lean_obj_tag(x_4) {
+0 => {
+x_5 = rt::lean_box(0);
+__frame.own(x_5, 1);
+__frame.transfer(x_5);
+return x_5;
 }
 1 => {
-x_5 = rt::lean_ctor_get(x_3, 0);
-x_14 = (rt::spec_panics_enabled() || !rt::lean_is_exclusive(x_3)) as u8;
+x_6 = rt::lean_ctor_get(x_4, 0);
+x_14 = (rt::spec_panics_enabled() || !rt::lean_is_exclusive(x_4)) as u8;
 match x_14 as u32 {
 0 => {
-{ let t_0 = x_3; let t_1 = x_14; x_7 = t_0; x_8 = t_1; }
+{ let t_0 = x_4; let t_1 = x_14; x_8 = t_0; x_9 = t_1; }
 __blk = 1; continue 'body;
 }
 1 => {
-rt::lean_inc(x_5);
-__frame.own(x_5, 1);
-__frame.transfer(x_3);
-rt::lean_dec(x_3);
-{ let t_0 = rt::lean_box(0); let t_1 = x_14; x_7 = t_0; x_8 = t_1; }
+rt::lean_inc(x_6);
+__frame.own(x_6, 1);
+__frame.transfer(x_4);
+rt::lean_dec(x_4);
+{ let t_0 = rt::lean_box(0); let t_1 = x_14; x_8 = t_0; x_9 = t_1; }
 __blk = 1; continue 'body;
 }
 _ => rt::lean_internal_panic_unreachable(),
@@ -1609,19 +1582,15 @@ _ => rt::lean_internal_panic_unreachable(),
 }
 }
 1 => {
-__frame.transfer(x_5);
-x_9 = l_LeanCents_Money_total___redArg(x_5);
-__frame.own(x_9, 1);
-rt::check_pending_panic();
-__frame.transfer(x_9);
-x_10 = rt::lean_alloc_ctor(0, 1, 0 * core::mem::size_of::<usize>() as u32 + 1); rt::lean_ctor_set(x_10, 0, x_9);
+__frame.transfer(x_6);
+x_10 = rt::lean_alloc_ctor(0, 1, 0 * core::mem::size_of::<usize>() as u32 + 1); rt::lean_ctor_set(x_10, 0, x_6);
 __frame.own(x_10, 1);
 rt::lean_ctor_set_uint8(x_10, 1 * core::mem::size_of::<usize>() as u32 + 0, x_1);
-match x_8 as u32 {
+match x_9 as u32 {
 0 => {
 __frame.transfer(x_10);
-rt::lean_ctor_set(x_7, 0, x_10);
-{ let t_0 = x_7; x_12 = t_0; }
+rt::lean_ctor_set(x_8, 0, x_10);
+{ let t_0 = x_8; x_12 = t_0; }
 __blk = 2; continue 'body;
 }
 1 => {
@@ -1642,322 +1611,8 @@ _ => rt::lean_internal_panic_unreachable(),
 } }
 }
 
-#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(mut x_1: u8, mut x_2: Obj) -> Obj {
-let mut __frame = rt::PanicFrame::new();
-__frame.own(x_2, 1);
-let mut x_3: Obj = rt::lean_box(0);
-let mut x_4: Obj = rt::lean_box(0);
-let mut x_5: Obj = rt::lean_box(0);
-let mut x_7: Obj = rt::lean_box(0);
-let mut x_8: u8 = 0;
-let mut x_9: u8 = 0;
-let mut x_10: Obj = rt::lean_box(0);
-let mut x_11: Obj = rt::lean_box(0);
-let mut x_12: Obj = rt::lean_box(0);
-let mut x_13: u8 = 0;
-let mut x_14: Obj = rt::lean_box(0);
-let mut x_15: Obj = rt::lean_box(0);
-let mut x_16: Obj = rt::lean_box(0);
-let mut x_18: Obj = rt::lean_box(0);
-let mut x_19: u8 = 0;
-let mut x_21: Obj = rt::lean_box(0);
-let mut x_23: Obj = rt::lean_box(0);
-let mut x_24: Obj = rt::lean_box(0);
-let mut x_25: Obj = rt::lean_box(0);
-let mut x_26: u8 = 0;
-let mut x_27: u8 = 0;
-let mut __blk: u32 = 0;
-'body: loop { match __blk {
-0 => {
-match rt::lean_obj_tag(x_2) {
-0 => {
-x_3 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0();
-rt::check_pending_panic();
-__frame.transfer(x_3);
-return x_3;
-}
-1 => {
-x_4 = rt::lean_ctor_get(x_2, 0);
-x_5 = rt::lean_ctor_get(x_2, 1);
-x_27 = (rt::spec_panics_enabled() || !rt::lean_is_exclusive(x_2)) as u8;
-match x_27 as u32 {
-0 => {
-{ let t_0 = x_2; let t_1 = x_27; x_7 = t_0; x_8 = t_1; }
-__blk = 1; continue 'body;
-}
-1 => {
-rt::lean_inc(x_5);
-__frame.own(x_5, 1);
-rt::lean_inc(x_4);
-__frame.own(x_4, 1);
-__frame.transfer(x_2);
-rt::lean_dec(x_2);
-{ let t_0 = rt::lean_box(0); let t_1 = x_27; x_7 = t_0; x_8 = t_1; }
-__blk = 1; continue 'body;
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-1 => {
-x_9 = rt::lean_ctor_get_uint8(x_4, 1 * core::mem::size_of::<usize>() as u32 + 0);
-x_10 = rt::lean_ctor_get(x_4, 0);
-rt::lean_inc(x_10);
-__frame.own(x_10, 1);
-__frame.transfer(x_4);
-rt::lean_dec(x_4);
-x_11 = l_LeanCents_Currency_ctorIdx(x_9);
-__frame.own(x_11, 1);
-rt::check_pending_panic();
-x_12 = l_LeanCents_Currency_ctorIdx(x_1);
-__frame.own(x_12, 1);
-rt::check_pending_panic();
-x_13 = rt::lean_nat_dec_eq(x_11, x_12);
-rt::check_pending_panic();
-__frame.transfer(x_12);
-rt::lean_dec(x_12);
-__frame.transfer(x_11);
-rt::lean_dec(x_11);
-match x_13 as u32 {
-0 => {
-__frame.transfer(x_10);
-rt::lean_dec(x_10);
-__frame.transfer(x_7);
-rt::lean_del_object(x_7);
-__frame.transfer(x_5);
-rt::lean_dec(x_5);
-x_14 = rt::lean_box(0);
-__frame.own(x_14, 1);
-__frame.transfer(x_14);
-return x_14;
-}
-1 => {
-__frame.transfer(x_5);
-x_15 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts(x_1, x_5);
-__frame.own(x_15, 1);
-rt::check_pending_panic();
-match rt::lean_obj_tag(x_15) {
-0 => {
-__frame.transfer(x_10);
-rt::lean_dec(x_10);
-__frame.transfer(x_7);
-rt::lean_del_object(x_7);
-__frame.transfer(x_15);
-return x_15;
-}
-1 => {
-x_16 = rt::lean_ctor_get(x_15, 0);
-x_26 = (rt::spec_panics_enabled() || !rt::lean_is_exclusive(x_15)) as u8;
-match x_26 as u32 {
-0 => {
-{ let t_0 = x_15; let t_1 = x_26; x_18 = t_0; x_19 = t_1; }
-__blk = 2; continue 'body;
-}
-1 => {
-rt::lean_inc(x_16);
-__frame.own(x_16, 1);
-__frame.transfer(x_15);
-rt::lean_dec(x_15);
-{ let t_0 = rt::lean_box(0); let t_1 = x_26; x_18 = t_0; x_19 = t_1; }
-__blk = 2; continue 'body;
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-2 => {
-match x_8 as u32 {
-0 => {
-__frame.transfer(x_16);
-rt::lean_ctor_set(x_7, 1, x_16);
-__frame.transfer(x_10);
-rt::lean_ctor_set(x_7, 0, x_10);
-{ let t_0 = x_7; x_21 = t_0; }
-__blk = 3; continue 'body;
-}
-1 => {
-__frame.transfer(x_10);
-__frame.transfer(x_16);
-x_25 = rt::lean_alloc_ctor(1, 2, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_25, 0, x_10); rt::lean_ctor_set(x_25, 1, x_16);
-__frame.own(x_25, 1);
-{ let t_0 = x_25; x_21 = t_0; }
-__blk = 3; continue 'body;
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-3 => {
-match x_19 as u32 {
-0 => {
-__frame.transfer(x_21);
-rt::lean_ctor_set(x_18, 0, x_21);
-{ let t_0 = x_18; x_23 = t_0; }
-__blk = 4; continue 'body;
-}
-1 => {
-__frame.transfer(x_21);
-x_24 = rt::lean_alloc_ctor(1, 1, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_24, 0, x_21);
-__frame.own(x_24, 1);
-{ let t_0 = x_24; x_23 = t_0; }
-__blk = 4; continue 'body;
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-4 => {
-__frame.transfer(x_23);
-return x_23;
-}
-_ => rt::lean_internal_panic_unreachable(),
-} }
-}
-
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, clippy::all)]
-unsafe fn l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0_init() -> Obj {
-let mut __frame = rt::PanicFrame::new();
-let mut x_1: Obj = rt::lean_box(0);
-let mut x_2: Obj = rt::lean_box(0);
-x_1 = rt::lean_box(0);
-__frame.own(x_1, 1);
-__frame.transfer(x_1);
-x_2 = rt::lean_alloc_ctor(1, 1, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_2, 0, x_1);
-__frame.own(x_2, 1);
-__frame.transfer(x_2);
-return x_2;
-}
-#[allow(dead_code, non_snake_case, clippy::all)]
-pub(crate) unsafe fn l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0() -> Obj {
-  thread_local! { static CELL: core::cell::OnceCell<Obj> = const { core::cell::OnceCell::new() }; }
-  if let Some(v) = CELL.with(|c| c.get().copied()) { return v; }
-  let v = l___private_LeanCents_Bindings_0__LeanCents_Bindings_extractAmounts___closed__0_init();
-  rt::lean_mark_persistent(v); CELL.with(|c| *c.get_or_init(|| v))
-}
-
-#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_LeanCents_Money_total___redArg(mut x_1: Obj) -> Obj {
-let mut __frame = rt::PanicFrame::new();
-__frame.own(x_1, 1);
-let mut x_2: Obj = rt::lean_box(0);
-let mut x_3: Obj = rt::lean_box(0);
-let mut x_4: Obj = rt::lean_box(0);
-x_2 = rt::lean_box(0);
-__frame.own(x_2, 1);
-__frame.transfer(x_1);
-__frame.transfer(x_2);
-x_3 = l_List_mapTR_loop___at___00LeanCents_Money_total_spec__0(x_1, x_2);
-__frame.own(x_3, 1);
-rt::check_pending_panic();
-x_4 = l_List_sum___at___00LeanCents_Money_total_spec__1(x_3);
-__frame.own(x_4, 1);
-rt::check_pending_panic();
-__frame.transfer(x_3);
-rt::lean_dec(x_3);
-__frame.transfer(x_4);
-return x_4;
-}
-
-#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_mapTR_loop___at___00LeanCents_Money_total_spec__0(mut x_1: Obj, mut x_2: Obj) -> Obj {
-let mut __frame = rt::PanicFrame::new();
-__frame.own(x_1, 1);
-__frame.own(x_2, 1);
-let mut x_3: Obj = rt::lean_box(0);
-let mut x_4: Obj = rt::lean_box(0);
-let mut x_5: Obj = rt::lean_box(0);
-let mut x_7: Obj = rt::lean_box(0);
-let mut x_8: u8 = 0;
-let mut x_10: Obj = rt::lean_box(0);
-let mut x_11: Obj = rt::lean_box(0);
-let mut x_12: Obj = rt::lean_box(0);
-let mut x_13: u8 = 0;
-let mut __blk: u32 = 0;
-'body: loop { match __blk {
-0 => {
-match rt::lean_obj_tag(x_1) {
-0 => {
-__frame.transfer(x_2);
-x_3 = l_List_reverse___redArg(x_2);
-__frame.own(x_3, 1);
-rt::check_pending_panic();
-__frame.transfer(x_3);
-return x_3;
-}
-1 => {
-x_4 = rt::lean_ctor_get(x_1, 0);
-x_5 = rt::lean_ctor_get(x_1, 1);
-x_13 = (rt::spec_panics_enabled() || !rt::lean_is_exclusive(x_1)) as u8;
-match x_13 as u32 {
-0 => {
-{ let t_0 = x_1; let t_1 = x_13; x_7 = t_0; x_8 = t_1; }
-__blk = 1; continue 'body;
-}
-1 => {
-rt::lean_inc(x_5);
-__frame.own(x_5, 1);
-rt::lean_inc(x_4);
-__frame.own(x_4, 1);
-__frame.transfer(x_1);
-rt::lean_dec(x_1);
-{ let t_0 = rt::lean_box(0); let t_1 = x_13; x_7 = t_0; x_8 = t_1; }
-__blk = 1; continue 'body;
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-1 => {
-match x_8 as u32 {
-0 => {
-__frame.transfer(x_2);
-rt::lean_ctor_set(x_7, 1, x_2);
-{ let t_0 = x_7; x_10 = t_0; }
-__blk = 2; continue 'body;
-}
-1 => {
-__frame.transfer(x_4);
-__frame.transfer(x_2);
-x_12 = rt::lean_alloc_ctor(1, 2, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_12, 0, x_4); rt::lean_ctor_set(x_12, 1, x_2);
-__frame.own(x_12, 1);
-{ let t_0 = x_12; x_10 = t_0; }
-__blk = 2; continue 'body;
-}
-_ => rt::lean_internal_panic_unreachable(),
-}
-}
-2 => {
-{ let t_0 = x_5; let t_1 = x_10; x_1 = t_0; x_2 = t_1; }
-__blk = 0; continue 'body;
-}
-_ => rt::lean_internal_panic_unreachable(),
-} }
-}
-
-#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_sum___at___00LeanCents_Money_total_spec__1(mut x_1: Obj) -> Obj {
-let mut __frame = rt::PanicFrame::new();
-let mut x_2: Obj = rt::lean_box(0);
-let mut x_3: Obj = rt::lean_box(0);
-x_2 = l_LeanCents_instReprMoney_repr___redArg___closed__13();
-rt::check_pending_panic();
-x_3 = l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(x_2, x_1);
-__frame.own(x_3, 1);
-rt::check_pending_panic();
-__frame.transfer(x_3);
-return x_3;
-}
-
-#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, clippy::all)]
-unsafe fn l_LeanCents_instReprMoney_repr___redArg___closed__13_init() -> Obj {
+unsafe fn l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18_init() -> Obj {
 let mut __frame = rt::PanicFrame::new();
 let mut x_1: Obj = rt::lean_box(0);
 let mut x_2: Obj = rt::lean_box(0);
@@ -1971,43 +1626,82 @@ __frame.transfer(x_2);
 return x_2;
 }
 #[allow(dead_code, non_snake_case, clippy::all)]
-pub(crate) unsafe fn l_LeanCents_instReprMoney_repr___redArg___closed__13() -> Obj {
+pub(crate) unsafe fn l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18() -> Obj {
   thread_local! { static CELL: core::cell::OnceCell<Obj> = const { core::cell::OnceCell::new() }; }
   if let Some(v) = CELL.with(|c| c.get().copied()) { return v; }
-  let v = l_LeanCents_instReprMoney_repr___redArg___closed__13_init();
+  let v = l_LeanCents_instReprTaggedMoney_repr___redArg___closed__18_init();
   rt::lean_mark_persistent(v); CELL.with(|c| *c.get_or_init(|| v))
 }
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
-pub(crate) unsafe fn l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(mut x_1: Obj, mut x_2: Obj) -> Obj {
+pub(crate) unsafe fn l___private_LeanCents_Bindings_0__LeanCents_Bindings_sumCheckedLoop(mut x_1: u8, mut x_2: Obj, mut x_3: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
-let mut x_3: Obj = rt::lean_box(0);
+__frame.own(x_2, 1);
 let mut x_4: Obj = rt::lean_box(0);
 let mut x_5: Obj = rt::lean_box(0);
 let mut x_6: Obj = rt::lean_box(0);
-match rt::lean_obj_tag(x_2) {
+let mut x_7: u8 = 0;
+let mut x_8: Obj = rt::lean_box(0);
+let mut x_9: Obj = rt::lean_box(0);
+let mut x_10: Obj = rt::lean_box(0);
+let mut x_11: u8 = 0;
+let mut x_12: Obj = rt::lean_box(0);
+let mut x_13: Obj = rt::lean_box(0);
+let mut x_14: Obj = rt::lean_box(0);
+let mut __blk: u32 = 0;
+'body: loop { match __blk {
 0 => {
-rt::lean_inc(x_1);
-__frame.own(x_1, 1);
-__frame.transfer(x_1);
-return x_1;
+match rt::lean_obj_tag(x_3) {
+0 => {
+__frame.transfer(x_2);
+x_4 = rt::lean_alloc_ctor(1, 1, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_4, 0, x_2);
+__frame.own(x_4, 1);
+__frame.transfer(x_4);
+return x_4;
 }
 1 => {
-x_3 = rt::lean_ctor_get(x_2, 0);
-x_4 = rt::lean_ctor_get(x_2, 1);
-x_5 = l_List_foldr___at___00Lean_Omega_IntList_sum_spec__0(x_1, x_4);
-__frame.own(x_5, 1);
+x_5 = rt::lean_ctor_get(x_3, 0);
+x_6 = rt::lean_ctor_get(x_3, 1);
+x_7 = rt::lean_ctor_get_uint8(x_5, 1 * core::mem::size_of::<usize>() as u32 + 0);
+x_8 = rt::lean_ctor_get(x_5, 0);
+x_9 = l_LeanCents_Currency_ctorIdx(x_7);
+__frame.own(x_9, 1);
 rt::check_pending_panic();
-x_6 = rt::lean_int_add(x_3, x_5);
-__frame.own(x_6, 1);
+x_10 = l_LeanCents_Currency_ctorIdx(x_1);
+__frame.own(x_10, 1);
 rt::check_pending_panic();
-__frame.transfer(x_5);
-rt::lean_dec(x_5);
-__frame.transfer(x_6);
-return x_6;
+x_11 = rt::lean_nat_dec_eq(x_9, x_10);
+rt::check_pending_panic();
+__frame.transfer(x_10);
+rt::lean_dec(x_10);
+__frame.transfer(x_9);
+rt::lean_dec(x_9);
+match x_11 as u32 {
+0 => {
+__frame.transfer(x_2);
+rt::lean_dec(x_2);
+x_12 = rt::lean_box(0);
+__frame.own(x_12, 1);
+__frame.transfer(x_12);
+return x_12;
+}
+1 => {
+x_13 = rt::lean_int_add(x_2, x_8);
+__frame.own(x_13, 1);
+rt::check_pending_panic();
+__frame.transfer(x_2);
+rt::lean_dec(x_2);
+{ let t_0 = x_1; let t_1 = x_13; let t_2 = x_6; x_1 = t_0; x_2 = t_1; x_3 = t_2; }
+__blk = 0; continue 'body;
 }
 _ => rt::lean_internal_panic_unreachable(),
 }
+}
+_ => rt::lean_internal_panic_unreachable(),
+}
+}
+_ => rt::lean_internal_panic_unreachable(),
+} }
 }
 
 
@@ -2482,6 +2176,28 @@ x_2 = l_LeanCents_instReprMoney_repr___redArg___closed__13();
 rt::check_pending_panic();
 __frame.transfer(x_2);
 return x_2;
+}
+
+#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, clippy::all)]
+unsafe fn l_LeanCents_instReprMoney_repr___redArg___closed__13_init() -> Obj {
+let mut __frame = rt::PanicFrame::new();
+let mut x_1: Obj = rt::lean_box(0);
+let mut x_2: Obj = rt::lean_box(0);
+x_1 = rt::lean_unsigned_to_nat(0u32);
+__frame.own(x_1, 1);
+__frame.transfer(x_1);
+x_2 = rt::lean_nat_to_int(x_1);
+__frame.own(x_2, 1);
+rt::check_pending_panic();
+__frame.transfer(x_2);
+return x_2;
+}
+#[allow(dead_code, non_snake_case, clippy::all)]
+pub(crate) unsafe fn l_LeanCents_instReprMoney_repr___redArg___closed__13() -> Obj {
+  thread_local! { static CELL: core::cell::OnceCell<Obj> = const { core::cell::OnceCell::new() }; }
+  if let Some(v) = CELL.with(|c| c.get().copied()) { return v; }
+  let v = l_LeanCents_instReprMoney_repr___redArg___closed__13_init();
+  rt::lean_mark_persistent(v); CELL.with(|c| *c.get_or_init(|| v))
 }
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
@@ -4266,10 +3982,9 @@ pub fn total_q(c: LeanCentsCurrency, ms: Vec<LeanCentsTaggedMoney>) -> Option<Le
         let __a0: u8 = (c) as u8;
         let __a1: Obj = rt::list_to_lean(ms, |v0| rt::ToLean::to_lean(v0));
         __frame.own(__a1, 1);
-        __frame.transfer(__a1);
         let __r: Obj = l_LeanCents_Bindings_total_x3f(__a0, __a1);
         __frame.own(__r, 1);
-        let __v = rt::option_from_lean(__r, |v0| <LeanCentsTaggedMoney as rt::FromLean>::from_lean(v0));
+        __frame.transfer(__a1); rt::lean_dec(__a1); let __v = rt::option_from_lean(__r, |v0| <LeanCentsTaggedMoney as rt::FromLean>::from_lean(v0));
         __frame.transfer(__r);
         rt::lean_dec(__r);
         __v
@@ -4521,9 +4236,8 @@ pub mod lean {
             let __a0: u8 = { let o = rt::IntoLean::<LeanCentsCurrency>::into_obj(c); let v = rt::lean_unbox(o) as u8; rt::lean_dec(o); v };
             let __a1: Obj = rt::IntoLean::<rt::List<LeanCentsTaggedMoney>>::into_obj(ms);
             __frame.own(__a1, 1);
-            __frame.transfer(__a1);
             let __r: Obj = l_LeanCents_Bindings_total_x3f(__a0, __a1);
-            rt::Lean::from_owned(__r)
+            __frame.transfer(__a1); rt::lean_dec(__a1); rt::Lean::from_owned(__r)
         }
     }
     #[doc = "`split_q` on handles. Lean: `LeanCents.Bindings.split? : LeanCents.TaggedMoney → Nat → Option (List LeanCents.TaggedMoney)` (module `LeanCents.Bindings`)."]
@@ -4719,9 +4433,8 @@ pub mod local {
             let __a0: u8 = { let o = rt::IntoLean::<LeanCentsCurrency>::into_obj(c); let v = rt::lean_unbox(o) as u8; rt::lean_dec(o); v };
             let __a1: Obj = rt::IntoLean::<rt::List<LeanCentsTaggedMoney>>::into_obj(ms);
             __frame.own(__a1, 1);
-            __frame.transfer(__a1);
             let __r: Obj = l_LeanCents_Bindings_total_x3f(__a0, __a1);
-            rt::Local::from_owned(__r)
+            __frame.transfer(__a1); rt::lean_dec(__a1); rt::Local::from_owned(__r)
         }
     }
     #[doc = "`split_q` on handles. Lean: `LeanCents.Bindings.split? : LeanCents.TaggedMoney → Nat → Option (List LeanCents.TaggedMoney)` (module `LeanCents.Bindings`)."]

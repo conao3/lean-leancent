@@ -64,19 +64,81 @@ def sub? (a b : TaggedMoney) : Option TaggedMoney :=
   else
     none
 
-private def extractAmounts (c : Currency) : List TaggedMoney → Option (List (Money c))
-  | [] => some []
-  | m :: ms =>
+private def sumCheckedLoop (c : Currency) : Int → List TaggedMoney → Option Int
+  | acc, [] => some acc
+  | acc, m :: ms =>
     if m.currency = c then
-      (extractAmounts c ms).map (⟨m.amount⟩ :: ·)
+      sumCheckedLoop c (acc + m.amount) ms
     else
       none
 
-/-- Checked total: `none` if any item has a currency other than `c`. -/
+private theorem sumCheckedLoop_eq_some_iff (c : Currency) (acc : Int) (ms : List TaggedMoney)
+    (out : Int) :
+    sumCheckedLoop c acc ms = some out ↔
+      (∀ m ∈ ms, m.currency = c) ∧ out = acc + (ms.map TaggedMoney.amount).sum := by
+  induction ms generalizing acc with
+  | nil =>
+    simp [sumCheckedLoop, eq_comm]
+  | cons m ms ih =>
+    unfold sumCheckedLoop
+    by_cases hmc : m.currency = c
+    · simp only [hmc, ↓reduceIte, ih, List.mem_cons, forall_eq_or_imp, true_and,
+        List.map_cons, List.sum_cons, Int.add_assoc]
+    · simp [hmc]
+
+/-- Checked total: `none` if any item has a currency other than `c`.
+Runs in a single tail-recursive pass without intermediate list allocation. -/
 def total? (c : Currency) (ms : List TaggedMoney) : Option TaggedMoney :=
-  match c with
-  | .USD => (extractAmounts .USD ms).map (fun xs => ⟨.USD, (Money.total xs).amount⟩)
-  | .JPY => (extractAmounts .JPY ms).map (fun xs => ⟨.JPY, (Money.total xs).amount⟩)
+  match sumCheckedLoop c 0 ms with
+  | some amt => some ⟨c, amt⟩
+  | none => none
+
+/-- `Bindings.total?` agrees with `Money.total` whenever every item has currency `c`,
+and returns `none` otherwise. -/
+theorem total?_eq_some_iff (c : Currency) (ms : List TaggedMoney) (r : TaggedMoney) :
+    total? c ms = some r ↔
+      (∀ m ∈ ms, m.currency = c) ∧
+        r = ⟨c, (Money.total (ms.map (fun m => (⟨m.amount⟩ : Money c)))).amount⟩ := by
+  unfold total?
+  cases hloop : sumCheckedLoop c 0 ms with
+  | none =>
+    constructor
+    · intro h; cases h
+    · rintro ⟨hall, -⟩
+      have hsome : sumCheckedLoop c 0 ms = some (0 + (ms.map TaggedMoney.amount).sum) :=
+        (sumCheckedLoop_eq_some_iff c 0 ms _).mpr ⟨hall, rfl⟩
+      rw [hloop] at hsome
+      cases hsome
+  | some amt =>
+    obtain ⟨hall, hamt⟩ := (sumCheckedLoop_eq_some_iff c 0 ms amt).mp hloop
+    constructor
+    · intro h
+      cases h
+      refine ⟨hall, ?_⟩
+      simp [Money.total_amount, List.map_map, Function.comp_def, hamt]
+    · rintro ⟨-, rfl⟩
+      simp [Money.total_amount, List.map_map, Function.comp_def, hamt]
+
+/-- `Bindings.total?` returns `none` if and only if some item has a currency other than `c`. -/
+theorem total?_eq_none_iff (c : Currency) (ms : List TaggedMoney) :
+    total? c ms = none ↔ ∃ m ∈ ms, m.currency ≠ c := by
+  constructor
+  · intro hnone
+    by_cases hall : ∀ m ∈ ms, m.currency = c
+    · have hsome : total? c ms =
+          some ⟨c, (Money.total (ms.map (fun m => (⟨m.amount⟩ : Money c)))).amount⟩ :=
+        (total?_eq_some_iff c ms _).mpr ⟨hall, rfl⟩
+      rw [hnone] at hsome
+      cases hsome
+    · exact Classical.not_forall.mp hall |> fun ⟨m, hm⟩ =>
+        let ⟨hmem, hne⟩ := Classical.not_imp.mp hm
+        ⟨m, hmem, hne⟩
+  · rintro ⟨m, hmem, hne⟩
+    cases hres : total? c ms with
+    | none => rfl
+    | some r =>
+      obtain ⟨hall, -⟩ := (total?_eq_some_iff c ms r).mp hres
+      exact absurd (hall m hmem) hne
 
 /-- Format with the currency's minor-unit decimal places. -/
 def format (m : TaggedMoney) : String :=

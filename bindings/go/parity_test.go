@@ -301,6 +301,97 @@ func TestParityArithmeticAndTotalAndFormat(t *testing.T) {
 	}
 }
 
+func TestLarge4096StackSafe(t *testing.T) {
+	const n = 4096
+	items := make([]lc.LeanCentsTaggedMoney, n)
+	var expectedSum int64
+	for i := 0; i < n; i++ {
+		sign := int64(1)
+		if i%3 == 0 {
+			sign = -1
+		}
+		v := sign * int64(i+1)
+		expectedSum += v
+		m, err := lc.Usd(big.NewInt(v))
+		if err != nil {
+			t.Fatalf("Usd: %v", err)
+		}
+		items[i] = m
+	}
+	res, err := lc.TotalQ(lc.LeanCentsCurrencyUSD(), items)
+	if err != nil || res == nil {
+		t.Fatalf("TotalQ(4096): res=%v err=%v", res, err)
+	}
+	if res.Currency != lc.LeanCentsCurrencyUSD() || res.Amount.Int64() != expectedSum {
+		t.Fatalf("TotalQ(4096) got %+v, want USD %d", *res, expectedSum)
+	}
+
+	lateMismatch := append([]lc.LeanCentsTaggedMoney(nil), items...)
+	jpyOne, err := lc.Jpy(big.NewInt(1))
+	if err != nil {
+		t.Fatalf("Jpy: %v", err)
+	}
+	lateMismatch[n-1] = jpyOne
+	resBad, err := lc.TotalQ(lc.LeanCentsCurrencyUSD(), lateMismatch)
+	if err != nil || resBad != nil {
+		t.Fatalf("TotalQ(4096 late mismatch): res=%v err=%v", resBad, err)
+	}
+
+	wsInt := make([]int64, n)
+	ws := make([]*big.Int, n)
+	var totalW int64
+	for i := 0; i < n; i++ {
+		if i%7 == 0 {
+			wsInt[i] = 0
+		} else {
+			wsInt[i] = int64(i%5 + 1)
+		}
+		totalW += wsInt[i]
+		ws[i] = big.NewInt(wsInt[i])
+	}
+	neg, err := lc.Usd(big.NewInt(-100000))
+	if err != nil {
+		t.Fatalf("Usd(-100000): %v", err)
+	}
+	shares, err := lc.AllocateQ(neg, ws)
+	if err != nil || shares == nil || len(*shares) != n {
+		t.Fatalf("AllocateQ(4096): shares=%v err=%v", shares, err)
+	}
+	rem := totalW
+	for i, s := range *shares {
+		remNext := rem - wsInt[i]
+		exp := -((100000*rem)/totalW - (100000*remNext)/totalW)
+		if s.Currency != lc.LeanCentsCurrencyUSD() || s.Amount.Int64() != exp {
+			t.Fatalf("AllocateQ(4096)[%d] got %+v, want USD %d", i, s, exp)
+		}
+		rem = remNext
+	}
+	allocTot, err := lc.TotalQ(lc.LeanCentsCurrencyUSD(), *shares)
+	if err != nil || allocTot == nil || allocTot.Amount.Int64() != -100000 {
+		t.Fatalf("AllocateQ(4096) total: %v err=%v", allocTot, err)
+	}
+
+	parts, err := lc.SplitQ(neg, big.NewInt(n))
+	if err != nil || parts == nil || len(*parts) != n {
+		t.Fatalf("SplitQ(4096): parts=%v err=%v", parts, err)
+	}
+	q := -(int64(100000) / int64(n))
+	r := 100000 % n
+	for i, p := range *parts {
+		exp := q
+		if i < r {
+			exp = q - 1
+		}
+		if p.Currency != lc.LeanCentsCurrencyUSD() || p.Amount.Int64() != exp {
+			t.Fatalf("SplitQ(4096)[%d] got %+v, want USD %d", i, p, exp)
+		}
+	}
+	splitTot, err := lc.TotalQ(lc.LeanCentsCurrencyUSD(), *parts)
+	if err != nil || splitTot == nil || splitTot.Amount.Int64() != -100000 {
+		t.Fatalf("SplitQ(4096) total: %v err=%v", splitTot, err)
+	}
+}
+
 func TestBoundaryChecks(t *testing.T) {
 	u, err := lc.Usd(big.NewInt(100))
 	if err != nil {
