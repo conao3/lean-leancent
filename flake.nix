@@ -95,6 +95,7 @@
               leanfran
               pkgs.nodejs
               pkgs.python3
+              pkgs.uv
               pkgs.rustc
               pkgs.cargo
               pkgs.go

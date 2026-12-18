@@ -30,6 +30,14 @@ Run `nix develop -c make check` and `nix build` before committing.
   check fails, then runs the runtime cases.
 - `nix build` runs `lake build --wfail` and `lake test`; `nix run` runs the test driver.
 - `nix flake check` checks formatting with nixfmt.
+- Bindings workflow (inside `nix develop .#bindings`, which provides Lean 4, `leanfran`, Node.js/npm,
+  Python 3/`uv`, Rust/Cargo, Go, and GCC; first run needs network access for pinned registries):
+  - `make bootstrap-bindings`: installs pinned TypeScript (`npm ci` from `package-lock.json`) and
+    Python (`uv sync --frozen --no-install-project` from `uv.lock`) dependencies.
+  - `make test-bindings`: runs `bootstrap-bindings`, then parity tests and examples in all four
+    languages (`cargo --locked` and `go -mod=readonly` enforce `Cargo.lock` and `go.sum`).
+  - `make check-generate`: runs `leanfran generate` and fails on either modified or untracked files
+    under the generated directories. Do not hand-edit generated files.
 
 ## Proof scope
 

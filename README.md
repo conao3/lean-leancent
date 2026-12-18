@@ -173,10 +173,20 @@ leanassay's zero-kill warning under `--wfail`).
 manual reimplementation:
 
 ```sh
-nix develop .#bindings -c make generate        # regenerate all 4 backends
-nix develop .#bindings -c make check-generate  # verify generated files are up to date
-nix develop .#bindings -c make test-bindings   # run parity tests and examples in all 4 languages
+nix develop .#bindings -c make generate            # regenerate all 4 backends
+nix develop .#bindings -c make check-generate      # verify generated files are up to date (including untracked files)
+nix develop .#bindings -c make bootstrap-bindings  # install pinned TS (npm ci) and Python (uv.lock) dependencies
+nix develop .#bindings -c make test-bindings       # bootstrap pinned deps and run parity tests + examples in all 4 languages
 ```
+
+Prerequisites for a clean checkout: `nix develop .#bindings` supplies Lean 4,
+`leanfran`, Node.js/npm, Python 3/`uv`, Rust/Cargo, Go, and GCC. The first run
+requires network access to fetch the pinned packages declared in
+`bindings/typescript/package-lock.json` (`npm ci`), `bindings/python/uv.lock`
+(`uv sync --frozen --no-install-project`), `bindings/rust/Cargo.lock`
+(`cargo --locked`), and `bindings/go/go.sum` (`go -mod=readonly`). Generated
+files must remain byte-identical to `leanfran generate` output and must not be
+hand-edited.
 
 Each binding package under `bindings/{typescript,python,rust,go}` runs the same
 shared fixture (`bindings/parity-cases.json` — 42 cases covering weighted
