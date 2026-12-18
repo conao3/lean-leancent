@@ -42,3 +42,24 @@ open LeanCents
 
 /-- info: 'LeanCents.Money.divRound_halfEven_tie' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.divRound_halfEven_tie
+
+/-- info: 'LeanCents.Money.total_allocate' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.total_allocate
+
+/-- info: 'LeanCents.Money.length_allocate' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Money.length_allocate
+
+/-- info: 'LeanCents.Money.allocate?_spec' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.allocate?_spec
+
+/-- info: 'LeanCents.Money.allocate_neg' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.allocate_neg
+
+/-- info: 'LeanCents.Money.allocate_nonneg' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.allocate_nonneg
+
+/-- info: 'LeanCents.Money.allocate_quota' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.allocate_quota
+
+/-- info: 'LeanCents.Money.allocate_zero_weight' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Money.allocate_zero_weight

@@ -60,6 +60,15 @@ open LeanCents
 #eval ((usd 10000).split 3).map (·.amount)                -- [3334, 3333, 3333]
 #eval ((usd (-10000)).split? 3).map (·.map (·.amount))    -- some [-3334, -3333, -3333]
 #eval ((usd 100).split? 0).isNone                          -- true
+-- Weighted allocation: cumulative-ceiling differences keep the total and every share within 1 unit.
+#eval ((usd 10000).allocate [50, 30, 20]).map (·.amount)            -- [5000, 3000, 2000]
+#eval ((usd 10).allocate [1, 1, 1, 1, 1, 1, 1, 1, 1, 91]).map (·.amount)
+                                                                     -- [1, 0, 0, 0, 0, 0, 0, 0, 0, 9]
+#eval ((usd 2).allocate [1, 1, 98]).map (·.amount)                   -- [1, 0, 1]
+#eval ((usd 100).allocate [1, 1, 1]).map (·.amount)                  -- [34, 33, 33]
+#eval ((usd 100).allocate? [0, 0]).isNone                            -- true
+-- Percentages from decimal literals, without Float.
+#eval ((usd 10000).percent 8.25 .halfEven).amount          -- 825
 
 -- Division with explicit rounding.
 #eval ((usd 5).divRound 2 .halfUp).amount                  -- 3
@@ -105,6 +114,13 @@ Proved for every amount (zero and negative included) and every `k > 0`:
 - `Money.divRound_error : 2 * ((m.divRound d mode h).amount * d - m.amount).natAbs ≤ d`
 - `Money.divRound_halfUp_tie`, `Money.divRound_halfEven_tie`: an exact half rounds away from
   zero (`halfUp`) or to the even neighbour (`halfEven`)
+- `Money.total_allocate : total (m.allocate ws h) = m`
+- `Money.length_allocate : (m.allocate ws h).length = ws.length`
+- `Money.allocate?_spec : m.allocate? ws = some xs → total xs = m ∧ xs.length = ws.length`
+- `Money.allocate_quota`: every share is strictly within one minor unit of its exact proportional
+  share (`|p * W - m * w| < W`)
+- `Money.allocate_neg`, `Money.allocate_nonneg`, `Money.allocate_zero_weight`: negative symmetry,
+  non-negativity, and zero weight implies zero share
 
 ## Development
 

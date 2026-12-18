@@ -18,11 +18,16 @@ example : True := by
   fail_if_success (have _x : Money .USD := jpy 1)
   fail_if_success (have _x : Money .USD := (usd 1).split 0 |>.head!)
   fail_if_success (have _x : Money .USD := (usd 1).divRound 0 .halfUp)
+  fail_if_success (have _x : List (Money .USD) := (usd 1).allocate [])
+  fail_if_success (have _x : List (Money .USD) := (usd 1).allocate [0, 0])
   -- The internal helpers that accept a zero divisor are private.
   fail_if_success (have _x := LeanCents.splitNat 1 0)
   fail_if_success (have _x := LeanCents.splitInt 1 0)
   fail_if_success (have _x := RoundingMode.roundNat .halfUp 1 0)
   fail_if_success (have _x := RoundingMode.roundInt .halfUp 1 0)
+  fail_if_success (have _x := LeanCents.allocGo 1 0 0 [])
+  fail_if_success (have _x := LeanCents.allocNat 1 [0])
+  fail_if_success (have _x := LeanCents.allocInt 1 [0])
   trivial
 
 -- The same-currency versions are accepted.

@@ -3,13 +3,16 @@
 - `LeanCents/Basic.lean`: currencies, `Money`, same-currency arithmetic and formatting.
 - `LeanCents/Rounding.lean`: `Money.divRound` and `Money.div?` with `halfEven` and `halfUp`.
 - `LeanCents/Split.lean`: `Money.split` and `Money.split?` with the conservation proofs.
+- `LeanCents/Allocate.lean`: `Money.allocate` and `Money.allocate?` by natural-number weights.
+- `LeanCents/Percent.lean`: `Rate` (decimal literals such as `8.25`) and `Money.percent`.
 - `Tests/`: compile-time checks (`#guard`, `decide`, `fail_if_success`, `#guard_msgs`,
   `#print axioms`) and the runtime cases run by `lake test`.
 
 Use the Lean version pinned in `lean-toolchain` and keep the library free of external Lake
 dependencies. Keep the helpers that accept a zero divisor (`splitNat`, `splitInt`,
-`RoundingMode.roundNat`, `RoundingMode.roundInt`) and their lemmas `private`, so that callers
-only reach them through `Money.split` and `Money.divRound`, which demand `0 < k`.
+`RoundingMode.roundNat`, `RoundingMode.roundInt`, `allocGo`, `allocNat`, `allocInt`) and their
+lemmas `private`, so that callers only reach them through `Money.split`, `Money.divRound` and
+`Money.allocate`, which demand positive divisors or weight sums.
 
 ## Verification
 
@@ -37,6 +40,14 @@ Proved for every amount and every positive divisor:
   at most 1, keep the sign of a non-negative amount, and the remainder goes to the first parts.
 - `Money.divRound_error`: `2 * |result * d - m| ≤ d` in both modes (nearest value).
 - `Money.divRound_halfUp_tie`, `Money.divRound_halfEven_tie`: the tie rule of each mode.
+- `Money.total_allocate`, `Money.length_allocate`, `Money.allocate?_spec`: an allocation keeps
+  the total and has one part per weight, for every amount and weights with a positive sum.
+- `Money.allocate_quota`, `Money.allocate_neg`, `Money.allocate_nonneg`,
+  `Money.allocate_zero_weight`: every allocated share is strictly within one minor unit of its
+  exact proportional share (`|p * W - m * w| < W`), negation is symmetric, non-negative amounts
+  stay non-negative, and zero weights receive `0`.
+- `Money.allocate?_nil`, `Money.allocate?_zero_sum`: the checked version rejects empty and
+  all-zero weight lists.
 
 These properties are also tested in `Tests/Cases.lean` and `Tests/Static.lean`.
 
