@@ -1,0 +1,125 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { describe, it } from "node:test"
+import * as lc from "../src/generated/leancents.ts"
+import type { LeanCents_Currency, LeanCents_RoundingMode } from "../src/generated/leancents.ts"
+
+const fixtures = JSON.parse(
+  readFileSync(new URL("../../parity-cases.json", import.meta.url), "utf8"),
+)
+
+describe("leancents TypeScript bindings (parity)", () => {
+  for (const tc of fixtures.allocate) {
+    it(`allocate: ${tc.name}`, () => {
+      const m = lc.mkMoney(tc.currency as LeanCents_Currency, BigInt(tc.amount))
+      const res = lc.allocateQ(
+        m,
+        tc.weights.map((w: string) => BigInt(w)),
+      )
+      if (tc.expected === null) {
+        assert.equal(res, null)
+      } else {
+        assert.notEqual(res, null)
+        assert.deepEqual(
+          res!.map((p) => p.amount.toString()),
+          tc.expected,
+        )
+        assert.ok(res!.every((p) => p.currency === tc.currency))
+      }
+    })
+  }
+
+  for (const tc of fixtures.split) {
+    it(`split: ${tc.name}`, () => {
+      const m = lc.mkMoney(tc.currency as LeanCents_Currency, BigInt(tc.amount))
+      const res = lc.splitQ(m, BigInt(tc.k))
+      if (tc.expected === null) {
+        assert.equal(res, null)
+      } else {
+        assert.notEqual(res, null)
+        assert.deepEqual(
+          res!.map((p) => p.amount.toString()),
+          tc.expected,
+        )
+      }
+    })
+  }
+
+  for (const tc of fixtures.div) {
+    it(`div: ${tc.name}`, () => {
+      const m = lc.mkMoney(tc.currency as LeanCents_Currency, BigInt(tc.amount))
+      const res = lc.divQ(m, BigInt(tc.d), tc.mode as LeanCents_RoundingMode)
+      if (tc.expected === null) {
+        assert.equal(res, null)
+      } else {
+        assert.equal(res?.amount.toString(), tc.expected)
+      }
+    })
+  }
+
+  for (const tc of fixtures.percent) {
+    it(`percent: ${tc.name}`, () => {
+      const m = lc.mkMoney(tc.currency as LeanCents_Currency, BigInt(tc.amount))
+      const r = lc.mkRate(BigInt(tc.mantissa), BigInt(tc.exponent))
+      const res = lc.percent(m, r, tc.mode as LeanCents_RoundingMode)
+      assert.equal(res.amount.toString(), tc.expected)
+    })
+  }
+
+  for (const tc of fixtures.arithmetic) {
+    it(`arithmetic: ${tc.op} ${tc.a[0]} ${tc.a[1]} / ${tc.b[0]} ${tc.b[1]}`, () => {
+      const a = lc.mkMoney(tc.a[0] as LeanCents_Currency, BigInt(tc.a[1]))
+      const b = lc.mkMoney(tc.b[0] as LeanCents_Currency, BigInt(tc.b[1]))
+      const res = tc.op === "add" ? lc.addQ(a, b) : lc.subQ(a, b)
+      if (tc.expected === null) {
+        assert.equal(res, null)
+      } else {
+        assert.equal(res?.currency, tc.expected[0])
+        assert.equal(res?.amount.toString(), tc.expected[1])
+      }
+    })
+  }
+
+  for (const tc of fixtures.total) {
+    it(`total: ${tc.currency} (${tc.items.length} items)`, () => {
+      const items = tc.items.map(([c, amt]: [string, string]) =>
+        lc.mkMoney(c as LeanCents_Currency, BigInt(amt)),
+      )
+      const res = lc.totalQ(tc.currency as LeanCents_Currency, items)
+      if (tc.expected === null) {
+        assert.equal(res, null)
+      } else {
+        assert.equal(res?.amount.toString(), tc.expected)
+      }
+    })
+  }
+
+  for (const tc of fixtures.format) {
+    it(`format: ${tc.currency} ${tc.amount}`, () => {
+      const m = lc.mkMoney(tc.currency as LeanCents_Currency, BigInt(tc.amount))
+      assert.equal(lc.format(m), tc.expected)
+    })
+  }
+})
+
+describe("leancents TypeScript boundary checks", () => {
+  it("rejects unknown currency via Standard Schema", () => {
+    const res = lc.LeanCents_Currency["~standard"].validate("EUR" as never)
+    assert.ok("issues" in res && res.issues && res.issues.length > 0)
+  })
+
+  it("rejects negative Nat boundary (rate mantissa, split divisor, weights)", () => {
+    const badRate = lc.LeanCents_Rate["~standard"].validate({ mantissa: -1n, exponent: 2n })
+    assert.ok("issues" in badRate && badRate.issues && badRate.issues.length > 0)
+    assert.throws(() => lc.splitQ(lc.usd(100n), -1n))
+    assert.throws(() => lc.allocateQ(lc.usd(100n), [-1n, 2n]))
+  })
+
+  it("rejects non-integer / float amount at TaggedMoney schema boundary", () => {
+    const badMoney = lc.LeanCents_TaggedMoney["~standard"].validate({
+      currency: "USD",
+      amount: 12.5,
+    })
+    assert.ok("issues" in badMoney && badMoney.issues && badMoney.issues.length > 0)
+  })
+})

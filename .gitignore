@@ -1,5 +1,9 @@
 /.lake/
 /audit/.lake/
+/bindings/typescript/node_modules/
+/bindings/python/.venv/
+**/__pycache__/
+/bindings/rust/target/
 /build/
 *.olean
 *.ilean

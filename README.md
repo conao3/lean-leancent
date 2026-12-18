@@ -164,13 +164,50 @@ are omitted from `audit/Audit.lean`'s `using` lists because they hold
 structurally across all generated syntactic body edits (and would trigger
 leanassay's zero-kill warning under `--wfail`).
 
+## Multi-language bindings (TypeScript, Python, Rust, Go)
+
+`leanfran.toml` configures [leanfran](https://github.com/conao3/lean-leanfran)
+(`v0.20.0`, pinned in `flake.nix` under `devShells.bindings` so the core
+`LeanCents` library remains free of external Lake dependencies) to compile
+`LeanCents.Bindings` directly into TypeScript, Python, Rust, and Go without
+manual reimplementation:
+
+```sh
+nix develop .#bindings -c make generate        # regenerate all 4 backends
+nix develop .#bindings -c make check-generate  # verify generated files are up to date
+nix develop .#bindings -c make test-bindings   # run parity tests and examples in all 4 languages
+```
+
+Each binding package under `bindings/{typescript,python,rust,go}` runs the same
+shared fixture (`bindings/parity-cases.json` — 42 cases covering weighted
+allocation including the `[1,...,1,91]` regression, equal split, rounding,
+8.25% tax, arithmetic, currency mismatch, formatting, and arbitrary-precision
+amounts beyond `i64`), plus language-specific boundary checks (Standard Schema
+in TypeScript, Pydantic v2 in Python, unsigned `rt::Nat` in Rust, and `*big.Int`
+non-negativity checks in Go) and a runnable example under `examples/`.
+
+### Lean proofs vs. backend test coverage
+
+- **Proved in Lean 4**: Universal (`∀`) properties of `Money c` (conservation,
+  length, quota bound `|p * W - m * w| < W`, fairness, rounding error, tie
+  rules, negative symmetry, zero-weight invariance, and compile-time currency /
+  zero-divisor rejection) are machine-checked by Lean's kernel with only
+  standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
+- **Tested in generated backends**: `LeanCents.Bindings` delegates every
+  operation to those proved functions over a monomorphic `TaggedMoney` type and
+  is compiled by `leanfran`. The generated TypeScript, Python, Rust, and Go code
+  is validated by the shared parity suite, boundary tests, and regeneration
+  checks; the `leanfran` compiler and host runtimes are part of the trusted
+  computing base rather than formally verified by Lean.
+
 ## Development
 
 ```sh
-nix develop -c make check   # format check, lake build --wfail, leankeel, lake test
-nix develop -c make audit   # leanassay mutation audit (separate audit/ package)
-nix build                   # build and test in Nix
-nix run                     # run the test driver
+nix develop -c make check                 # format check, lake build --wfail, leankeel, lake test
+nix develop -c make audit                 # leanassay mutation audit (separate audit/ package)
+nix develop .#bindings -c make generate   # regenerate TS/Python/Rust/Go bindings via leanfran
+nix build                                 # build and test core Lean package in Nix
+nix run                                   # run the test driver
 ```
 
 Without Nix, `lake build` and `lake test` work with Lean `v4.35.0`.

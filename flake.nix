@@ -7,6 +7,8 @@
     treefmt-nix.url = "github:numtide/treefmt-nix";
     leankeel.url = "github:conao3/rust-leankeel/a5815bf6a1432902444e14514e26b9421ea0a1f0";
     leankeel.inputs.nixpkgs.follows = "nixpkgs";
+    leanfran.url = "github:conao3/lean-leanfran/7c7a1edf5a25ca3d6351aa06617227215481e79a";
+    leanfran.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -28,6 +30,7 @@
         }:
         let
           leankeel = inputs.leankeel.packages.${system}.default;
+          leanfran = inputs.leanfran.packages.${system}.leanfran;
           src = pkgs.lib.fileset.toSource {
             root = ./.;
             fileset = pkgs.lib.fileset.unions [
@@ -81,6 +84,21 @@
               pkgs.lean4
               pkgs.gnumake
               leankeel
+              config.treefmt.build.wrapper
+            ];
+          };
+
+          devShells.bindings = pkgs.mkShell {
+            packages = [
+              pkgs.lean4
+              pkgs.gnumake
+              leanfran
+              pkgs.nodejs
+              pkgs.python3
+              pkgs.rustc
+              pkgs.cargo
+              pkgs.go
+              pkgs.gcc
               config.treefmt.build.wrapper
             ];
           };

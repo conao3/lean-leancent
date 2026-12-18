@@ -5,8 +5,13 @@
 - `LeanCents/Split.lean`: `Money.split` and `Money.split?` with the conservation proofs.
 - `LeanCents/Allocate.lean`: `Money.allocate` and `Money.allocate?` by natural-number weights.
 - `LeanCents/Percent.lean`: `Rate` (decimal literals such as `8.25`) and `Money.percent`.
+- `LeanCents/Bindings.lean`: monomorphic `TaggedMoney` facade delegating directly to the proved
+  `Money c` operations for `leanfran generate` (TypeScript, Python, Rust, Go).
 - `Tests/`: compile-time checks (`#guard`, `decide`, `fail_if_success`, `#guard_msgs`,
   `#print axioms`) and the runtime cases run by `lake test`.
+- `audit/`: separate Lake package running leanassay mutation checks (`make audit`).
+- `bindings/`: leanfran-generated TypeScript, Python, Rust, and Go bindings, examples, and shared
+  parity tests (`bindings/parity-cases.json`), configured by `leanfran.toml`.
 
 Use the Lean version pinned in `lean-toolchain` and keep the library free of external Lake
 dependencies. Keep the helpers that accept a zero divisor (`splitNat`, `splitInt`,

@@ -1,0 +1,160 @@
+{
+  "allocate": [
+    {
+      "name": "10 cents 9x1+91 regression",
+      "currency": "USD",
+      "amount": "10",
+      "weights": ["1", "1", "1", "1", "1", "1", "1", "1", "1", "91"],
+      "expected": ["1", "0", "0", "0", "0", "0", "0", "0", "0", "9"]
+    },
+    {
+      "name": "2 cents 1/1/98",
+      "currency": "USD",
+      "amount": "2",
+      "weights": ["1", "1", "98"],
+      "expected": ["1", "0", "1"]
+    },
+    {
+      "name": "50/30/20 exact",
+      "currency": "USD",
+      "amount": "10000",
+      "weights": ["50", "30", "20"],
+      "expected": ["5000", "3000", "2000"]
+    },
+    {
+      "name": "leading zero weight",
+      "currency": "USD",
+      "amount": "10",
+      "weights": ["0", "1", "2"],
+      "expected": ["0", "4", "6"]
+    },
+    {
+      "name": "multiple zero weights",
+      "currency": "USD",
+      "amount": "5",
+      "weights": ["0", "0", "1", "0", "1", "0"],
+      "expected": ["0", "0", "3", "0", "2", "0"]
+    },
+    {
+      "name": "negative 9x1+91 symmetry",
+      "currency": "USD",
+      "amount": "-10",
+      "weights": ["1", "1", "1", "1", "1", "1", "1", "1", "1", "91"],
+      "expected": ["-1", "0", "0", "0", "0", "0", "0", "0", "0", "-9"]
+    },
+    {
+      "name": "negative 1/1/98 symmetry",
+      "currency": "USD",
+      "amount": "-2",
+      "weights": ["1", "1", "98"],
+      "expected": ["-1", "0", "-1"]
+    },
+    {
+      "name": "large weights",
+      "currency": "USD",
+      "amount": "100",
+      "weights": ["1000000000000", "1000000000000", "1000000000000"],
+      "expected": ["34", "33", "33"]
+    },
+    {
+      "name": "arbitrary-precision amount beyond i64",
+      "currency": "USD",
+      "amount": "100000000000000000000000000",
+      "weights": ["1", "2"],
+      "expected": ["33333333333333333333333334", "66666666666666666666666666"]
+    },
+    {
+      "name": "zero amount",
+      "currency": "USD",
+      "amount": "0",
+      "weights": ["1", "2", "3"],
+      "expected": ["0", "0", "0"]
+    },
+    {
+      "name": "empty weights rejected",
+      "currency": "USD",
+      "amount": "100",
+      "weights": [],
+      "expected": null
+    },
+    {
+      "name": "all-zero weights rejected",
+      "currency": "USD",
+      "amount": "100",
+      "weights": ["0", "0", "0"],
+      "expected": null
+    }
+  ],
+  "split": [
+    {
+      "name": "10000 / 3",
+      "currency": "USD",
+      "amount": "10000",
+      "k": "3",
+      "expected": ["3334", "3333", "3333"]
+    },
+    {
+      "name": "-10000 / 3",
+      "currency": "USD",
+      "amount": "-10000",
+      "k": "3",
+      "expected": ["-3334", "-3333", "-3333"]
+    },
+    {
+      "name": "2 / 5 more parts than cents",
+      "currency": "USD",
+      "amount": "2",
+      "k": "5",
+      "expected": ["1", "1", "0", "0", "0"]
+    },
+    {
+      "name": "JPY 100 / 3",
+      "currency": "JPY",
+      "amount": "100",
+      "k": "3",
+      "expected": ["34", "33", "33"]
+    },
+    {
+      "name": "zero divisor rejected",
+      "currency": "USD",
+      "amount": "100",
+      "k": "0",
+      "expected": null
+    }
+  ],
+  "div": [
+    { "name": "5/2 halfUp", "currency": "USD", "amount": "5", "d": "2", "mode": "halfUp", "expected": "3" },
+    { "name": "5/2 halfEven", "currency": "USD", "amount": "5", "d": "2", "mode": "halfEven", "expected": "2" },
+    { "name": "-5/2 halfUp", "currency": "USD", "amount": "-5", "d": "2", "mode": "halfUp", "expected": "-3" },
+    { "name": "-5/2 halfEven", "currency": "USD", "amount": "-5", "d": "2", "mode": "halfEven", "expected": "-2" },
+    { "name": "7/2 halfEven", "currency": "USD", "amount": "7", "d": "2", "mode": "halfEven", "expected": "4" },
+    { "name": "100/4 exact", "currency": "USD", "amount": "100", "d": "4", "mode": "halfEven", "expected": "25" },
+    { "name": "zero divisor rejected", "currency": "USD", "amount": "5", "d": "0", "mode": "halfUp", "expected": null }
+  ],
+  "percent": [
+    { "name": "8.25% of 10000 halfEven exact", "currency": "USD", "amount": "10000", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "825" },
+    { "name": "8.25% of 10000 halfUp exact", "currency": "USD", "amount": "10000", "mantissa": "825", "exponent": "2", "mode": "halfUp", "expected": "825" },
+    { "name": "8.25% of 200 halfEven tie down", "currency": "USD", "amount": "200", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "16" },
+    { "name": "8.25% of 200 halfUp tie up", "currency": "USD", "amount": "200", "mantissa": "825", "exponent": "2", "mode": "halfUp", "expected": "17" },
+    { "name": "8.25% of 600 halfEven tie up", "currency": "USD", "amount": "600", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "50" },
+    { "name": "8.25% of -200 halfEven negative tie", "currency": "USD", "amount": "-200", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "-16" },
+    { "name": "8.25% of -200 halfUp negative tie", "currency": "USD", "amount": "-200", "mantissa": "825", "exponent": "2", "mode": "halfUp", "expected": "-17" },
+    { "name": "8.25% of 1234 non-tie", "currency": "USD", "amount": "1234", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "102" }
+  ],
+  "arithmetic": [
+    { "op": "add", "a": ["USD", "1995"], "b": ["USD", "5"], "expected": ["USD", "2000"] },
+    { "op": "add", "a": ["USD", "1995"], "b": ["JPY", "5"], "expected": null },
+    { "op": "sub", "a": ["USD", "100"], "b": ["USD", "250"], "expected": ["USD", "-150"] },
+    { "op": "sub", "a": ["USD", "100"], "b": ["JPY", "100"], "expected": null }
+  ],
+  "total": [
+    { "currency": "USD", "items": [["USD", "100"], ["USD", "200"], ["USD", "-50"]], "expected": "250" },
+    { "currency": "USD", "items": [["USD", "100"], ["JPY", "200"]], "expected": null }
+  ],
+  "format": [
+    { "currency": "USD", "amount": "1995", "expected": "USD 19.95" },
+    { "currency": "USD", "amount": "-5", "expected": "USD -0.05" },
+    { "currency": "JPY", "amount": "1500", "expected": "JPY 1500" },
+    { "currency": "JPY", "amount": "-1500", "expected": "JPY -1500" }
+  ]
+}
