@@ -9,6 +9,7 @@ export {
   subQ as sub,
   totalQ as total,
   divQ as div,
+  mulDivQ as mulDiv,
   splitQ as split,
   allocateQ as allocate,
 } from "./generated/leancents.ts"

@@ -18,6 +18,8 @@ example : True := by
   fail_if_success (have _x : Money .USD := jpy 1)
   fail_if_success (have _x : Money .USD := (usd 1).split 0 |>.head!)
   fail_if_success (have _x : Money .USD := (usd 1).divRound 0 .halfUp)
+  fail_if_success (have _x : Money .USD := (usd 1).mulDiv 17 0 .halfUp)
+  fail_if_success (have _x : Money .USD := (usd 1).mulDiv 17 0 .halfEven)
   fail_if_success (have _x : List (Money .USD) := (usd 1).allocate [])
   fail_if_success (have _x : List (Money .USD) := (usd 1).allocate [0, 0])
   -- The internal helpers that accept a zero divisor are private.

@@ -12,6 +12,10 @@ func apply_L_LeanCents_Bindings_div_x3f___lam__0___boxed(_ *rt.Tail, args []rt.V
 	return l_LeanCents_Bindings_div_x3f___lam__0___boxed(args[0], args[1], args[2], args[3])
 }
 
+func apply_L_LeanCents_Bindings_mulDiv_x3f___lam__0___boxed(_ *rt.Tail, args []rt.V) rt.V {
+	return l_LeanCents_Bindings_mulDiv_x3f___lam__0___boxed(args[0], args[1], args[2], args[3], args[4])
+}
+
 func apply_L_LeanCents_Bindings_neg___lam__0___boxed(_ *rt.Tail, args []rt.V) rt.V {
 	return l_LeanCents_Bindings_neg___lam__0___boxed(args[0], args[1])
 }
@@ -291,6 +295,26 @@ func core_L_LeanCents_Bindings_format(frame *rt.Tail, x_1 rt.V) rt.V {
 	x_2 = rt.Lean_ctor_get_uint8(x_1, 8)
 	x_3 = rt.Lean_ctor_get(x_1, 0)
 	rt.TailCall(frame, tail_L_LeanCents_Money_format, []rt.V{rt.Lean_box(uint64(x_2)), x_3})
+	return rt.V{}
+}
+
+func core_L_LeanCents_Bindings_mulDiv_x3f(frame *rt.Tail, x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8) rt.V {
+	var x_5 rt.V
+	_ = x_5
+	var x_6 rt.V
+	_ = x_6
+	var x_7 rt.V
+	_ = x_7
+	x_5 = rt.Lean_box(uint64(x_4))
+	x_6 = rt.Closure(apply_L_LeanCents_Bindings_mulDiv_x3f___lam__0___boxed, 5, []rt.V{x_2, x_3, x_5})
+	rt.TailCall(frame, tail_L___private_LeanCents_Bindings_0__LeanCents_Bindings_liftOption, []rt.V{x_6, x_1})
+	return rt.V{}
+}
+
+func core_L_LeanCents_Bindings_mulDiv_x3f___lam__0(frame *rt.Tail, x_1 rt.V, x_2 rt.V, x_3 uint8, x_4 uint8, x_5 rt.V) rt.V {
+	var x_6 rt.V
+	_ = x_6
+	rt.TailCall(frame, tail_L_LeanCents_Money_mulDiv_x3f___redArg, []rt.V{x_5, x_1, x_2, rt.Lean_box(uint64(x_3))})
 	return rt.V{}
 }
 
@@ -1154,6 +1178,33 @@ func l_LeanCents_Bindings_mkRate(x_1 rt.V, x_2 rt.V) rt.V {
 	return x_3
 }
 
+func l_LeanCents_Bindings_mulDiv_x3f(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8) rt.V {
+	frame := rt.AcquireTail()
+	defer rt.ReleaseTail(frame)
+	return frame.Result(core_L_LeanCents_Bindings_mulDiv_x3f(frame, x_1, x_2, x_3, x_4))
+}
+
+func l_LeanCents_Bindings_mulDiv_x3f___lam__0(x_1 rt.V, x_2 rt.V, x_3 uint8, x_4 uint8, x_5 rt.V) rt.V {
+	frame := rt.AcquireTail()
+	defer rt.ReleaseTail(frame)
+	return frame.Result(core_L_LeanCents_Bindings_mulDiv_x3f___lam__0(frame, x_1, x_2, x_3, x_4, x_5))
+}
+
+func l_LeanCents_Bindings_mulDiv_x3f___lam__0___boxed(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 rt.V, x_5 rt.V) rt.V {
+	var x_6 uint8
+	_ = x_6
+	var x_7 uint8
+	_ = x_7
+	var x_8 rt.V
+	_ = x_8
+	x_6 = uint8(rt.Lean_unbox(x_3))
+	x_7 = uint8(rt.Lean_unbox(x_4))
+	x_8 = l_LeanCents_Bindings_mulDiv_x3f___lam__0(x_1, x_2, x_6, x_7, x_5)
+	rt.Lean_dec(x_5)
+	rt.Lean_dec(x_2)
+	return x_8
+}
+
 func l_LeanCents_Bindings_neg(x_1 rt.V) rt.V {
 	frame := rt.AcquireTail()
 	defer rt.ReleaseTail(frame)
@@ -1865,6 +1916,50 @@ func l_LeanCents_Money_format___closed__2() rt.V {
 
 func l_LeanCents_Money_format___closed__3() rt.V {
 	return value_L_LeanCents_Money_format___closed__3
+}
+
+func l_LeanCents_Money_mulDiv___redArg(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8) rt.V {
+	var x_5 rt.V
+	_ = x_5
+	var x_6 rt.V
+	_ = x_6
+	var x_7 rt.V
+	_ = x_7
+	x_5 = l_Int_ofNat(x_2)
+	x_6 = l_Int_mul(x_1, x_5)
+	rt.Lean_dec(x_5)
+	x_7 = l_LeanCents_Money_divRound___redArg(x_6, x_3, x_4)
+	rt.Lean_dec(x_6)
+	return x_7
+}
+
+func l_LeanCents_Money_mulDiv_x3f___redArg(x_1 rt.V, x_2 rt.V, x_3 rt.V, x_4 uint8) rt.V {
+	var x_5 rt.V
+	_ = x_5
+	var x_6 uint8
+	_ = x_6
+	var x_7 rt.V
+	_ = x_7
+	var x_8 rt.V
+	_ = x_8
+	var x_9 rt.V
+	_ = x_9
+	x_5 = rt.NatFromUint64(0)
+	x_6 = l_Nat_decLt(x_5, x_3)
+	switch x_6 {
+	case 0:
+		rt.Lean_dec(x_2)
+		x_7 = rt.Lean_box(0)
+		return x_7
+	case 1:
+		x_8 = l_LeanCents_Money_mulDiv___redArg(x_1, x_2, x_3, x_4)
+		x_9 = rt.Lean_alloc_ctor(1, 1, 0)
+		rt.Lean_ctor_set(x_9, 0, x_8)
+		return x_9
+	default:
+		rt.Lean_internal_panic_unreachable()
+		return rt.V{}
+	}
 }
 
 func l_LeanCents_Money_percent___redArg(x_1 rt.V, x_2 rt.V, x_3 uint8) rt.V {
@@ -3190,6 +3285,10 @@ func tail_L_LeanCents_Money_div_x3f___redArg(_ *rt.Tail, args []rt.V) rt.V {
 
 func tail_L_LeanCents_Money_format(_ *rt.Tail, args []rt.V) rt.V {
 	return l_LeanCents_Money_format(uint8(rt.Lean_unbox(args[0])), args[1])
+}
+
+func tail_L_LeanCents_Money_mulDiv_x3f___redArg(_ *rt.Tail, args []rt.V) rt.V {
+	return l_LeanCents_Money_mulDiv_x3f___redArg(args[0], args[1], args[2], uint8(rt.Lean_unbox(args[3])))
 }
 
 func tail_L_LeanCents_Money_percent___redArg(_ *rt.Tail, args []rt.V) rt.V {

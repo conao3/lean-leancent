@@ -46,3 +46,9 @@ set_option assay.maxSize 200 in
   Money.percent_neg
   Money.percent_error
   Money.percent_100
+
+set_option assay.maxSize 200 in
+#assay Money.mulDiv using
+  Money.mulDiv_neg
+  Money.mulDiv_error
+  Money.mulDiv_exact

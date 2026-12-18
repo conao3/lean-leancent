@@ -42,6 +42,8 @@ def main : IO Unit := do
   assert! ((usd 100).allocate? [0, 0] == none)
   assert! ((usd 100).split? 0 == none)
   assert! ((usd 100).div? 0 .halfEven == none)
+  assert! ((usd 10000).mulDiv 17 31 .halfEven == usd 5484)
+  assert! ((usd 10000).mulDiv? 17 0 .halfEven == none)
   IO.println s!"PASS Lean Lake consumer: {shares.map Money.format}"
 EOF
 (cd "$LEAN_DIR" && lake build --wfail && lake exe consumer)
@@ -81,6 +83,7 @@ import {
   format,
   jpy,
   mkRate,
+  mulDiv,
   percent,
   split,
   usd,
@@ -114,6 +117,9 @@ check(allocate(usd(100n), []) === null, "empty weights should return null")
 check(allocate(usd(100n), [0n, 0n]) === null, "all-zero weights should return null")
 check(split(usd(100n), 0n) === null, "zero split should return null")
 check(div(usd(100n), 0n, "halfEven") === null, "zero div should return null")
+const prorated = mulDiv(usd(10000n), 17n, 31n, "halfEven")
+check(prorated !== null && prorated.currency === "USD" && prorated.amount === 5484n, "mulDiv proration")
+check(mulDiv(usd(10000n), 17n, 0n, "halfEven") === null, "zero mulDiv should return null")
 check("issues" in Currency["~standard"].validate("EUR"), "unknown currency rejected")
 console.log("PASS TypeScript consumer:", shares.map(format))
 EOF
@@ -146,6 +152,9 @@ assert leancents.allocate(leancents.usd(100), []) is None
 assert leancents.allocate(leancents.usd(100), [0, 0]) is None
 assert leancents.split(leancents.usd(100), 0) is None
 assert leancents.div(leancents.usd(100), 0, leancents.RoundingMode.halfEven) is None
+prorated = leancents.mul_div(leancents.usd(10000), 17, 31, leancents.RoundingMode.halfEven)
+assert prorated is not None and prorated.currency == leancents.Currency.USD and prorated.amount == 5484
+assert leancents.mul_div(leancents.usd(10000), 17, 0, leancents.RoundingMode.halfEven) is None
 
 try:
     leancents.mk_rate(-1, 2)
@@ -170,7 +179,7 @@ edition = "2021"
 leancents = { path = "$REPO_ROOT/bindings/rust" }
 EOF
 cat > "$RS_DIR/src/main.rs" <<'EOF'
-use leancents::{add, allocate, div, format, jpy, mk_rate, percent, split, usd, Int, Nat, RoundingMode};
+use leancents::{add, allocate, div, format, jpy, mk_rate, mul_div, percent, split, usd, Currency, Int, Nat, RoundingMode};
 
 fn main() {
     let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91].into_iter().map(Nat::from).collect();
@@ -194,6 +203,22 @@ fn main() {
     assert!(allocate(usd(Int::from(100)), vec![Nat::from(0_u64), Nat::from(0_u64)]).is_none());
     assert!(split(usd(Int::from(100)), Nat::from(0_u64)).is_none());
     assert!(div(usd(Int::from(100)), Nat::from(0_u64), RoundingMode::HalfEven).is_none());
+    let prorated = mul_div(
+        usd(Int::from(10000)),
+        Nat::from(17_u64),
+        Nat::from(31_u64),
+        RoundingMode::HalfEven,
+    )
+    .expect("mul_div proration");
+    assert_eq!(prorated.currency, Currency::USD);
+    assert_eq!(prorated.amount.to_string(), "5484");
+    assert!(mul_div(
+        usd(Int::from(10000)),
+        Nat::from(17_u64),
+        Nat::from(0_u64),
+        RoundingMode::HalfEven,
+    )
+    .is_none());
 
     let formatted: Vec<String> = shares.into_iter().map(format).collect();
     println!("PASS Rust Cargo path consumer: {formatted:?}");
@@ -276,6 +301,14 @@ func main() {
 	}
 	if dv, err := leancents.Div(u100, big.NewInt(0), leancents.HalfEven()); err != nil || dv != nil {
 		panic("zero div should return nil")
+	}
+	u10000, _ := leancents.Usd(big.NewInt(10000))
+	prorated, err := leancents.MulDiv(u10000, big.NewInt(17), big.NewInt(31), leancents.HalfEven())
+	if err != nil || prorated == nil || prorated.Currency != leancents.USD() || prorated.Amount.String() != "5484" {
+		panic("mulDiv proration failed")
+	}
+	if md0, err := leancents.MulDiv(u10000, big.NewInt(17), big.NewInt(0), leancents.HalfEven()); err != nil || md0 != nil {
+		panic("zero mulDiv should return nil")
 	}
 	if _, err := leancents.MkRate(big.NewInt(-1), big.NewInt(2)); err == nil {
 		panic("negative Nat should error")

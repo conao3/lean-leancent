@@ -27,6 +27,9 @@ func Total(c Currency, ms []TaggedMoney) (*TaggedMoney, error) { return lc.Total
 func Div(m TaggedMoney, d *big.Int, mode RoundingMode) (*TaggedMoney, error) {
 	return lc.DivQ(m, d, mode)
 }
+func MulDiv(m TaggedMoney, num, den *big.Int, mode RoundingMode) (*TaggedMoney, error) {
+	return lc.MulDivQ(m, num, den, mode)
+}
 func Split(m TaggedMoney, k *big.Int) (*[]TaggedMoney, error) { return lc.SplitQ(m, k) }
 func Allocate(m TaggedMoney, ws []*big.Int) (*[]TaggedMoney, error) {
 	return lc.AllocateQ(m, ws)

@@ -197,6 +197,54 @@ theorem divRound_halfEven_tie (m : Money c) (d : Nat) (h : 0 < d)
   show RoundingMode.halfEven.roundInt m.amount d = _
   rw [roundInt_eq _ _ _ h, hr]
 
+/-- Multiply `m` by natural numerator `num` and divide by positive denominator `den`,
+computing the exact product first and rounding once with `mode`:
+for example, prorating `$100` for `17/31` of a month gives
+`(usd 10000).mulDiv 17 31 .halfEven = usd 5484` (`$54.84`), rather than rounding daily first
+(`$54.91`). The proof `0 < den` makes division by zero impossible; for a literal denominator
+it is found automatically. -/
+def mulDiv (m : Money c) (num den : Nat) (mode : RoundingMode) (h : 0 < den := by decide) :
+    Money c :=
+  (⟨m.amount * num⟩ : Money c).divRound den mode h
+
+/-- Checked multiply-divide: `none` when `den = 0`. -/
+def mulDiv? (m : Money c) (num den : Nat) (mode : RoundingMode) : Option (Money c) :=
+  if h : 0 < den then some (m.mulDiv num den mode h) else none
+
+theorem mulDiv?_zero (m : Money c) (num : Nat) (mode : RoundingMode) :
+    m.mulDiv? num 0 mode = none := rfl
+
+theorem mulDiv?_pos (m : Money c) (num den : Nat) (mode : RoundingMode) (h : 0 < den) :
+    m.mulDiv? num den mode = some (m.mulDiv num den mode h) := by
+  simp [mulDiv?, h]
+
+/-- Sign symmetry: `(-m).mulDiv num den mode = -(m.mulDiv num den mode)`. -/
+theorem mulDiv_neg (m : Money c) (num den : Nat) (mode : RoundingMode) (h : 0 < den) :
+    (-m).mulDiv num den mode h = -(m.mulDiv num den mode h) := by
+  simp only [mulDiv]
+  have hneg : (⟨(-m).amount * num⟩ : Money c) = -⟨m.amount * num⟩ := by
+    apply Money.ext
+    simp [Int.neg_mul]
+  rw [hneg, Money.divRound_neg]
+
+/-- **Rounding error**: `m.mulDiv num den mode` is within half a minor unit of the exact
+rational `m * num / den` in scaled integers, for both rounding modes. -/
+theorem mulDiv_error (m : Money c) (num den : Nat) (mode : RoundingMode) (h : 0 < den) :
+    2 * Int.natAbs ((m.mulDiv num den mode h).amount * (den : Int) - m.amount * (num : Int)) ≤
+      den :=
+  Money.divRound_error ⟨m.amount * num⟩ den mode h
+
+/-- **Exactness**: when `m.amount * num = k * den`, `m.mulDiv num den mode` returns `⟨k⟩`
+exactly in both rounding modes. -/
+theorem mulDiv_exact (m : Money c) (num den : Nat) (k : Int) (mode : RoundingMode)
+    (h : 0 < den) (hdiv : m.amount * (num : Int) = k * (den : Int)) :
+    m.mulDiv num den mode h = ⟨k⟩ := by
+  unfold mulDiv
+  have hmk : (⟨m.amount * (num : Int)⟩ : Money c) = ⟨k * (den : Int)⟩ := by
+    apply Money.ext; exact hdiv
+  rw [hmk]
+  exact Money.divRound_exact k den mode h
+
 end Money
 
 end LeanCents

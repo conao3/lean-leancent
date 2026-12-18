@@ -131,6 +131,22 @@
     { "name": "100/4 exact", "currency": "USD", "amount": "100", "d": "4", "mode": "halfEven", "expected": "25" },
     { "name": "zero divisor rejected", "currency": "USD", "amount": "5", "d": "0", "mode": "halfUp", "expected": null }
   ],
+  "mulDiv": [
+    { "name": "proration $100 x 17/31 halfEven", "currency": "USD", "amount": "10000", "num": "17", "den": "31", "mode": "halfEven", "expected": "5484" },
+    { "name": "proration $100 x 17/31 halfUp", "currency": "USD", "amount": "10000", "num": "17", "den": "31", "mode": "halfUp", "expected": "5484" },
+    { "name": "proration -$100 x 17/31 halfEven", "currency": "USD", "amount": "-10000", "num": "17", "den": "31", "mode": "halfEven", "expected": "-5484" },
+    { "name": "proration -$100 x 17/31 halfUp", "currency": "USD", "amount": "-10000", "num": "17", "den": "31", "mode": "halfUp", "expected": "-5484" },
+    { "name": "tie 10 x 1/4 halfEven down", "currency": "USD", "amount": "10", "num": "1", "den": "4", "mode": "halfEven", "expected": "2" },
+    { "name": "tie 10 x 1/4 halfUp up", "currency": "USD", "amount": "10", "num": "1", "den": "4", "mode": "halfUp", "expected": "3" },
+    { "name": "tie -10 x 1/4 halfEven down", "currency": "USD", "amount": "-10", "num": "1", "den": "4", "mode": "halfEven", "expected": "-2" },
+    { "name": "tie -10 x 1/4 halfUp away", "currency": "USD", "amount": "-10", "num": "1", "den": "4", "mode": "halfUp", "expected": "-3" },
+    { "name": "tie 10 x 3/4 halfEven up", "currency": "USD", "amount": "10", "num": "3", "den": "4", "mode": "halfEven", "expected": "8" },
+    { "name": "zero numerator", "currency": "USD", "amount": "10000", "num": "0", "den": "31", "mode": "halfEven", "expected": "0" },
+    { "name": "zero amount", "currency": "JPY", "amount": "0", "num": "17", "den": "31", "mode": "halfUp", "expected": "0" },
+    { "name": "exact divisibility JPY", "currency": "JPY", "amount": "100", "num": "3", "den": "4", "mode": "halfEven", "expected": "75" },
+    { "name": "zero denominator rejected", "currency": "USD", "amount": "10000", "num": "17", "den": "0", "mode": "halfEven", "expected": null },
+    { "name": "large amount beyond i64", "currency": "USD", "amount": "100000000000000000000", "num": "17", "den": "31", "mode": "halfEven", "expected": "54838709677419354839" }
+  ],
   "percent": [
     { "name": "8.25% of 10000 halfEven exact", "currency": "USD", "amount": "10000", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "825" },
     { "name": "8.25% of 10000 halfUp exact", "currency": "USD", "amount": "10000", "mantissa": "825", "exponent": "2", "mode": "halfUp", "expected": "825" },

@@ -1637,6 +1637,146 @@ function l_LeanCents_Bindings_zero(x_1: number): Obj {
   return x_3
 }
 
+function l_LeanCents_Money_div_x63___redArg__tc(x_1: Obj, x_2: Obj, x_3: number): Obj | L.Bounce {
+  const x_4: Obj = 0n
+  const x_5: number = L.lean_nat_dec_lt(x_4, x_2)
+  switch (x_5) {
+    case 0: {
+      const x_6: Obj = 0
+      return x_6
+    }
+    case 1: {
+      const x_7: Obj = l_LeanCents_Money_divRound__redArg(x_1, x_2, x_3)
+      const x_8: Obj = L.lean_ctor(1, 1, 0, 0, x_7)
+      return x_8
+    }
+    default: {
+      throw new Error("no matching case")
+    }
+  }
+}
+
+function l_LeanCents_Bindings_div_x63___lam_0__tc(x_1: Obj, x_2: number, _x_3: number, x_4: Obj): Obj | L.Bounce {
+  return { tc: 1, f: l_LeanCents_Money_div_x63___redArg__tc, a: [x_4, x_1, x_2] }
+}
+
+function l_LeanCents_Bindings_div_x63___lam_0__boxed__tc(x_1: Obj, x_2: Obj, x_3: Obj, x_4: Obj): Obj | L.Bounce {
+  const x_5: number = L.lean_unbox(x_2)
+  const x_6: number = L.lean_unbox(x_3)
+  return { tc: 1, f: l_LeanCents_Bindings_div_x63___lam_0__tc, a: [x_1, x_5, x_6, x_4] }
+}
+
+function l_LeanCents_Bindings_div_x63__tc(x_1: Obj, x_2: Obj, x_3: number): Obj | L.Bounce {
+  const x_4: Obj = x_3
+  const x_5: Obj = L.lean_closure(l_LeanCents_Bindings_div_x63___lam_0__boxed__tc, 4, [x_2, x_4])
+  return { tc: 1, f: l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftOption__tc, a: [x_5, x_1] }
+}
+
+function l_LeanCents_Bindings_div_x63(x_1: Obj, x_2: Obj, x_3: number): Obj {
+  return L.lean_trampoline(l_LeanCents_Bindings_div_x63__tc(x_1, x_2, x_3))
+}
+
+function l_LeanCents_Bindings_mkRate(x_1: Obj, x_2: Obj): Obj {
+  const x_3: Obj = L.lean_ctor(0, 2, 0, 0, x_1, x_2)
+  return x_3
+}
+
+function l_LeanCents_Bindings_currencyDecimals__tc(x_1: number): Obj | L.Bounce {
+  return { tc: 1, f: l_LeanCents_Currency_decimals__tc, a: [x_1] }
+}
+
+function l_LeanCents_Bindings_currencyDecimals(x_1: number): Obj {
+  return L.lean_trampoline(l_LeanCents_Bindings_currencyDecimals__tc(x_1))
+}
+
+function l_LeanCents_Bindings_mkMoney(x_1: number, x_2: Obj): Obj {
+  const x_3: Obj = L.lean_ctor(0, 1, 0, 1, x_2)
+  L.lean_ctor_set_u8(x_3, 0, x_1)
+  return x_3
+}
+
+function l_LeanCents_Bindings_neg__lam_0__tc(_x_1: number, x_2: Obj): Obj | L.Bounce {
+  const x_3: Obj = L.lean_int_neg(x_2)
+  return x_3
+}
+
+function l_LeanCents_Bindings_neg__lam_0__boxed__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
+  const x_3: number = L.lean_unbox(x_1)
+  return { tc: 1, f: l_LeanCents_Bindings_neg__lam_0__tc, a: [x_3, x_2] }
+}
+
+function l_LeanCents_Bindings_neg__closed_0(): Obj {
+  const x_1: Obj = L.lean_closure(l_LeanCents_Bindings_neg__lam_0__boxed__tc, 2, [])
+  return x_1
+}
+
+function l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftUnary__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
+  const x_3: number = L.lean_ctor_get_u8(x_2, 0)
+  const x_4: Obj = L.lean_ctor_get(x_2, 0)
+  const x_13: number = L.lean_is_shared(x_2)
+  switch (x_13) {
+    case 0: {
+      const x_6: Obj = x_2
+      const x_7: number = x_13
+      const x_8: Obj = x_3
+      const x_9: Obj = L.lean_trampoline(L.lean_apply(x_1, [x_8, x_4]))
+      switch (x_7) {
+        case 0: {
+          L.lean_ctor_set(x_6, 0, x_9)
+          const x_11: Obj = x_6
+          return x_11
+        }
+        case 1: {
+          const x_12: Obj = L.lean_ctor(0, 1, 0, 1, x_9)
+          L.lean_ctor_set_u8(x_12, 0, x_3)
+          const x_11: Obj = x_12
+          return x_11
+        }
+        default: {
+          throw new Error("no matching case")
+        }
+      }
+    }
+    case 1: {
+      L.lean_inc(x_4)
+      L.lean_dec(x_2)
+      const x_6: Obj = undefined
+      const x_7: number = x_13
+      const x_8: Obj = x_3
+      const x_9: Obj = L.lean_trampoline(L.lean_apply(x_1, [x_8, x_4]))
+      switch (x_7) {
+        case 0: {
+          L.lean_ctor_set(x_6, 0, x_9)
+          const x_11: Obj = x_6
+          return x_11
+        }
+        case 1: {
+          const x_12: Obj = L.lean_ctor(0, 1, 0, 1, x_9)
+          L.lean_ctor_set_u8(x_12, 0, x_3)
+          const x_11: Obj = x_12
+          return x_11
+        }
+        default: {
+          throw new Error("no matching case")
+        }
+      }
+    }
+    default: {
+      throw new Error("no matching case")
+    }
+  }
+}
+
+function l_LeanCents_Bindings_neg__tc(x_1: Obj): Obj | L.Bounce {
+  const x_2: Obj = l_LeanCents_Bindings_neg__closed_0()
+  L.lean_inc(x_2)
+  return { tc: 1, f: l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftUnary__tc, a: [x_2, x_1] }
+}
+
+function l_LeanCents_Bindings_neg(x_1: Obj): Obj {
+  return L.lean_trampoline(l_LeanCents_Bindings_neg__tc(x_1))
+}
+
 function l__private_LeanCents_Rounding_0_LeanCents_RoundingMode_roundInt__closed_0(): Obj {
   const x_1: Obj = 0n
   const x_2: Obj = L.lean_int_of_nat(x_1)
@@ -1832,18 +1972,30 @@ function l_LeanCents_Money_divRound__redArg(x_1: Obj, x_2: Obj, x_3: number): Ob
   return L.lean_trampoline(l_LeanCents_Money_divRound__redArg__tc(x_1, x_2, x_3))
 }
 
-function l_LeanCents_Money_div_x63___redArg__tc(x_1: Obj, x_2: Obj, x_3: number): Obj | L.Bounce {
-  const x_4: Obj = 0n
-  const x_5: number = L.lean_nat_dec_lt(x_4, x_2)
-  switch (x_5) {
+function l_LeanCents_Money_mulDiv__redArg__tc(x_1: Obj, x_2: Obj, x_3: Obj, x_4: number): Obj | L.Bounce {
+  const x_5: Obj = L.lean_int_of_nat(x_2)
+  const x_6: Obj = L.lean_int_mul(x_1, x_5)
+  L.lean_dec(x_5)
+  return { tc: 1, f: l_LeanCents_Money_divRound__redArg__tc, a: [x_6, x_3, x_4] }
+}
+
+function l_LeanCents_Money_mulDiv__redArg(x_1: Obj, x_2: Obj, x_3: Obj, x_4: number): Obj {
+  return L.lean_trampoline(l_LeanCents_Money_mulDiv__redArg__tc(x_1, x_2, x_3, x_4))
+}
+
+function l_LeanCents_Money_mulDiv_x63___redArg__tc(x_1: Obj, x_2: Obj, x_3: Obj, x_4: number): Obj | L.Bounce {
+  const x_5: Obj = 0n
+  const x_6: number = L.lean_nat_dec_lt(x_5, x_3)
+  switch (x_6) {
     case 0: {
-      const x_6: Obj = 0
-      return x_6
+      L.lean_dec(x_2)
+      const x_7: Obj = 0
+      return x_7
     }
     case 1: {
-      const x_7: Obj = l_LeanCents_Money_divRound__redArg(x_1, x_2, x_3)
-      const x_8: Obj = L.lean_ctor(1, 1, 0, 0, x_7)
-      return x_8
+      const x_8: Obj = l_LeanCents_Money_mulDiv__redArg(x_1, x_2, x_3, x_4)
+      const x_9: Obj = L.lean_ctor(1, 1, 0, 0, x_8)
+      return x_9
     }
     default: {
       throw new Error("no matching case")
@@ -1851,14 +2003,14 @@ function l_LeanCents_Money_div_x63___redArg__tc(x_1: Obj, x_2: Obj, x_3: number)
   }
 }
 
-function l_LeanCents_Bindings_div_x63___lam_0__tc(x_1: Obj, x_2: number, _x_3: number, x_4: Obj): Obj | L.Bounce {
-  return { tc: 1, f: l_LeanCents_Money_div_x63___redArg__tc, a: [x_4, x_1, x_2] }
+function l_LeanCents_Bindings_mulDiv_x63___lam_0__tc(x_1: Obj, x_2: Obj, x_3: number, _x_4: number, x_5: Obj): Obj | L.Bounce {
+  return { tc: 1, f: l_LeanCents_Money_mulDiv_x63___redArg__tc, a: [x_5, x_1, x_2, x_3] }
 }
 
-function l_LeanCents_Bindings_div_x63___lam_0__boxed__tc(x_1: Obj, x_2: Obj, x_3: Obj, x_4: Obj): Obj | L.Bounce {
-  const x_5: number = L.lean_unbox(x_2)
+function l_LeanCents_Bindings_mulDiv_x63___lam_0__boxed__tc(x_1: Obj, x_2: Obj, x_3: Obj, x_4: Obj, x_5: Obj): Obj | L.Bounce {
   const x_6: number = L.lean_unbox(x_3)
-  return { tc: 1, f: l_LeanCents_Bindings_div_x63___lam_0__tc, a: [x_1, x_5, x_6, x_4] }
+  const x_7: number = L.lean_unbox(x_4)
+  return { tc: 1, f: l_LeanCents_Bindings_mulDiv_x63___lam_0__tc, a: [x_1, x_2, x_6, x_7, x_5] }
 }
 
 function l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftOption__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
@@ -2118,115 +2270,14 @@ function l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftOption__tc(x_1: 
   }
 }
 
-function l_LeanCents_Bindings_div_x63__tc(x_1: Obj, x_2: Obj, x_3: number): Obj | L.Bounce {
-  const x_4: Obj = x_3
-  const x_5: Obj = L.lean_closure(l_LeanCents_Bindings_div_x63___lam_0__boxed__tc, 4, [x_2, x_4])
-  return { tc: 1, f: l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftOption__tc, a: [x_5, x_1] }
+function l_LeanCents_Bindings_mulDiv_x63__tc(x_1: Obj, x_2: Obj, x_3: Obj, x_4: number): Obj | L.Bounce {
+  const x_5: Obj = x_4
+  const x_6: Obj = L.lean_closure(l_LeanCents_Bindings_mulDiv_x63___lam_0__boxed__tc, 5, [x_2, x_3, x_5])
+  return { tc: 1, f: l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftOption__tc, a: [x_6, x_1] }
 }
 
-function l_LeanCents_Bindings_div_x63(x_1: Obj, x_2: Obj, x_3: number): Obj {
-  return L.lean_trampoline(l_LeanCents_Bindings_div_x63__tc(x_1, x_2, x_3))
-}
-
-function l_LeanCents_Bindings_mkRate(x_1: Obj, x_2: Obj): Obj {
-  const x_3: Obj = L.lean_ctor(0, 2, 0, 0, x_1, x_2)
-  return x_3
-}
-
-function l_LeanCents_Bindings_currencyDecimals__tc(x_1: number): Obj | L.Bounce {
-  return { tc: 1, f: l_LeanCents_Currency_decimals__tc, a: [x_1] }
-}
-
-function l_LeanCents_Bindings_currencyDecimals(x_1: number): Obj {
-  return L.lean_trampoline(l_LeanCents_Bindings_currencyDecimals__tc(x_1))
-}
-
-function l_LeanCents_Bindings_mkMoney(x_1: number, x_2: Obj): Obj {
-  const x_3: Obj = L.lean_ctor(0, 1, 0, 1, x_2)
-  L.lean_ctor_set_u8(x_3, 0, x_1)
-  return x_3
-}
-
-function l_LeanCents_Bindings_neg__lam_0__tc(_x_1: number, x_2: Obj): Obj | L.Bounce {
-  const x_3: Obj = L.lean_int_neg(x_2)
-  return x_3
-}
-
-function l_LeanCents_Bindings_neg__lam_0__boxed__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
-  const x_3: number = L.lean_unbox(x_1)
-  return { tc: 1, f: l_LeanCents_Bindings_neg__lam_0__tc, a: [x_3, x_2] }
-}
-
-function l_LeanCents_Bindings_neg__closed_0(): Obj {
-  const x_1: Obj = L.lean_closure(l_LeanCents_Bindings_neg__lam_0__boxed__tc, 2, [])
-  return x_1
-}
-
-function l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftUnary__tc(x_1: Obj, x_2: Obj): Obj | L.Bounce {
-  const x_3: number = L.lean_ctor_get_u8(x_2, 0)
-  const x_4: Obj = L.lean_ctor_get(x_2, 0)
-  const x_13: number = L.lean_is_shared(x_2)
-  switch (x_13) {
-    case 0: {
-      const x_6: Obj = x_2
-      const x_7: number = x_13
-      const x_8: Obj = x_3
-      const x_9: Obj = L.lean_trampoline(L.lean_apply(x_1, [x_8, x_4]))
-      switch (x_7) {
-        case 0: {
-          L.lean_ctor_set(x_6, 0, x_9)
-          const x_11: Obj = x_6
-          return x_11
-        }
-        case 1: {
-          const x_12: Obj = L.lean_ctor(0, 1, 0, 1, x_9)
-          L.lean_ctor_set_u8(x_12, 0, x_3)
-          const x_11: Obj = x_12
-          return x_11
-        }
-        default: {
-          throw new Error("no matching case")
-        }
-      }
-    }
-    case 1: {
-      L.lean_inc(x_4)
-      L.lean_dec(x_2)
-      const x_6: Obj = undefined
-      const x_7: number = x_13
-      const x_8: Obj = x_3
-      const x_9: Obj = L.lean_trampoline(L.lean_apply(x_1, [x_8, x_4]))
-      switch (x_7) {
-        case 0: {
-          L.lean_ctor_set(x_6, 0, x_9)
-          const x_11: Obj = x_6
-          return x_11
-        }
-        case 1: {
-          const x_12: Obj = L.lean_ctor(0, 1, 0, 1, x_9)
-          L.lean_ctor_set_u8(x_12, 0, x_3)
-          const x_11: Obj = x_12
-          return x_11
-        }
-        default: {
-          throw new Error("no matching case")
-        }
-      }
-    }
-    default: {
-      throw new Error("no matching case")
-    }
-  }
-}
-
-function l_LeanCents_Bindings_neg__tc(x_1: Obj): Obj | L.Bounce {
-  const x_2: Obj = l_LeanCents_Bindings_neg__closed_0()
-  L.lean_inc(x_2)
-  return { tc: 1, f: l__private_LeanCents_Bindings_0_LeanCents_Bindings_liftUnary__tc, a: [x_2, x_1] }
-}
-
-function l_LeanCents_Bindings_neg(x_1: Obj): Obj {
-  return L.lean_trampoline(l_LeanCents_Bindings_neg__tc(x_1))
+function l_LeanCents_Bindings_mulDiv_x63(x_1: Obj, x_2: Obj, x_3: Obj, x_4: number): Obj {
+  return L.lean_trampoline(l_LeanCents_Bindings_mulDiv_x63__tc(x_1, x_2, x_3, x_4))
 }
 
 function l_LeanCents_Currency_decimals__tc(x_1: number): Obj | L.Bounce {
@@ -3303,6 +3354,12 @@ export function neg(m: LeanCents_TaggedMoney): LeanCents_TaggedMoney {
   return L.toTs($d0, l_LeanCents_Bindings_neg(L.toLean($d0, m, "m")))
 }
 L.leanName(neg, "LeanCents.Bindings.neg")
+
+/** Lean `LeanCents.Bindings.mulDiv? : LeanCents.TaggedMoney → Nat → Nat → LeanCents.RoundingMode → Option LeanCents.TaggedMoney`. */
+export function mulDivQ(m: LeanCents_TaggedMoney, num: bigint | number, den: bigint | number, mode: LeanCents_RoundingMode): LeanCents_TaggedMoney | null {
+  return L.toTs($d3, l_LeanCents_Bindings_mulDiv_x63(L.toLean($d0, m, "m"), L.toLean($d10, num, "num"), L.toLean($d10, den, "den"), L.lean_unbox(L.toLean($d7, mode, "mode"))))
+}
+L.leanName(mulDivQ, "LeanCents.Bindings.mulDiv?")
 
 /** Lean `LeanCents.Bindings.format : LeanCents.TaggedMoney → String`. */
 export function format(m: LeanCents_TaggedMoney): string {

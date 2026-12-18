@@ -71,6 +71,12 @@ theorem percent_100 (m : Money c) (mode : RoundingMode) :
     m.percent 100 mode = m :=
   percent_one_hundred m 100 mode (by decide)
 
+/-- `Money.percent` is definitionally `Money.mulDiv` by `r.mantissa / (100 * 10 ^ r.exponent)`. -/
+theorem percent_eq_mulDiv (m : Money c) (r : Rate) (mode : RoundingMode) :
+    m.percent r mode =
+      m.mulDiv r.mantissa (100 * 10 ^ r.exponent) mode
+        (Nat.mul_pos (by decide) (Rate.ten_pow_pos r.exponent)) := rfl
+
 end Money
 
 end LeanCents

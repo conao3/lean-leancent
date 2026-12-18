@@ -28,6 +28,12 @@ example : (usd 100).allocate? [] = none := rfl
 example : (usd 100).allocate? [0, 0] = none := rfl
 example : (usd 100).split? 0 = none := rfl
 example : (usd 100).div? 0 .halfUp = none := rfl
+example : (usd 10000).mulDiv 17 31 .halfEven = usd 5484 := by decide
+example : (usd 10000).mulDiv 17 31 .halfUp = usd 5484 := by decide
+example : (usd (-10000)).mulDiv 17 31 .halfEven = usd (-5484) := by decide
+example : (usd 10000).mulDiv? 17 0 .halfEven = none := rfl
+example : (usd 10).mulDiv 1 4 .halfEven = usd 2 := by decide
+example : (usd 10).mulDiv 1 4 .halfUp = usd 3 := by decide
 example : usd 150 + usd 250 = usd 400 := rfl
 
 -- A variable divisor needs an explicit proof of positivity.

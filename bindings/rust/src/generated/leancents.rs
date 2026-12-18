@@ -2541,6 +2541,131 @@ return x_3;
 }
 
 #[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
+pub(crate) unsafe fn l_LeanCents_Bindings_mulDiv_x3f(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: u8) -> Obj {
+let mut __frame = rt::PanicFrame::new();
+__frame.own(x_1, 1);
+__frame.own(x_2, 1);
+__frame.own(x_3, 1);
+let mut x_5: Obj = rt::lean_box(0);
+let mut x_6: Obj = rt::lean_box(0);
+let mut x_7: Obj = rt::lean_box(0);
+x_5 = rt::lean_box(x_4 as usize);
+__frame.own(x_5, 1);
+__frame.transfer(x_2);
+__frame.transfer(x_3);
+__frame.transfer(x_5);
+x_6 = rt::lean_alloc_closure(l_LeanCents_Bindings_mulDiv_x3f___lam__0___boxed as *const (), 5, 3); rt::lean_closure_set(x_6, 0, x_2); rt::lean_closure_set(x_6, 1, x_3); rt::lean_closure_set(x_6, 2, x_5);
+__frame.own(x_6, 1);
+__frame.transfer(x_6);
+__frame.transfer(x_1);
+x_7 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_liftOption(x_6, x_1);
+__frame.own(x_7, 1);
+rt::check_pending_panic();
+__frame.transfer(x_7);
+return x_7;
+}
+
+#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
+pub(crate) unsafe fn l_LeanCents_Bindings_mulDiv_x3f___lam__0___boxed(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: Obj, mut x_5: Obj) -> Obj {
+let mut __frame = rt::PanicFrame::new();
+__frame.own(x_1, 1);
+__frame.own(x_2, 1);
+__frame.own(x_3, 1);
+__frame.own(x_4, 1);
+__frame.own(x_5, 1);
+let mut x_6: u8 = 0;
+let mut x_7: u8 = 0;
+let mut x_8: Obj = rt::lean_box(0);
+x_6 = rt::lean_unbox(x_3) as u8;
+x_7 = rt::lean_unbox(x_4) as u8;
+__frame.transfer(x_1);
+x_8 = l_LeanCents_Bindings_mulDiv_x3f___lam__0(x_1, x_2, x_6, x_7, x_5);
+__frame.own(x_8, 1);
+rt::check_pending_panic();
+__frame.transfer(x_5);
+rt::lean_dec(x_5);
+__frame.transfer(x_2);
+rt::lean_dec(x_2);
+__frame.transfer(x_8);
+return x_8;
+}
+
+#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
+pub(crate) unsafe fn l_LeanCents_Bindings_mulDiv_x3f___lam__0(mut x_1: Obj, mut x_2: Obj, mut x_3: u8, mut x_4: u8, mut x_5: Obj) -> Obj {
+let mut __frame = rt::PanicFrame::new();
+__frame.own(x_1, 1);
+let mut x_6: Obj = rt::lean_box(0);
+__frame.transfer(x_1);
+x_6 = l_LeanCents_Money_mulDiv_x3f___redArg(x_5, x_1, x_2, x_3);
+__frame.own(x_6, 1);
+rt::check_pending_panic();
+__frame.transfer(x_6);
+return x_6;
+}
+
+#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
+pub(crate) unsafe fn l_LeanCents_Money_mulDiv_x3f___redArg(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: u8) -> Obj {
+let mut __frame = rt::PanicFrame::new();
+__frame.own(x_2, 1);
+let mut x_5: Obj = rt::lean_box(0);
+let mut x_6: u8 = 0;
+let mut x_7: Obj = rt::lean_box(0);
+let mut x_8: Obj = rt::lean_box(0);
+let mut x_9: Obj = rt::lean_box(0);
+x_5 = rt::lean_unsigned_to_nat(0u32);
+__frame.own(x_5, 1);
+x_6 = rt::lean_nat_dec_lt(x_5, x_3);
+rt::check_pending_panic();
+match x_6 as u32 {
+0 => {
+__frame.transfer(x_2);
+rt::lean_dec(x_2);
+x_7 = rt::lean_box(0);
+__frame.own(x_7, 1);
+__frame.transfer(x_7);
+return x_7;
+}
+1 => {
+__frame.transfer(x_2);
+x_8 = l_LeanCents_Money_mulDiv___redArg(x_1, x_2, x_3, x_4);
+__frame.own(x_8, 1);
+rt::check_pending_panic();
+__frame.transfer(x_8);
+x_9 = rt::lean_alloc_ctor(1, 1, 0 * core::mem::size_of::<usize>() as u32 + 0); rt::lean_ctor_set(x_9, 0, x_8);
+__frame.own(x_9, 1);
+__frame.transfer(x_9);
+return x_9;
+}
+_ => rt::lean_internal_panic_unreachable(),
+}
+}
+
+#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
+pub(crate) unsafe fn l_LeanCents_Money_mulDiv___redArg(mut x_1: Obj, mut x_2: Obj, mut x_3: Obj, mut x_4: u8) -> Obj {
+let mut __frame = rt::PanicFrame::new();
+__frame.own(x_2, 1);
+let mut x_5: Obj = rt::lean_box(0);
+let mut x_6: Obj = rt::lean_box(0);
+let mut x_7: Obj = rt::lean_box(0);
+__frame.transfer(x_2);
+x_5 = rt::lean_nat_to_int(x_2);
+__frame.own(x_5, 1);
+rt::check_pending_panic();
+x_6 = rt::lean_int_mul(x_1, x_5);
+__frame.own(x_6, 1);
+rt::check_pending_panic();
+__frame.transfer(x_5);
+rt::lean_dec(x_5);
+x_7 = l_LeanCents_Money_divRound___redArg(x_6, x_3, x_4);
+__frame.own(x_7, 1);
+rt::check_pending_panic();
+__frame.transfer(x_6);
+rt::lean_dec(x_6);
+__frame.transfer(x_7);
+return x_7;
+}
+
+#[allow(dead_code, non_snake_case, unused_mut, unused_assignments, unused_variables, unreachable_code, unused_unsafe, clippy::all)]
 pub(crate) unsafe fn l_LeanCents_Bindings_format(mut x_1: Obj) -> Obj {
 let mut __frame = rt::PanicFrame::new();
 let mut x_2: u8 = 0;
@@ -4117,6 +4242,30 @@ pub fn neg(m: LeanCentsTaggedMoney) -> LeanCentsTaggedMoney {
     }
 }
 
+#[doc = "Lean: `LeanCents.Bindings.mulDiv? : LeanCents.TaggedMoney → Nat → Nat → LeanCents.RoundingMode → Option LeanCents.TaggedMoney` (module `LeanCents.Bindings`)."]
+#[::leanfran::exported("LeanCents.Bindings.mulDiv?")]
+pub fn mul_div_q(m: LeanCentsTaggedMoney, num: rt::Nat, den: rt::Nat, mode: LeanCentsRoundingMode) -> Option<LeanCentsTaggedMoney> {
+    unsafe {
+        let mut __frame = rt::PanicFrame::new();
+        let __a0: Obj = rt::ToLean::to_lean(m);
+        __frame.own(__a0, 1);
+        let __a1: Obj = rt::ToLean::to_lean(num);
+        __frame.own(__a1, 1);
+        let __a2: Obj = rt::ToLean::to_lean(den);
+        __frame.own(__a2, 1);
+        let __a3: u8 = (mode) as u8;
+        __frame.transfer(__a0);
+        __frame.transfer(__a1);
+        __frame.transfer(__a2);
+        let __r: Obj = l_LeanCents_Bindings_mulDiv_x3f(__a0, __a1, __a2, __a3);
+        __frame.own(__r, 1);
+        let __v = rt::option_from_lean(__r, |v0| <LeanCentsTaggedMoney as rt::FromLean>::from_lean(v0));
+        __frame.transfer(__r);
+        rt::lean_dec(__r);
+        __v
+    }
+}
+
 #[doc = "Lean: `LeanCents.Bindings.format : LeanCents.TaggedMoney → String` (module `LeanCents.Bindings`)."]
 #[::leanfran::exported("LeanCents.Bindings.format")]
 pub fn format(m: LeanCentsTaggedMoney) -> String {
@@ -4324,6 +4473,24 @@ pub mod lean {
             rt::Lean::from_owned(__r)
         }
     }
+    #[doc = "`mul_div_q` on handles. Lean: `LeanCents.Bindings.mulDiv? : LeanCents.TaggedMoney → Nat → Nat → LeanCents.RoundingMode → Option LeanCents.TaggedMoney` (module `LeanCents.Bindings`)."]
+    pub fn mul_div_q(m: impl rt::IntoLean<LeanCentsTaggedMoney>, num: impl rt::IntoLean<rt::Nat>, den: impl rt::IntoLean<rt::Nat>, mode: impl rt::IntoLean<LeanCentsRoundingMode>) -> rt::Lean<Option<LeanCentsTaggedMoney>> {
+        unsafe {
+            let mut __frame = rt::PanicFrame::new();
+            let __a0: Obj = rt::IntoLean::<LeanCentsTaggedMoney>::into_obj(m);
+            __frame.own(__a0, 1);
+            let __a1: Obj = rt::IntoLean::<rt::Nat>::into_obj(num);
+            __frame.own(__a1, 1);
+            let __a2: Obj = rt::IntoLean::<rt::Nat>::into_obj(den);
+            __frame.own(__a2, 1);
+            let __a3: u8 = { let o = rt::IntoLean::<LeanCentsRoundingMode>::into_obj(mode); let v = rt::lean_unbox(o) as u8; rt::lean_dec(o); v };
+            __frame.transfer(__a0);
+            __frame.transfer(__a1);
+            __frame.transfer(__a2);
+            let __r: Obj = l_LeanCents_Bindings_mulDiv_x3f(__a0, __a1, __a2, __a3);
+            rt::Lean::from_owned(__r)
+        }
+    }
     #[doc = "`format` on handles. Lean: `LeanCents.Bindings.format : LeanCents.TaggedMoney → String` (module `LeanCents.Bindings`)."]
     pub fn format(m: impl rt::IntoLean<LeanCentsTaggedMoney>) -> rt::Lean<String> {
         unsafe {
@@ -4518,6 +4685,24 @@ pub mod local {
             __frame.own(__a0, 1);
             __frame.transfer(__a0);
             let __r: Obj = l_LeanCents_Bindings_neg(__a0);
+            rt::Local::from_owned(__r)
+        }
+    }
+    #[doc = "`mul_div_q` on handles. Lean: `LeanCents.Bindings.mulDiv? : LeanCents.TaggedMoney → Nat → Nat → LeanCents.RoundingMode → Option LeanCents.TaggedMoney` (module `LeanCents.Bindings`)."]
+    pub fn mul_div_q(m: impl rt::IntoLean<LeanCentsTaggedMoney>, num: impl rt::IntoLean<rt::Nat>, den: impl rt::IntoLean<rt::Nat>, mode: impl rt::IntoLean<LeanCentsRoundingMode>) -> rt::Local<Option<LeanCentsTaggedMoney>> {
+        unsafe {
+            let mut __frame = rt::PanicFrame::new();
+            let __a0: Obj = rt::IntoLean::<LeanCentsTaggedMoney>::into_obj(m);
+            __frame.own(__a0, 1);
+            let __a1: Obj = rt::IntoLean::<rt::Nat>::into_obj(num);
+            __frame.own(__a1, 1);
+            let __a2: Obj = rt::IntoLean::<rt::Nat>::into_obj(den);
+            __frame.own(__a2, 1);
+            let __a3: u8 = { let o = rt::IntoLean::<LeanCentsRoundingMode>::into_obj(mode); let v = rt::lean_unbox(o) as u8; rt::lean_dec(o); v };
+            __frame.transfer(__a0);
+            __frame.transfer(__a1);
+            __frame.transfer(__a2);
+            let __r: Obj = l_LeanCents_Bindings_mulDiv_x3f(__a0, __a1, __a2, __a3);
             rt::Local::from_owned(__r)
         }
     }

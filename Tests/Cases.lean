@@ -162,7 +162,31 @@ def cases : List (String × Bool) := [
     let shares := m.allocate ws
     [0, 1, 2, 3, 4, 5, 6].all (fun k =>
       (Money.total (shares.take k)).amount ==
-        m.amount.sign * ((m.amount.natAbs - m.amount.natAbs * (ws.drop k).sum / ws.sum : Nat) : Int)))
+        m.amount.sign * ((m.amount.natAbs - m.amount.natAbs * (ws.drop k).sum / ws.sum : Nat) : Int))),
+  -- mulDiv / proration regressions (exact product rounded once vs daily rounding)
+  ("mulDiv proration $100 x 17/31 = $54.84 (differs from daily-rounded $54.91)",
+    let prorated := (usd 10000).mulDiv 17 31 .halfEven
+    let dailyFirst := ((usd 10000).divRound 31 .halfEven).amount * 17
+    prorated == usd 5484 && dailyFirst == 5491 && prorated.amount != dailyFirst),
+  ("mulDiv proration $100 x 17/31 halfUp",
+    (usd 10000).mulDiv 17 31 .halfUp == usd 5484),
+  ("mulDiv negative proration -$100 x 17/31",
+    (usd (-10000)).mulDiv 17 31 .halfEven == usd (-5484) &&
+      (usd (-10000)).mulDiv 17 31 .halfUp == usd (-5484)),
+  ("mulDiv ties both signs and modes",
+    (usd 10).mulDiv 1 4 .halfEven == usd 2 &&
+      (usd 10).mulDiv 1 4 .halfUp == usd 3 &&
+      (usd (-10)).mulDiv 1 4 .halfEven == usd (-2) &&
+      (usd (-10)).mulDiv 1 4 .halfUp == usd (-3) &&
+      (usd 10).mulDiv 3 4 .halfEven == usd 8 &&
+      (usd (-10)).mulDiv 3 4 .halfEven == usd (-8)),
+  ("mulDiv zero numerator, zero amount, exact divisibility",
+    (usd 10000).mulDiv 0 31 .halfEven == usd 0 &&
+      (jpy 0).mulDiv 17 31 .halfUp == jpy 0 &&
+      (jpy 100).mulDiv 3 4 .halfEven == jpy 75),
+  ("mulDiv? zero denominator rejected",
+    (usd 10000).mulDiv? 17 0 .halfEven == none &&
+      (usd 10000).mulDiv? 17 0 .halfUp == none)
 ]
 
 end LeanCents.Tests

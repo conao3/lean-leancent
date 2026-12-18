@@ -6,7 +6,13 @@ open LeanCents
 open LeanCents.Bindings
 
 private def expectedCategories : List String :=
-  ["allocate", "arithmetic", "div", "format", "percent", "split", "total"]
+  ["allocate", "arithmetic", "div", "format", "mulDiv", "percent", "split", "total"]
+
+private def expectedCategoryCounts : List (String × Nat) :=
+  [("allocate", 12), ("arithmetic", 4), ("div", 7), ("format", 4),
+   ("mulDiv", 14), ("percent", 8), ("split", 5), ("total", 2)]
+
+private def expectedTotalCases : Nat := 56
 
 private def fail {α : Type} (msg : String) : Except String α :=
   .error msg
@@ -59,12 +65,11 @@ private def parseOptIntList (j : Json) : Except String (Option (List Int)) := do
     pure none
   else
     let arr ← j.getArr?
-    let mut out : List Int := []
+    let mut out : Array Int := Array.mkEmpty arr.size
     for item in arr do
       let s ← item.getStr?
-      let n ← parseIntStr s
-      out := out ++ [n]
-    pure (some out)
+      out := out.push (← parseIntStr s)
+    pure (some out.toList)
 
 private def parseOptInt (j : Json) : Except String (Option Int) := do
   if j.isNull then
@@ -79,72 +84,104 @@ private def parseOptTaggedPair (j : Json) : Except String (Option TaggedMoney) :
   else
     pure (some (← parseTaggedPair j))
 
+private def checkUniqueKeys (category : String) (keys : Array String) : Except String Unit := do
+  let sorted := keys.qsort (· < ·)
+  for i in [1:sorted.size] do
+    if sorted[i - 1]! == sorted[i]! then
+      fail s!"category '{category}' has duplicate case: {sorted[i]!}"
+
+private def checkMoneyListResult (label : String) (c : Currency)
+    (actual : Option (List TaggedMoney)) (expected : Option (List Int)) : Except String Unit := do
+  match actual, expected with
+  | none, none => pure ()
+  | some parts, some expAmts =>
+    let gotAmts := parts.map (·.amount)
+    if gotAmts != expAmts then
+      fail s!"{label}: expected {repr expAmts}, got {repr gotAmts}"
+    for p in parts do
+      if p.currency != c then
+        fail s!"{label}: currency mismatch {repr p.currency} != {repr c}"
+  | got, exp =>
+    fail s!"{label}: expected {repr exp}, got {repr (got.map (·.map (·.amount)))}"
+
+private def checkMoneyOptResult (label : String) (c : Currency)
+    (actual : Option TaggedMoney) (expected : Option Int) : Except String Unit := do
+  match actual, expected with
+  | none, none => pure ()
+  | some res, some expAmt =>
+    if res.currency != c || res.amount != expAmt then
+      fail s!"{label}: expected ({repr c}, {expAmt}), got ({repr res.currency}, {res.amount})"
+  | got, exp =>
+    fail s!"{label}: expected {repr exp}, got {repr got}"
+
 private def checkAllocate (cases : Array Json) : Except String Nat := do
   if cases.isEmpty then fail "category 'allocate' has 0 cases"
-  let mut count := 0
+  let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let name ← getStr item "name"
+    keys := keys.push name
     let c ← parseCurrency (← getStr item "currency")
     let amt ← parseIntStr (← getStr item "amount")
     let wArr ← getArr item "weights"
-    let mut ws : List Nat := []
+    let mut ws : Array Nat := Array.mkEmpty wArr.size
     for wj in wArr do
-      ws := ws ++ [← parseNatStr (← wj.getStr?)]
+      ws := ws.push (← parseNatStr (← wj.getStr?))
     let expected ← parseOptIntList (← getField item "expected")
-    let actual := (Bindings.allocate? (mkMoney c amt) ws).map (·.map (·.amount))
-    if actual != expected then
-      fail s!"allocate/{name}: expected {repr expected}, got {repr actual}"
-    match Bindings.allocate? (mkMoney c amt) ws with
-    | some parts =>
-      for p in parts do
-        if p.currency != c then
-          fail s!"allocate/{name}: currency mismatch {repr p.currency} != {repr c}"
-    | none => pure ()
-    count := count + 1
-  if count != cases.size then
-    fail s!"allocate count mismatch: ran {count}, fixture has {cases.size}"
-  pure count
+    checkMoneyListResult s!"allocate/{name}" c (Bindings.allocate? (mkMoney c amt) ws.toList) expected
+  checkUniqueKeys "allocate" keys
+  pure keys.size
 
 private def checkSplit (cases : Array Json) : Except String Nat := do
   if cases.isEmpty then fail "category 'split' has 0 cases"
-  let mut count := 0
+  let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let name ← getStr item "name"
+    keys := keys.push name
     let c ← parseCurrency (← getStr item "currency")
     let amt ← parseIntStr (← getStr item "amount")
     let k ← parseNatStr (← getStr item "k")
     let expected ← parseOptIntList (← getField item "expected")
-    let actual := (Bindings.split? (mkMoney c amt) k).map (·.map (·.amount))
-    if actual != expected then
-      fail s!"split/{name}: expected {repr expected}, got {repr actual}"
-    count := count + 1
-  if count != cases.size then
-    fail s!"split count mismatch: ran {count}, fixture has {cases.size}"
-  pure count
+    checkMoneyListResult s!"split/{name}" c (Bindings.split? (mkMoney c amt) k) expected
+  checkUniqueKeys "split" keys
+  pure keys.size
 
 private def checkDiv (cases : Array Json) : Except String Nat := do
   if cases.isEmpty then fail "category 'div' has 0 cases"
-  let mut count := 0
+  let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let name ← getStr item "name"
+    keys := keys.push name
     let c ← parseCurrency (← getStr item "currency")
     let amt ← parseIntStr (← getStr item "amount")
     let d ← parseNatStr (← getStr item "d")
     let mode ← parseMode (← getStr item "mode")
     let expected ← parseOptInt (← getField item "expected")
-    let actual := (Bindings.div? (mkMoney c amt) d mode).map (·.amount)
-    if actual != expected then
-      fail s!"div/{name}: expected {repr expected}, got {repr actual}"
-    count := count + 1
-  if count != cases.size then
-    fail s!"div count mismatch: ran {count}, fixture has {cases.size}"
-  pure count
+    checkMoneyOptResult s!"div/{name}" c (Bindings.div? (mkMoney c amt) d mode) expected
+  checkUniqueKeys "div" keys
+  pure keys.size
+
+private def checkMulDiv (cases : Array Json) : Except String Nat := do
+  if cases.isEmpty then fail "category 'mulDiv' has 0 cases"
+  let mut keys : Array String := Array.mkEmpty cases.size
+  for item in cases do
+    let name ← getStr item "name"
+    keys := keys.push name
+    let c ← parseCurrency (← getStr item "currency")
+    let amt ← parseIntStr (← getStr item "amount")
+    let num ← parseNatStr (← getStr item "num")
+    let den ← parseNatStr (← getStr item "den")
+    let mode ← parseMode (← getStr item "mode")
+    let expected ← parseOptInt (← getField item "expected")
+    checkMoneyOptResult s!"mulDiv/{name}" c (Bindings.mulDiv? (mkMoney c amt) num den mode) expected
+  checkUniqueKeys "mulDiv" keys
+  pure keys.size
 
 private def checkPercent (cases : Array Json) : Except String Nat := do
   if cases.isEmpty then fail "category 'percent' has 0 cases"
-  let mut count := 0
+  let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let name ← getStr item "name"
+    keys := keys.push name
     let c ← parseCurrency (← getStr item "currency")
     let amt ← parseIntStr (← getStr item "amount")
     let mantissa ← parseNatStr (← getStr item "mantissa")
@@ -154,18 +191,17 @@ private def checkPercent (cases : Array Json) : Except String Nat := do
     let res := Bindings.percent (mkMoney c amt) (mkRate mantissa exponent) mode
     if res.currency != c || res.amount != expected then
       fail s!"percent/{name}: expected ({repr c}, {expected}), got ({repr res.currency}, {res.amount})"
-    count := count + 1
-  if count != cases.size then
-    fail s!"percent count mismatch: ran {count}, fixture has {cases.size}"
-  pure count
+  checkUniqueKeys "percent" keys
+  pure keys.size
 
 private def checkArithmetic (cases : Array Json) : Except String Nat := do
   if cases.isEmpty then fail "category 'arithmetic' has 0 cases"
-  let mut count := 0
+  let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let op ← getStr item "op"
     let a ← parseTaggedPair (← getField item "a")
     let b ← parseTaggedPair (← getField item "b")
+    keys := keys.push s!"{op}:{repr a}:{repr b}"
     let expected ← parseOptTaggedPair (← getField item "expected")
     let actual ←
       match op with
@@ -174,49 +210,38 @@ private def checkArithmetic (cases : Array Json) : Except String Nat := do
       | other => fail s!"arithmetic: unknown op '{other}'"
     if actual != expected then
       fail s!"arithmetic/{op}: expected {repr expected}, got {repr actual}"
-    count := count + 1
-  if count != cases.size then
-    fail s!"arithmetic count mismatch: ran {count}, fixture has {cases.size}"
-  pure count
+  checkUniqueKeys "arithmetic" keys
+  pure keys.size
 
 private def checkTotal (cases : Array Json) : Except String Nat := do
   if cases.isEmpty then fail "category 'total' has 0 cases"
-  let mut count := 0
+  let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let c ← parseCurrency (← getStr item "currency")
     let rawItems ← getArr item "items"
-    let mut ms : List TaggedMoney := []
+    let mut ms : Array TaggedMoney := Array.mkEmpty rawItems.size
     for raw in rawItems do
-      ms := ms ++ [← parseTaggedPair raw]
+      ms := ms.push (← parseTaggedPair raw)
+    let msList := ms.toList
+    keys := keys.push s!"{repr c}:{repr msList}"
     let expected ← parseOptInt (← getField item "expected")
-    let actual := (Bindings.total? c ms).map (·.amount)
-    if actual != expected then
-      fail s!"total/{repr c}: expected {repr expected}, got {repr actual}"
-    count := count + 1
-  if count != cases.size then
-    fail s!"total count mismatch: ran {count}, fixture has {cases.size}"
-  pure count
+    checkMoneyOptResult s!"total/{repr c}" c (Bindings.total? c msList) expected
+  checkUniqueKeys "total" keys
+  pure keys.size
 
 private def checkFormat (cases : Array Json) : Except String Nat := do
   if cases.isEmpty then fail "category 'format' has 0 cases"
-  let mut count := 0
+  let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let c ← parseCurrency (← getStr item "currency")
     let amt ← parseIntStr (← getStr item "amount")
+    keys := keys.push s!"{repr c}:{amt}"
     let expected ← getStr item "expected"
     let actual := Bindings.format (mkMoney c amt)
     if actual != expected then
       fail s!"format/{repr c}/{amt}: expected {repr expected}, got {repr actual}"
-    count := count + 1
-  if count != cases.size then
-    fail s!"format count mismatch: ran {count}, fixture has {cases.size}"
-  pure count
-
-private def expectedCategoryCounts : List (String × Nat) :=
-  [("allocate", 12), ("arithmetic", 4), ("div", 7), ("format", 4),
-   ("percent", 8), ("split", 5), ("total", 2)]
-
-private def expectedTotalCases : Nat := 42
+  checkUniqueKeys "format" keys
+  pure keys.size
 
 private def runFixture (root : Json) : Except String Nat := do
   let obj ← root.getObj?
@@ -234,11 +259,12 @@ private def runFixture (root : Json) : Except String Nat := do
   let nAllocate ← checkAllocate (← getArr root "allocate")
   let nSplit ← checkSplit (← getArr root "split")
   let nDiv ← checkDiv (← getArr root "div")
+  let nMulDiv ← checkMulDiv (← getArr root "mulDiv")
   let nPercent ← checkPercent (← getArr root "percent")
   let nArith ← checkArithmetic (← getArr root "arithmetic")
   let nTotal ← checkTotal (← getArr root "total")
   let nFormat ← checkFormat (← getArr root "format")
-  let totalRan := nAllocate + nSplit + nDiv + nPercent + nArith + nTotal + nFormat
+  let totalRan := nAllocate + nSplit + nDiv + nMulDiv + nPercent + nArith + nTotal + nFormat
   if totalRan != expectedTotalCases then
     fail s!"total case count mismatch: ran {totalRan}, expected {expectedTotalCases}"
   pure totalRan

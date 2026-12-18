@@ -87,3 +87,21 @@ open LeanCents
 
 /-- info: 'LeanCents.Money.percent_100' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.percent_100
+
+/-- info: 'LeanCents.Money.percent_eq_mulDiv' does not depend on any axioms -/
+#guard_msgs in #print axioms Money.percent_eq_mulDiv
+
+/-- info: 'LeanCents.Money.mulDiv_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Money.mulDiv_neg
+
+/-- info: 'LeanCents.Money.mulDiv_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Money.mulDiv_error
+
+/-- info: 'LeanCents.Money.mulDiv_exact' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.mulDiv_exact
+
+/-- info: 'LeanCents.Money.mulDiv?_zero' does not depend on any axioms -/
+#guard_msgs in #print axioms Money.mulDiv?_zero
+
+/-- info: 'LeanCents.Money.mulDiv?_pos' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Money.mulDiv?_pos

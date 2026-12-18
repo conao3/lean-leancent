@@ -1290,6 +1290,47 @@ def l_LeanCents_Bindings_neg___lam__0(x_1, x_2):
     x_3 = lean_int_neg(x_2)
     return x_3
 
+def l_LeanCents_Bindings_mulDiv_x3f(x_1, x_2, x_3, x_4):
+    x_5 = x_4
+    x_6 = Closure(l_LeanCents_Bindings_mulDiv_x3f___lam__0___boxed, 5, [x_2, x_3, x_5])
+    x_7 = l___private_LeanCents_Bindings_0__LeanCents_Bindings_liftOption(x_6, x_1)
+    return x_7
+
+def l_LeanCents_Bindings_mulDiv_x3f___lam__0___boxed(x_1, x_2, x_3, x_4, x_5):
+    x_6 = x_3
+    x_7 = x_4
+    x_8 = l_LeanCents_Bindings_mulDiv_x3f___lam__0(x_1, x_2, x_6, x_7, x_5)
+    lean_dec(x_5)
+    lean_dec(x_2)
+    return x_8
+
+def l_LeanCents_Bindings_mulDiv_x3f___lam__0(x_1, x_2, x_3, x_4, x_5):
+    x_6 = l_LeanCents_Money_mulDiv_x3f___redArg(x_5, x_1, x_2, x_3)
+    return x_6
+
+def l_LeanCents_Money_mulDiv_x3f___redArg(x_1, x_2, x_3, x_4):
+    x_5 = 0
+    x_6 = lean_nat_dec_lt(x_5, x_3)
+    __t = x_6
+    if __t == 0:
+        lean_dec(x_2)
+        x_7 = 0
+        return x_7
+    elif __t == 1:
+        x_8 = l_LeanCents_Money_mulDiv___redArg(x_1, x_2, x_3, x_4)
+        x_9 = Ctor(1, [x_8])
+        return x_9
+    else:
+        lean_internal_panic_unreachable()
+
+def l_LeanCents_Money_mulDiv___redArg(x_1, x_2, x_3, x_4):
+    x_5 = lean_nat_to_int(x_2)
+    x_6 = lean_int_mul(x_1, x_5)
+    lean_dec(x_5)
+    x_7 = l_LeanCents_Money_divRound___redArg(x_6, x_3, x_4)
+    lean_dec(x_6)
+    return x_7
+
 def l_LeanCents_Bindings_format(x_1):
     x_2 = x_1.sc[8]
     x_3 = x_1.objs[0]
@@ -2268,6 +2309,36 @@ def _pub_neg__local(m: "LeanCents_TaggedMoney | Lean[LeanCents_TaggedMoney] | Lo
 
 
 _m.attach(globals(), ["neg"], _pub_neg, "LeanCents.Bindings.neg", _pub_neg__lean, {"m": _D1}, _D1, _pub_neg__local)
+def _pub_mulDiv_q(m: "LeanCents_TaggedMoney", num: "Nat", den: "Nat", mode: "LeanCents_RoundingMode") -> "LeanCents_TaggedMoney | None":
+    "Lean `LeanCents.Bindings.mulDiv?`."
+    __a0 = _m.to_lean(_D0, m, "m")
+    __a1 = _m.to_lean(_D20, num, "num")
+    __a2 = _m.to_lean(_D20, den, "den")
+    __a3 = _m.to_lean(_D14, mode, "mode")
+    return _m.to_py(_D6, l_LeanCents_Bindings_mulDiv_x3f(__a0, __a1, __a2, __a3))
+
+
+def _pub_mulDiv_q__lean(m: "LeanCents_TaggedMoney | Lean[LeanCents_TaggedMoney]", num: "Nat | Lean[Nat]", den: "Nat | Lean[Nat]", mode: "LeanCents_RoundingMode | Lean[LeanCents_RoundingMode]") -> "Lean[LeanCents_TaggedMoney | None]":
+    "Lean `LeanCents.Bindings.mulDiv?`, on handles."
+    __a0 = _m.lean_arg(_D1, m, "m")
+    __a1 = _m.lean_arg(_D21, num, "num")
+    __a2 = _m.lean_arg(_D21, den, "den")
+    __a3 = _m.lean_arg(_D15, mode, "mode")
+    _m.give(m, num, den, mode)
+    return _m.handle(_D7, l_LeanCents_Bindings_mulDiv_x3f(__a0, __a1, __a2, __a3))
+
+
+def _pub_mulDiv_q__local(m: "LeanCents_TaggedMoney | Lean[LeanCents_TaggedMoney] | Local[LeanCents_TaggedMoney]", num: "Nat | Lean[Nat] | Local[Nat]", den: "Nat | Lean[Nat] | Local[Nat]", mode: "LeanCents_RoundingMode | Lean[LeanCents_RoundingMode] | Local[LeanCents_RoundingMode]") -> "Local[LeanCents_TaggedMoney | None]":
+    "Lean `LeanCents.Bindings.mulDiv?`, on local handles."
+    __a0 = _m.local_arg(_D1, m, "m", True)
+    __a1 = _m.local_arg(_D21, num, "num", True)
+    __a2 = _m.local_arg(_D21, den, "den", True)
+    __a3 = _m.local_arg(_D15, mode, "mode", True)
+    _m.give(m, num, den, mode)
+    return _m.local_handle(_D7, l_LeanCents_Bindings_mulDiv_x3f(__a0, __a1, __a2, __a3))
+
+
+_m.attach(globals(), ["mulDiv_q"], _pub_mulDiv_q, "LeanCents.Bindings.mulDiv?", _pub_mulDiv_q__lean, {"m": _D1, "num": _D21, "den": _D21, "mode": _D15}, _D7, _pub_mulDiv_q__local)
 def _pub_format(m: "LeanCents_TaggedMoney") -> "str":
     "Lean `LeanCents.Bindings.format`."
     __a0 = _m.to_lean(_D0, m, "m")

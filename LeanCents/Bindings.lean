@@ -150,6 +150,10 @@ def format (m : TaggedMoney) : String :=
 def div? (m : TaggedMoney) (d : Nat) (mode : RoundingMode) : Option TaggedMoney :=
   liftOption (fun x => x.div? d mode) m
 
+/-- Checked multiply-divide (exact product, rounded once): `none` when `den = 0`. -/
+def mulDiv? (m : TaggedMoney) (num den : Nat) (mode : RoundingMode) : Option TaggedMoney :=
+  liftOption (fun x => x.mulDiv? num den mode) m
+
 /-- Checked equal split: `none` when `k = 0`. -/
 def split? (m : TaggedMoney) (k : Nat) : Option (List TaggedMoney) :=
   liftOptionList (fun x => x.split? k) m

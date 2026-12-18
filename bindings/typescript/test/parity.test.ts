@@ -13,14 +13,37 @@ const EXPECTED_CATEGORIES = [
   "arithmetic",
   "div",
   "format",
+  "mulDiv",
   "percent",
   "split",
   "total",
 ]
 
+const EXPECTED_COUNTS: Record<string, number> = {
+  allocate: 12,
+  arithmetic: 4,
+  div: 7,
+  format: 4,
+  mulDiv: 14,
+  percent: 8,
+  split: 5,
+  total: 2,
+}
+
 describe("leancents TypeScript bindings (parity)", () => {
-  it("fixture covers exact expected categories with no unknown/missing keys", () => {
+  it("fixture covers exact expected categories, counts, and unique cases", () => {
     assert.deepEqual(Object.keys(fixtures).sort(), EXPECTED_CATEGORIES)
+    let total = 0
+    for (const cat of EXPECTED_CATEGORIES) {
+      const list = fixtures[cat]
+      assert.equal(list.length, EXPECTED_COUNTS[cat], `count mismatch for ${cat}`)
+      total += list.length
+      const keys = list.map((tc: Record<string, unknown>) =>
+        typeof tc.name === "string" ? tc.name : JSON.stringify(tc),
+      )
+      assert.equal(new Set(keys).size, keys.length, `duplicate case in ${cat}`)
+    }
+    assert.equal(total, 56)
   })
 
   for (const tc of fixtures.allocate) {
@@ -55,6 +78,7 @@ describe("leancents TypeScript bindings (parity)", () => {
           res!.map((p) => p.amount.toString()),
           tc.expected,
         )
+        assert.ok(res!.every((p) => p.currency === tc.currency))
       }
     })
   }
@@ -66,6 +90,20 @@ describe("leancents TypeScript bindings (parity)", () => {
       if (tc.expected === null) {
         assert.equal(res, null)
       } else {
+        assert.equal(res?.currency, tc.currency)
+        assert.equal(res?.amount.toString(), tc.expected)
+      }
+    })
+  }
+
+  for (const tc of fixtures.mulDiv) {
+    it(`mulDiv: ${tc.name}`, () => {
+      const m = lc.mkMoney(tc.currency as LeanCents_Currency, BigInt(tc.amount))
+      const res = lc.mulDivQ(m, BigInt(tc.num), BigInt(tc.den), tc.mode as LeanCents_RoundingMode)
+      if (tc.expected === null) {
+        assert.equal(res, null)
+      } else {
+        assert.equal(res?.currency, tc.currency)
         assert.equal(res?.amount.toString(), tc.expected)
       }
     })
@@ -76,6 +114,7 @@ describe("leancents TypeScript bindings (parity)", () => {
       const m = lc.mkMoney(tc.currency as LeanCents_Currency, BigInt(tc.amount))
       const r = lc.mkRate(BigInt(tc.mantissa), BigInt(tc.exponent))
       const res = lc.percent(m, r, tc.mode as LeanCents_RoundingMode)
+      assert.equal(res.currency, tc.currency)
       assert.equal(res.amount.toString(), tc.expected)
     })
   }
@@ -103,6 +142,7 @@ describe("leancents TypeScript bindings (parity)", () => {
       if (tc.expected === null) {
         assert.equal(res, null)
       } else {
+        assert.equal(res?.currency, tc.currency)
         assert.equal(res?.amount.toString(), tc.expected)
       }
     })
@@ -185,5 +225,15 @@ describe("leancents TypeScript stack-safe 4096-item regressions", () => {
       assert.equal(parts[i].amount, i < r ? q - 1n : q)
     }
     assert.deepEqual(lc.totalQ("USD", parts), { currency: "USD", amount: -100000n })
+  })
+
+  it("prorates $100 x 17/31 to $54.84 rather than daily-rounded $54.91", () => {
+    const prorated = lc.mulDivQ(lc.usd(10000n), 17n, 31n, "halfEven")
+    const daily = lc.divQ(lc.usd(10000n), 31n, "halfEven")
+    assert.ok(prorated !== null && daily !== null)
+    assert.equal(prorated.currency, "USD")
+    assert.equal(prorated.amount, 5484n)
+    assert.equal(daily.amount * 17n, 5491n)
+    assert.notEqual(prorated.amount, daily.amount * 17n)
   })
 })

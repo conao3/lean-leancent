@@ -144,6 +144,29 @@ func MkRate(a0 *big.Int, a1 *big.Int) (LeanCentsRate, error) {
 	return _lfCodecLeanCentsRate.FromLean(_lfResult), nil
 }
 
+func MulDivQ(a0 LeanCentsTaggedMoney, a1 *big.Int, a2 *big.Int, a3 LeanCentsRoundingMode) (*LeanCentsTaggedMoney, error) {
+	_lfCodecsOnce.Do(_lfBuildCodecs)
+	var _lfValidation leanfran.ValidationError
+	leanfran.CheckAt(&_lfValidation, _lfCodecLeanCentsTaggedMoney, a0, "m")
+	if issue := leanfran.IntegerIssue(a1, true); issue != "" {
+		_lfValidation.Add(issue, "num")
+	}
+	if issue := leanfran.IntegerIssue(a2, true); issue != "" {
+		_lfValidation.Add(issue, "den")
+	}
+	if len(_lfValidation.Issues) != 0 {
+		err := &leanfran.ValidationError{Issues: _lfValidation.Issues}
+		return leanfran.Zero[*LeanCentsTaggedMoney](), err
+	}
+	v0 := _lfCodecLeanCentsTaggedMoney.ToLean(a0)
+	v1 := _lfCodec0.ToLean(a1)
+	v2 := _lfCodec0.ToLean(a2)
+	v3 := _lfCodecLeanCentsRoundingMode.ToLean(a3)
+	_lfResult := l_LeanCents_Bindings_mulDiv_x3f(v0, v1, v2, uint8(rt.Lean_unbox(v3)))
+	defer rt.Lean_dec(_lfResult)
+	return _lfCodec2.FromLean(_lfResult), nil
+}
+
 func Neg(a0 LeanCentsTaggedMoney) (LeanCentsTaggedMoney, error) {
 	_lfCodecsOnce.Do(_lfBuildCodecs)
 	var _lfValidation leanfran.ValidationError
@@ -379,6 +402,19 @@ func (api lfScopedHandle) MkRate(a0 leanfran.ValueInput[leanfran.NatType], a1 le
 	op.Acquire(inputs[:])
 	raw := l_LeanCents_Bindings_mkRate(inputs[0].Lean(), inputs[1].Lean())
 	return leanfran.WrapValueIn[LeanCentsRate](op, raw)
+}
+
+func (lfHandle) MulDivQ(a0 leanfran.ValueInput[LeanCentsTaggedMoney], a1 leanfran.ValueInput[leanfran.NatType], a2 leanfran.ValueInput[leanfran.NatType], a3 leanfran.ValueInput[LeanCentsRoundingMode]) leanfran.Value[leanfran.OptionType[LeanCentsTaggedMoney]] {
+	return lfScopedHandle{}.MulDivQ(a0, a1, a2, a3)
+}
+
+func (api lfScopedHandle) MulDivQ(a0 leanfran.ValueInput[LeanCentsTaggedMoney], a1 leanfran.ValueInput[leanfran.NatType], a2 leanfran.ValueInput[leanfran.NatType], a3 leanfran.ValueInput[LeanCentsRoundingMode]) leanfran.Value[leanfran.OptionType[LeanCentsTaggedMoney]] {
+	inputs := [4]leanfran.ValueUse{a0.Use(), a1.Use(), a2.Use(), a3.Use()}
+	op := leanfran.BeginValueOperation(api.scope, inputs[:])
+	defer op.End()
+	op.Acquire(inputs[:])
+	raw := l_LeanCents_Bindings_mulDiv_x3f(inputs[0].Lean(), inputs[1].Lean(), inputs[2].Lean(), uint8(rt.Lean_unbox(inputs[3].Lean())))
+	return leanfran.WrapValueIn[leanfran.OptionType[LeanCentsTaggedMoney]](op, raw)
 }
 
 func (lfHandle) Neg(a0 leanfran.ValueInput[LeanCentsTaggedMoney]) leanfran.Value[LeanCentsTaggedMoney] {

@@ -26,15 +26,38 @@ EXPECTED_CATEGORIES = [
     "arithmetic",
     "div",
     "format",
+    "mulDiv",
     "percent",
     "split",
     "total",
 ]
 
+EXPECTED_COUNTS = {
+    "allocate": 12,
+    "arithmetic": 4,
+    "div": 7,
+    "format": 4,
+    "mulDiv": 14,
+    "percent": 8,
+    "split": 5,
+    "total": 2,
+}
+
 
 class ParityTest(unittest.TestCase):
     def test_fixture_categories(self) -> None:
         self.assertEqual(sorted(FIXTURES.keys()), EXPECTED_CATEGORIES)
+        total = 0
+        for cat in EXPECTED_CATEGORIES:
+            cases = FIXTURES[cat]
+            self.assertEqual(len(cases), EXPECTED_COUNTS[cat], msg=f"count mismatch for {cat}")
+            total += len(cases)
+            keys = [
+                tc["name"] if "name" in tc else json.dumps(tc, sort_keys=True)
+                for tc in cases
+            ]
+            self.assertEqual(len(set(keys)), len(keys), msg=f"duplicate case in {cat}")
+        self.assertEqual(total, 56)
 
     def test_allocate(self) -> None:
         for tc in FIXTURES["allocate"]:
@@ -58,6 +81,7 @@ class ParityTest(unittest.TestCase):
                 else:
                     self.assertIsNotNone(res)
                     self.assertEqual([str(p.amount) for p in res], tc["expected"])
+                    self.assertTrue(all(p.currency == CURRENCIES[tc["currency"]] for p in res))
 
     def test_div(self) -> None:
         for tc in FIXTURES["div"]:
@@ -68,6 +92,19 @@ class ParityTest(unittest.TestCase):
                     self.assertIsNone(res)
                 else:
                     self.assertIsNotNone(res)
+                    self.assertEqual(res.currency, CURRENCIES[tc["currency"]])
+                    self.assertEqual(str(res.amount), tc["expected"])
+
+    def test_mul_div(self) -> None:
+        for tc in FIXTURES["mulDiv"]:
+            with self.subTest(tc["name"]):
+                m = lc.mkMoney(CURRENCIES[tc["currency"]], int(tc["amount"]))
+                res = lc.mulDiv_q(m, int(tc["num"]), int(tc["den"]), MODES[tc["mode"]])
+                if tc["expected"] is None:
+                    self.assertIsNone(res)
+                else:
+                    self.assertIsNotNone(res)
+                    self.assertEqual(res.currency, CURRENCIES[tc["currency"]])
                     self.assertEqual(str(res.amount), tc["expected"])
 
     def test_percent(self) -> None:
@@ -76,6 +113,7 @@ class ParityTest(unittest.TestCase):
                 m = lc.mkMoney(CURRENCIES[tc["currency"]], int(tc["amount"]))
                 r = lc.mkRate(int(tc["mantissa"]), int(tc["exponent"]))
                 res = lc.percent(m, r, MODES[tc["mode"]])
+                self.assertEqual(res.currency, CURRENCIES[tc["currency"]])
                 self.assertEqual(str(res.amount), tc["expected"])
 
     def test_arithmetic(self) -> None:
@@ -100,6 +138,7 @@ class ParityTest(unittest.TestCase):
                     self.assertIsNone(res)
                 else:
                     self.assertIsNotNone(res)
+                    self.assertEqual(res.currency, CURRENCIES[tc["currency"]])
                     self.assertEqual(str(res.amount), tc["expected"])
 
     def test_format(self) -> None:
@@ -188,6 +227,23 @@ class ParityTest(unittest.TestCase):
         self.assertIsNotNone(split_tot)
         assert split_tot is not None
         self.assertEqual(split_tot.amount, -100000)
+
+    def test_proration_differs_from_daily_rounding(self) -> None:
+        import leancents as pub
+
+        prorated = pub.mul_div(pub.usd(10000), 17, 31, pub.RoundingMode.halfEven)
+        daily = pub.div(pub.usd(10000), 31, pub.RoundingMode.halfEven)
+        self.assertIsNotNone(prorated)
+        self.assertIsNotNone(daily)
+        assert prorated is not None and daily is not None
+        self.assertEqual(prorated.currency, pub.Currency.USD)
+        self.assertEqual(prorated.amount, 5484)
+        self.assertEqual(daily.amount * 17, 5491)
+        self.assertNotEqual(prorated.amount, daily.amount * 17)
+        with self.assertRaises((ValidationError, ValueError, TypeError)):
+            pub.mul_div(pub.usd(10000), -1, 31, pub.RoundingMode.halfEven)
+        with self.assertRaises((ValidationError, ValueError, TypeError)):
+            pub.mul_div(pub.usd(10000), 17, -1, pub.RoundingMode.halfEven)
 
 
 if __name__ == "__main__":
