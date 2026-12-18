@@ -102,7 +102,7 @@ def main : IO Unit := do
 
 Run with `lake build --wfail && lake exe demo`.
 
-### TypeScript (local npm tarball; requires Node.js + `tsc`)
+### TypeScript (local npm tarball; requires Node.js >= 22.6 for native `.ts` execution, tested on Node.js 24, + `tsc`)
 
 ```sh
 (cd /path/to/lean-leancents/bindings/typescript && npm ci && npm run build && npm pack)
@@ -110,7 +110,8 @@ npm init -y && npm pkg set type=module
 npm install /path/to/lean-leancents/bindings/typescript/leancents-0.1.0.tgz
 ```
 
-In `demo.ts` (run with `node demo.ts`, or type-check with `tsc --noEmit`):
+In `demo.ts` (type-check and run with
+`tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck demo.ts && node demo.ts`):
 
 ```ts
 import { allocate, format, mkRate, percent, usd } from "leancents"

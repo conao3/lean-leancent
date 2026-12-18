@@ -6,9 +6,10 @@ open LeanCents
 set_option assay.failOnHole true
 
 /-!
-Mutation audit of `Money.divRound`, `Money.split`, and `Money.allocate` using leanassay.
+Mutation audit of `Money.divRound`, `Money.split`, `Money.allocate`, and `Money.percent` using
+leanassay.
 
-All three `#assay` commands live in one file so leanassay derives `Repr`, `DecidableEq`,
+All four `#assay` commands live in one file so leanassay derives `Repr`, `DecidableEq`,
 `Arbitrary`, and `Shrinkable` instances once without cross-file instance clashes.
 
 Three proved theorems are intentionally omitted from the `using` lists because none of the
