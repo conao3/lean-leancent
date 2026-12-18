@@ -141,7 +141,33 @@ variable {c : Currency}
 `0 < ws.sum` rejects an empty or all-zero weight list; for literal weights it
 is found automatically (`(usd 10000).allocate [50, 30, 20]`). -/
 def allocate (m : Money c) (ws : List Nat) (_h : 0 < ws.sum := by decide) : List (Money c) :=
-  (allocInt m.amount ws).map Money.mk
+  let n := m.amount.natAbs
+  let totalW := ws.sum
+  let s := m.amount.sign
+  (ws.foldl (fun (acc : Nat × List (Money c)) w =>
+    let rem' := acc.1 - w
+    let share := n * acc.1 / totalW - n * rem' / totalW
+    (rem', ⟨s * (share : Int)⟩ :: acc.2)) (totalW, [])).2.reverse
+
+private theorem foldl_alloc_eq (n totalW : Nat) (s : Int) (rem : Nat) (acc : List (Money c))
+    (ws : List Nat) :
+    (ws.foldl (fun (st : Nat × List (Money c)) w =>
+      let rem' := st.1 - w
+      let share := n * st.1 / totalW - n * rem' / totalW
+      (rem', (⟨s * (share : Int)⟩ : Money c) :: st.2)) (rem, acc)).2.reverse =
+    acc.reverse ++ (allocGo n totalW rem ws).map (fun x => ⟨s * (x : Int)⟩) := by
+  induction ws generalizing rem acc with
+  | nil => simp [allocGo]
+  | cons w ws ih =>
+    simp only [List.foldl_cons, allocGo, List.map_cons]
+    rw [ih]
+    simp [List.reverse_cons, List.append_assoc]
+
+private theorem allocate_eq_allocInt (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
+    m.allocate ws h = (allocInt m.amount ws).map Money.mk := by
+  unfold allocate allocInt allocNat
+  rw [foldl_alloc_eq, List.reverse_nil, List.nil_append, List.map_map]
+  rfl
 
 /-- Checked allocation: `none` when the weights are empty or all zero. -/
 def allocate? (m : Money c) (ws : List Nat) : Option (List (Money c)) :=
@@ -161,12 +187,12 @@ theorem allocate?_pos (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
 theorem total_allocate (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
     total (m.allocate ws h) = m := by
   ext
-  simp [total, allocate, List.map_map, Function.comp_def, sum_allocInt _ _ h]
+  simp [total, allocate_eq_allocInt, List.map_map, Function.comp_def, sum_allocInt _ _ h]
 
 /-- **Count**: an allocation has one part per weight. -/
 theorem length_allocate (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
     (m.allocate ws h).length = ws.length := by
-  simp [allocate, allocInt, length_allocNat]
+  simp [allocate_eq_allocInt, allocInt, length_allocNat]
 
 /-- A checked allocation that succeeds keeps the total and has one part per weight. -/
 theorem allocate?_spec (m : Money c) (ws : List Nat) (xs : List (Money c))
@@ -181,7 +207,7 @@ theorem allocate?_spec (m : Money c) (ws : List Nat) (xs : List (Money c))
 /-- **Symmetry**: allocating `-m` negates every part of allocating `m`. -/
 theorem allocate_neg (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
     (-m).allocate ws h = (m.allocate ws h).map (fun p => -p) := by
-  simp only [allocate, allocInt, neg_amount, Int.natAbs_neg, Int.sign_neg, List.map_map,
+  simp only [allocate_eq_allocInt, allocInt, neg_amount, Int.natAbs_neg, Int.sign_neg, List.map_map,
     Function.comp_def]
   congr 1
   funext x
@@ -192,7 +218,8 @@ theorem allocate_neg (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
 theorem allocate_nonneg (m : Money c) (ws : List Nat) (h : 0 < ws.sum) (ha : 0 ≤ m.amount) :
     ∀ p ∈ m.allocate ws h, 0 ≤ p.amount := by
   intro p hp
-  unfold allocate allocInt at hp
+  rw [allocate_eq_allocInt] at hp
+  unfold allocInt at hp
   rw [List.map_map, List.mem_map] at hp
   obtain ⟨x, -, rfl⟩ := hp
   show 0 ≤ m.amount.sign * (x : Int)
@@ -222,7 +249,8 @@ theorem allocate_quota (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
     ∀ wp ∈ ws.zip (m.allocate ws h),
       (wp.2.amount * (ws.sum : Int) - m.amount * (wp.1 : Int)).natAbs < ws.sum := by
   intro ⟨w, p⟩ hmem
-  unfold allocate allocInt at hmem
+  rw [allocate_eq_allocInt] at hmem
+  unfold allocInt at hmem
   rw [List.map_map] at hmem
   obtain ⟨x, hx, hp⟩ := mem_zip_map_right _ hmem
   have hq := allocGo_quota m.amount.natAbs ws.sum h ws (w, x) hx
@@ -245,7 +273,8 @@ theorem allocate_quota (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
 theorem allocate_zero_weight (m : Money c) (ws : List Nat) (h : 0 < ws.sum) :
     ∀ wp ∈ ws.zip (m.allocate ws h), wp.1 = 0 → wp.2 = 0 := by
   intro ⟨w, p⟩ hmem hw
-  unfold allocate allocInt at hmem
+  rw [allocate_eq_allocInt] at hmem
+  unfold allocInt at hmem
   rw [List.map_map] at hmem
   obtain ⟨x, hx, hp⟩ := mem_zip_map_right _ hmem
   have hx0 : x = 0 := allocGo_zero_weight m.amount.natAbs ws.sum ws.sum ws (w, x) hx hw

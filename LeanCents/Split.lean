@@ -66,7 +66,14 @@ variable {c : Currency}
 the first parts. The proof `0 < k` makes a zero-way split impossible; for a
 literal `k` it is found automatically (`(usd 10000).split 3`). -/
 def split (m : Money c) (k : Nat) (_h : 0 < k := by decide) : List (Money c) :=
-  (splitInt m.amount k).map Money.mk
+  let n := m.amount.natAbs
+  let s := m.amount.sign
+  (List.replicate (n % k) (n / k + 1) ++ List.replicate (k - n % k) (n / k)).map
+    (fun (x : Nat) => ⟨s * (x : Int)⟩)
+
+private theorem split_eq_splitInt (m : Money c) (k : Nat) (h : 0 < k) :
+    m.split k h = (splitInt m.amount k).map Money.mk := by
+  simp [split, splitInt, splitNat]
 
 /-- Checked split: `none` when `k = 0`. -/
 def split? (m : Money c) (k : Nat) : Option (List (Money c)) :=
@@ -75,11 +82,11 @@ def split? (m : Money c) (k : Nat) : Option (List (Money c)) :=
 /-- **Conservation**: the parts of a split always add up to the original. -/
 theorem total_split (m : Money c) (k : Nat) (h : 0 < k) : total (m.split k h) = m := by
   ext
-  simp [total, split, List.map_map, Function.comp_def, sum_splitInt _ _ h]
+  simp [total, split_eq_splitInt, List.map_map, Function.comp_def, sum_splitInt _ _ h]
 
 /-- **Count**: a split into `k` parts has exactly `k` parts. -/
 theorem length_split (m : Money c) (k : Nat) (h : 0 < k) : (m.split k h).length = k := by
-  simp [split, length_splitInt _ _ h]
+  simp [split_eq_splitInt, length_splitInt _ _ h]
 
 theorem split?_zero (m : Money c) : m.split? 0 = none := rfl
 
@@ -100,7 +107,7 @@ theorem split?_spec (m : Money c) (k : Nat) (ps : List (Money c))
 (for every amount, zero included). -/
 theorem split_neg (m : Money c) (k : Nat) (h : 0 < k) :
     (-m).split k h = (m.split k h).map (fun p => -p) := by
-  simp only [split, splitInt, neg_amount, Int.natAbs_neg, Int.sign_neg, List.map_map,
+  simp only [split_eq_splitInt, splitInt, neg_amount, Int.natAbs_neg, Int.sign_neg, List.map_map,
     Function.comp_def]
   congr 1
   funext x
@@ -125,7 +132,8 @@ private theorem mem_split_amount {m : Money c} {k : Nat} {h : 0 < k} {p : Money 
     (hp : p ∈ m.split k h) :
     ∃ x : Nat, (x = m.amount.natAbs / k ∨ x = m.amount.natAbs / k + 1) ∧
       p.amount = m.amount.sign * (x : Int) := by
-  unfold split splitInt at hp
+  rw [split_eq_splitInt] at hp
+  unfold splitInt at hp
   rw [List.map_map, List.mem_map] at hp
   obtain ⟨x, hx, rfl⟩ := hp
   exact ⟨x, mem_splitNat hx, rfl⟩
@@ -157,8 +165,7 @@ theorem split_eq_replicate_append (m : Money c) (k : Nat) (h : 0 < k) :
           (⟨m.amount.sign * ((m.amount.natAbs / k + 1 : Nat) : Int)⟩ : Money c) ++
         List.replicate (k - m.amount.natAbs % k)
           (⟨m.amount.sign * ((m.amount.natAbs / k : Nat) : Int)⟩ : Money c) := by
-  simp only [split, splitInt, splitNat, List.map_append,
-    List.map_replicate]
+  simp only [split, List.map_append, List.map_replicate]
 
 end Money
 

@@ -55,7 +55,20 @@ The proof `0 < d` makes division by zero impossible; for a literal divisor it
 is found automatically (`(usd 5).divRound 2 .halfUp`). -/
 def divRound (m : Money c) (d : Nat) (mode : RoundingMode) (_h : 0 < d := by decide) :
     Money c :=
-  ⟨mode.roundInt m.amount d⟩
+  let n := m.amount.natAbs
+  let q := n / d
+  let r := n % d
+  let mag : Nat :=
+    match mode with
+    | .halfUp => if d ≤ 2 * r then q + 1 else q
+    | .halfEven =>
+      if d < 2 * r then q + 1
+      else if 2 * r < d then q
+      else if q % 2 = 0 then q else q + 1
+  ⟨if 0 ≤ m.amount then (mag : Int) else -(mag : Int)⟩
+
+private theorem divRound_eq_roundInt (m : Money c) (d : Nat) (mode : RoundingMode) (h : 0 < d) :
+    m.divRound d mode h = ⟨mode.roundInt m.amount d⟩ := rfl
 
 /-- Checked division: `none` when the divisor is `0`. -/
 def div? (m : Money c) (d : Nat) (mode : RoundingMode) : Option (Money c) :=
@@ -83,7 +96,7 @@ private theorem roundNat_exact (mode : RoundingMode) (n d : Nat) (h : 0 < d) :
 theorem divRound_neg (m : Money c) (d : Nat) (mode : RoundingMode) (h : 0 < d) :
     (-m).divRound d mode h = -(m.divRound d mode h) := by
   ext
-  simp only [divRound, neg_amount, RoundingMode.roundInt, Int.natAbs_neg]
+  simp only [divRound_eq_roundInt, neg_amount, RoundingMode.roundInt, Int.natAbs_neg]
   by_cases h1 : 0 < m.amount
   · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   · by_cases h2 : m.amount = 0
@@ -98,7 +111,7 @@ theorem divRound_exact (k : Int) (d : Nat) (mode : RoundingMode) (h : 0 < d) :
   have habs : (k * (d : Int)).natAbs = k.natAbs * d := by
     simp [Int.natAbs_mul]
   have hd : (0 : Int) < d := by exact_mod_cast h
-  simp only [divRound, RoundingMode.roundInt, habs, roundNat_exact mode _ d h]
+  simp only [divRound_eq_roundInt, RoundingMode.roundInt, habs, roundNat_exact mode _ d h]
   by_cases hk : 0 ≤ k
   · rw [ite_eq_left (Int.mul_nonneg hk (Int.le_of_lt hd))]
     omega
@@ -145,6 +158,7 @@ private theorem roundInt_eq (mode : RoundingMode) (a : Int) (d : Nat) (h : 0 < d
 in both modes. -/
 theorem divRound_error (m : Money c) (d : Nat) (mode : RoundingMode) (h : 0 < d) :
     2 * ((m.divRound d mode h).amount * d - m.amount).natAbs ≤ d := by
+  rw [divRound_eq_roundInt]
   have he := roundNat_err mode m.amount.natAbs d h
   show 2 * (mode.roundInt m.amount d * d - m.amount).natAbs ≤ d
   unfold RoundingMode.roundInt
@@ -164,6 +178,7 @@ theorem divRound_error (m : Money c) (d : Nat) (mode : RoundingMode) (h : 0 < d)
 theorem divRound_halfUp_tie (m : Money c) (d : Nat) (h : 0 < d)
     (ht : 2 * (m.amount.natAbs % d) = d) :
     (m.divRound d .halfUp h).amount = m.amount.sign * ((m.amount.natAbs / d + 1 : Nat) : Int) := by
+  rw [divRound_eq_roundInt]
   have hr : RoundingMode.halfUp.roundNat m.amount.natAbs d = m.amount.natAbs / d + 1 := by
     simp only [RoundingMode.roundNat]; split <;> omega
   show RoundingMode.halfUp.roundInt m.amount d = _
@@ -175,6 +190,7 @@ theorem divRound_halfEven_tie (m : Money c) (d : Nat) (h : 0 < d)
     (m.divRound d .halfEven h).amount = m.amount.sign *
       ((if m.amount.natAbs / d % 2 = 0 then m.amount.natAbs / d else m.amount.natAbs / d + 1 :
         Nat) : Int) := by
+  rw [divRound_eq_roundInt]
   have hr : RoundingMode.halfEven.roundNat m.amount.natAbs d =
       if m.amount.natAbs / d % 2 = 0 then m.amount.natAbs / d else m.amount.natAbs / d + 1 := by
     simp only [RoundingMode.roundNat]; rw [ite_eq_right (by omega), ite_eq_right (by omega)]

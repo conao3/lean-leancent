@@ -122,10 +122,53 @@ Proved for every amount (zero and negative included) and every `k > 0`:
 - `Money.allocate_neg`, `Money.allocate_nonneg`, `Money.allocate_zero_weight`: negative symmetry,
   non-negativity, and zero weight implies zero share
 
+## Mutation audit
+
+A separate Lake package under `audit/` runs
+[leanassay](https://github.com/conao3/lean-leanassay) (pinned at
+`c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) against `Money.divRound`,
+`Money.split`, and `Money.allocate` without adding any external dependency to
+the core `LeanCents` library:
+
+```sh
+nix develop -c make audit   # lake -d audit build --wfail
+```
+
+Results (76 mutants, 0 holes, 0 untested, 0 timed out):
+
+| function | mutants | killed | equivalent | stillborn | holes |
+|---|---:|---:|---:|---:|---:|
+| `Money.divRound` | 50 | 47 | 2 | 1 | 0 |
+| `Money.split` | 15 | 15 | 0 | 0 | 0 |
+| `Money.allocate` | 11 | 11 | 0 | 0 | 0 |
+
+Examples of real bugs caught by the specification theorems:
+
+- Swapping the tie rule in `Money.divRound` (`≤ ↦ <` in `halfUp`, or swapping
+  the `halfUp` and `halfEven` arms) still satisfies `divRound_neg`,
+  `divRound_exact`, and `divRound_error`, and is caught specifically by
+  `divRound_halfUp_tie` / `divRound_halfEven_tie`.
+- Swapping the `++` operands in `Money.split` (putting remainder cents at the
+  end instead of the start) still satisfies `total_split`, `length_split`,
+  `split_neg`, and `split_fair`, and is caught specifically by
+  `split_eq_replicate_append`.
+- In `Money.allocate`, mutating the remaining-weight subtraction (`- ↦ +` or
+  swapping operands) or using a naive sequential-remainder allocator that gives
+  `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]` on `usd 10` with weights
+  `[1, 1, 1, 1, 1, 1, 1, 1, 1, 91]` still preserves total and length, and is
+  caught by `allocate_quota`.
+
+Limitations: `#assay` uses bounded random sampling (not exhaustive proof), and
+three proved theorems (`split_nonneg`, `length_allocate`, `allocate_nonneg`)
+are omitted from `audit/Audit.lean`'s `using` lists because they hold
+structurally across all generated syntactic body edits (and would trigger
+leanassay's zero-kill warning under `--wfail`).
+
 ## Development
 
 ```sh
 nix develop -c make check   # format check, lake build --wfail, leankeel, lake test
+nix develop -c make audit   # leanassay mutation audit (separate audit/ package)
 nix build                   # build and test in Nix
 nix run                     # run the test driver
 ```

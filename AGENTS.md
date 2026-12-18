@@ -53,18 +53,22 @@ These properties are also tested in `Tests/Cases.lean` and `Tests/Static.lean`.
 
 ## Mutation audit
 
-A leanassay audit (`#assay Money.split using Money.total_split Money.length_split
-Money.split_neg` and `#assay Money.divRound using Money.divRound_neg Money.divRound_exact`, with
-leanassay at `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) was tried in a separate `audit/` Lake
-package and is not kept:
+A separate Lake package in `audit/` runs [leanassay](https://github.com/conao3/lean-leanassay)
+(pinned at `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799` in `audit/lakefile.toml` and
+`audit/lake-manifest.json`, keeping the core library free of external dependencies) via
+`nix develop -c make audit` (`lake -d audit build --wfail`):
 
-- `#assay` mutates only the body of the function it names. `Money.split` and `Money.divRound`
-  delegate to the private helpers, so it produced 0 mutants for `Money.split` and 1 for
-  `Money.divRound`, and could not reach the allocation or rounding logic.
-- The private helpers cannot be named from another package, so they cannot be audited without
-  making them public, which this library avoids.
-- `divRound_neg` killed no mutant, and the two files clashed on a derived instance when built
-  together, so `lake -d audit build --wfail` failed.
-
-An audit would need theorems that pin the rounding result (nearest value, tie rule) and the
-allocation order, stated on a public definition that carries the logic itself.
+- `Money.divRound`, `Money.split`, and `Money.allocate` carry their arithmetic/branching logic
+  directly in their public bodies so `#assay` mutates the real implementations while all
+  zero-divisor helpers (`roundNat`, `roundInt`, `splitNat`, `splitInt`, `allocGo`, `allocNat`,
+  `allocInt`) remain `private`.
+- All three `#assay` commands live in a single module (`audit/Audit.lean`) with
+  `set_option assay.failOnHole true` so derived `Repr`/`DecidableEq`/`Arbitrary`/`Shrinkable`
+  instances are generated once without cross-file clashes.
+- Results: 76 mutants total (0 holes, 0 untested, 0 timed out):
+  - `Money.divRound`: 50 mutants (47 killed, 2 equivalent, 1 stillborn)
+  - `Money.split`: 15 mutants (15 killed)
+  - `Money.allocate`: 11 mutants (11 killed)
+- Three proved theorems (`Money.split_nonneg`, `Money.length_allocate`, `Money.allocate_nonneg`)
+  are omitted from the `using` lists because they hold structurally for every generated body edit
+  and would trigger leanassay's zero-kill warning under `--wfail`.
