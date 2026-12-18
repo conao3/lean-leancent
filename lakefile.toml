@@ -1,0 +1,20 @@
+name = "leancents"
+version = "0.1.0"
+description = "Type-safe money with proven split totals in Lean 4"
+keywords = ["money", "currency", "rounding", "allocation", "verification"]
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+readmeFile = "README.md"
+homepage = "https://github.com/conao3/lean-leancents"
+defaultTargets = ["LeanCents"]
+testDriver = "leancents_test"
+
+[[lean_lib]]
+name = "LeanCents"
+
+[[lean_lib]]
+name = "Tests"
+
+[[lean_exe]]
+name = "leancents_test"
+root = "TestMain"

@@ -1,0 +1,57 @@
+# Development
+
+- `LeanCents/Basic.lean`: currencies, `Money`, same-currency arithmetic and formatting.
+- `LeanCents/Rounding.lean`: `Money.divRound` and `Money.div?` with `halfEven` and `halfUp`.
+- `LeanCents/Split.lean`: `Money.split` and `Money.split?` with the conservation proofs.
+- `Tests/`: compile-time checks (`#guard`, `decide`, `fail_if_success`, `#guard_msgs`,
+  `#print axioms`) and the runtime cases run by `lake test`.
+
+Use the Lean version pinned in `lean-toolchain` and keep the library free of external Lake
+dependencies. Keep the helpers that accept a zero divisor (`splitNat`, `splitInt`,
+`RoundingMode.roundNat`, `RoundingMode.roundInt`) and their lemmas `private`, so that callers
+only reach them through `Money.split` and `Money.divRound`, which demand `0 < k`.
+
+## Verification
+
+Run `nix develop -c make check` and `nix build` before committing.
+
+- `make check`: `treefmt --ci`, `lake build --wfail`, leankeel and `lake test`.
+- leankeel checks the library and the tests under the six deny rules in `leankeel.toml`
+  (`hasSorry`, `customAxiom`, `nonStandardAxiom`, `unsafeDecl`, `externDecl`, `implementedBy`).
+- `lake test` builds `Tests`, which fails the build when a case, a type-error check or an axiom
+  check fails, then runs the runtime cases.
+- `nix build` runs `lake build --wfail` and `lake test`; `nix run` runs the test driver.
+- `nix flake check` checks formatting with nixfmt.
+
+## Proof scope
+
+Proved for every amount and every positive divisor:
+
+- `Money.total_split`, `Money.length_split`, `Money.split?_spec`: a split keeps the total and has
+  exactly `k` parts.
+- `Money.split_neg`: splitting `-m` negates every part, zero included.
+- `Money.divRound_neg`: both rounding modes are symmetric around zero.
+- `Money.divRound_exact`: an exact multiple divides exactly in both modes.
+- `Money.split?_zero`, `Money.div?_zero`: the checked versions reject `0`.
+
+Not proved, only tested: the remainder goes to the first parts, the tie rule of each mode, and
+that a non-tie rounds to the nearest integer. The tests in `Tests/Cases.lean` and
+`Tests/Static.lean` cover these.
+
+## Mutation audit
+
+A leanassay audit (`#assay Money.split using Money.total_split Money.length_split
+Money.split_neg` and `#assay Money.divRound using Money.divRound_neg Money.divRound_exact`, with
+leanassay at `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) was tried in a separate `audit/` Lake
+package and is not kept:
+
+- `#assay` mutates only the body of the function it names. `Money.split` and `Money.divRound`
+  delegate to the private helpers, so it produced 0 mutants for `Money.split` and 1 for
+  `Money.divRound`, and could not reach the allocation or rounding logic.
+- The private helpers cannot be named from another package, so they cannot be audited without
+  making them public, which this library avoids.
+- `divRound_neg` killed no mutant, and the two files clashed on a derived instance when built
+  together, so `lake -d audit build --wfail` failed.
+
+An audit would need theorems that pin the rounding result (nearest value, tie rule) and the
+allocation order, stated on a public definition that carries the logic itself.
