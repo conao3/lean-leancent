@@ -180,6 +180,181 @@ For example, `8.25%` is `Rate.mk 825 2`. -/
 def percent (m : TaggedMoney) (r : Rate) (mode : RoundingMode) : TaggedMoney :=
   liftUnary (fun x => x.percent r mode) m
 
+/-- `div?` tags the checked `Money.div?` of the same amount with the input currency. -/
+theorem div?_eq (m : TaggedMoney) (d : Nat) (mode : RoundingMode) :
+    div? m d mode = ((⟨m.amount⟩ : Money m.currency).div? d mode).map
+      (fun r => ⟨m.currency, r.amount⟩) := by
+  rcases m with ⟨_ | _, _⟩ <;> rfl
+
+/-- `div?` rejects exactly the zero divisor. -/
+theorem div?_eq_none_iff (m : TaggedMoney) (d : Nat) (mode : RoundingMode) :
+    div? m d mode = none ↔ d = 0 := by
+  rw [div?_eq]
+  cases d <;> simp [Money.div?]
+
+/-- A successful `div?` keeps the currency and is within half a minor unit of `m / d`. -/
+theorem div?_spec (m r : TaggedMoney) (d : Nat) (mode : RoundingMode)
+    (hr : div? m d mode = some r) :
+    r.currency = m.currency ∧ 2 * (r.amount * d - m.amount).natAbs ≤ d := by
+  rw [div?_eq] at hr
+  unfold Money.div? at hr
+  split at hr
+  · rename_i h
+    cases hr
+    exact ⟨rfl, Money.divRound_error ⟨m.amount⟩ d mode h⟩
+  · cases hr
+
+/-- `mulDiv?` tags the checked `Money.mulDiv?` of the same amount with the input currency. -/
+theorem mulDiv?_eq (m : TaggedMoney) (num den : Nat) (mode : RoundingMode) :
+    mulDiv? m num den mode = ((⟨m.amount⟩ : Money m.currency).mulDiv? num den mode).map
+      (fun r => ⟨m.currency, r.amount⟩) := by
+  rcases m with ⟨_ | _, _⟩ <;> rfl
+
+/-- `mulDiv?` rejects exactly the zero denominator. -/
+theorem mulDiv?_eq_none_iff (m : TaggedMoney) (num den : Nat) (mode : RoundingMode) :
+    mulDiv? m num den mode = none ↔ den = 0 := by
+  rw [mulDiv?_eq]
+  cases den <;> simp [Money.mulDiv?]
+
+/-- A successful `mulDiv?` keeps the currency and is within half a minor unit of
+`m * num / den`. -/
+theorem mulDiv?_spec (m r : TaggedMoney) (num den : Nat) (mode : RoundingMode)
+    (hr : mulDiv? m num den mode = some r) :
+    r.currency = m.currency ∧
+      2 * (r.amount * (den : Int) - m.amount * (num : Int)).natAbs ≤ den := by
+  rw [mulDiv?_eq] at hr
+  unfold Money.mulDiv? at hr
+  split at hr
+  · rename_i h
+    cases hr
+    exact ⟨rfl, Money.mulDiv_error ⟨m.amount⟩ num den mode h⟩
+  · cases hr
+
+private theorem tag_list_props (c : Currency) (xs : List (Money c)) :
+    (∀ p ∈ xs.map (fun r => (⟨c, r.amount⟩ : TaggedMoney)), p.currency = c) ∧
+      ((xs.map (fun r => (⟨c, r.amount⟩ : TaggedMoney))).map TaggedMoney.amount).sum =
+        (Money.total xs).amount ∧
+      (xs.map (fun r => (⟨c, r.amount⟩ : TaggedMoney))).length = xs.length := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro p hp
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hp
+    rfl
+  · simp [Money.total_amount, List.map_map, Function.comp_def]
+  · simp
+
+private theorem mem_zip_tag {c : Currency} {ws : List Nat} {xs : List (Money c)} {w : Nat}
+    {p : TaggedMoney} (h : (w, p) ∈ ws.zip (xs.map (fun r => (⟨c, r.amount⟩ : TaggedMoney)))) :
+    ∃ x, (w, x) ∈ ws.zip xs ∧ (⟨c, x.amount⟩ : TaggedMoney) = p := by
+  induction ws generalizing xs with
+  | nil => cases h
+  | cons v ws ih =>
+    cases xs with
+    | nil => cases h
+    | cons y xs =>
+      simp only [List.map_cons, List.zip_cons_cons, List.mem_cons] at h
+      rcases h with h1 | h2
+      · cases h1
+        exact ⟨y, List.Mem.head _, rfl⟩
+      · obtain ⟨x, hx, rfl⟩ := ih h2
+        exact ⟨x, List.Mem.tail _ hx, rfl⟩
+
+/-- `split?` tags the checked `Money.split?` of the same amount with the input currency. -/
+theorem split?_eq (m : TaggedMoney) (k : Nat) :
+    split? m k = ((⟨m.amount⟩ : Money m.currency).split? k).map
+      (·.map (fun r => ⟨m.currency, r.amount⟩)) := by
+  rcases m with ⟨_ | _, _⟩ <;> rfl
+
+/-- `split?` rejects exactly the zero-way split. -/
+theorem split?_eq_none_iff (m : TaggedMoney) (k : Nat) : split? m k = none ↔ k = 0 := by
+  rw [split?_eq]
+  cases k <;> simp [Money.split?]
+
+/-- A successful `split?` returns `k` parts in the input currency whose amounts sum to the
+input and differ pairwise by at most one minor unit. -/
+theorem split?_spec (m : TaggedMoney) (k : Nat) (ps : List TaggedMoney)
+    (hs : split? m k = some ps) :
+    (∀ p ∈ ps, p.currency = m.currency) ∧ ps.length = k ∧
+      (ps.map TaggedMoney.amount).sum = m.amount ∧
+      ∀ p ∈ ps, ∀ q ∈ ps, (p.amount - q.amount).natAbs ≤ 1 := by
+  rw [split?_eq] at hs
+  unfold Money.split? at hs
+  split at hs
+  · rename_i h
+    cases hs
+    obtain ⟨hc, hsum, hlen⟩ := tag_list_props m.currency ((⟨m.amount⟩ : Money m.currency).split k h)
+    refine ⟨hc, by rw [hlen, Money.length_split], by rw [hsum, Money.total_split], ?_⟩
+    intro p hp q hq
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hp
+    obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hq
+    exact Money.split_fair _ k h x hx y hy
+  · cases hs
+
+/-- `allocate?` tags the checked `Money.allocate?` of the same amount with the input
+currency. -/
+theorem allocate?_eq (m : TaggedMoney) (ws : List Nat) :
+    allocate? m ws = ((⟨m.amount⟩ : Money m.currency).allocate? ws).map
+      (·.map (fun r => ⟨m.currency, r.amount⟩)) := by
+  rcases m with ⟨_ | _, _⟩ <;> rfl
+
+/-- `allocate?` rejects exactly the empty and all-zero weight lists. -/
+theorem allocate?_eq_none_iff (m : TaggedMoney) (ws : List Nat) :
+    allocate? m ws = none ↔ ws.sum = 0 := by
+  rw [allocate?_eq]
+  by_cases h : 0 < ws.sum
+  · simp [Money.allocate?_pos _ ws h]
+    omega
+  · have hz : ws.sum = 0 := by omega
+    simp [Money.allocate?_zero_sum _ ws hz, hz]
+
+/-- A successful `allocate?` returns one part per weight in the input currency, the amounts sum
+to the input, and each part is within one minor unit of its exact proportional share. -/
+theorem allocate?_spec (m : TaggedMoney) (ws : List Nat) (ps : List TaggedMoney)
+    (hs : allocate? m ws = some ps) :
+    (∀ p ∈ ps, p.currency = m.currency) ∧ ps.length = ws.length ∧
+      (ps.map TaggedMoney.amount).sum = m.amount ∧
+      ∀ wp ∈ ws.zip ps, (wp.2.amount * (ws.sum : Int) - m.amount * (wp.1 : Int)).natAbs <
+        ws.sum := by
+  rw [allocate?_eq] at hs
+  by_cases h : 0 < ws.sum
+  · rw [Money.allocate?_pos _ ws h] at hs
+    cases hs
+    obtain ⟨hc, hsum, hlen⟩ :=
+      tag_list_props m.currency ((⟨m.amount⟩ : Money m.currency).allocate ws h)
+    refine ⟨hc, by rw [hlen, Money.length_allocate], by rw [hsum, Money.total_allocate], ?_⟩
+    intro ⟨w, p⟩ hwp
+    obtain ⟨x, hx, rfl⟩ := mem_zip_tag hwp
+    exact Money.allocate_quota _ ws h (w, x) hx
+  · have hz : ws.sum = 0 := by omega
+    rw [Money.allocate?_zero_sum _ ws hz] at hs
+    cases hs
+
+/-- `percent` tags `Money.percent` of the same amount with the input currency. -/
+theorem percent_eq (m : TaggedMoney) (r : Rate) (mode : RoundingMode) :
+    percent m r mode = ⟨m.currency, ((⟨m.amount⟩ : Money m.currency).percent r mode).amount⟩ := by
+  rcases m with ⟨_ | _, _⟩ <;> rfl
+
+/-- `percent` keeps the currency and is within half a minor unit of the exact percentage,
+in scaled integers. -/
+theorem percent_spec (m : TaggedMoney) (r : Rate) (mode : RoundingMode) :
+    (percent m r mode).currency = m.currency ∧
+      2 * Int.natAbs ((percent m r mode).amount * (100 * 10 ^ r.exponent : Nat) -
+        m.amount * (r.mantissa : Nat)) ≤ 100 * 10 ^ r.exponent := by
+  rw [percent_eq]
+  exact ⟨rfl, Money.percent_error ⟨m.amount⟩ r mode⟩
+
+/-- `percent` agrees with the checked multiply-divide by `r.mantissa / (100 * 10 ^ r.exponent)`,
+which never rejects that positive denominator. -/
+theorem percent_eq_mulDiv? (m : TaggedMoney) (r : Rate) (mode : RoundingMode) :
+    mulDiv? m r.mantissa (100 * 10 ^ r.exponent) mode = some (percent m r mode) := by
+  rw [mulDiv?_eq, percent_eq,
+    Money.mulDiv?_pos _ _ _ _ (Nat.mul_pos (by decide) (Rate.ten_pow_pos r.exponent)),
+    Money.percent_eq_mulDiv]
+  rfl
+
+/-- 100% of a tagged amount is that amount in both rounding modes. -/
+theorem percent_100 (m : TaggedMoney) (mode : RoundingMode) : percent m 100 mode = m := by
+  rw [percent_eq, Money.percent_100]
+
 /-- Convenience constructor for `Rate` (`mantissa / 10 ^ exponent`). -/
 def mkRate (mantissa exponent : Nat) : Rate := ⟨mantissa, exponent⟩
 

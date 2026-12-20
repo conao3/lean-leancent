@@ -114,3 +114,51 @@ open LeanCents
 
 /-- info: 'LeanCents.Bindings.sub?_spec' does not depend on any axioms -/
 #guard_msgs in #print axioms Bindings.sub?_spec
+
+/-- info: 'LeanCents.Bindings.div?_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.div?_eq
+
+/-- info: 'LeanCents.Bindings.div?_eq_none_iff' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Bindings.div?_eq_none_iff
+
+/-- info: 'LeanCents.Bindings.div?_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.div?_spec
+
+/-- info: 'LeanCents.Bindings.mulDiv?_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.mulDiv?_eq
+
+/-- info: 'LeanCents.Bindings.mulDiv?_eq_none_iff' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Bindings.mulDiv?_eq_none_iff
+
+/-- info: 'LeanCents.Bindings.mulDiv?_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.mulDiv?_spec
+
+/-- info: 'LeanCents.Bindings.split?_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.split?_eq
+
+/-- info: 'LeanCents.Bindings.split?_eq_none_iff' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Bindings.split?_eq_none_iff
+
+/-- info: 'LeanCents.Bindings.split?_spec' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.split?_spec
+
+/-- info: 'LeanCents.Bindings.allocate?_eq' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.allocate?_eq
+
+/-- info: 'LeanCents.Bindings.allocate?_eq_none_iff' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.allocate?_eq_none_iff
+
+/-- info: 'LeanCents.Bindings.allocate?_spec' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.allocate?_spec
+
+/-- info: 'LeanCents.Bindings.percent_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.percent_eq
+
+/-- info: 'LeanCents.Bindings.percent_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.percent_spec
+
+/-- info: 'LeanCents.Bindings.percent_eq_mulDiv?' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Bindings.percent_eq_mulDiv?
+
+/-- info: 'LeanCents.Bindings.percent_100' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Bindings.percent_100
