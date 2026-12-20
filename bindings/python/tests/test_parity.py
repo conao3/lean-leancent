@@ -4,20 +4,20 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from leancents.generated import leancents as lc
+from leancent.generated import leancent as lc
 
 FIXTURES = json.loads(
     (Path(__file__).resolve().parents[2] / "parity-cases.json").read_text(encoding="utf-8")
 )
 
 CURRENCIES = {
-    "USD": lc.LeanCents_Currency.USD,
-    "JPY": lc.LeanCents_Currency.JPY,
+    "USD": lc.Leancent_Currency.USD,
+    "JPY": lc.Leancent_Currency.JPY,
 }
 
 MODES = {
-    "halfEven": lc.LeanCents_RoundingMode.halfEven,
-    "halfUp": lc.LeanCents_RoundingMode.halfUp,
+    "halfEven": lc.Leancent_RoundingMode.halfEven,
+    "halfUp": lc.Leancent_RoundingMode.halfUp,
 }
 
 
@@ -149,9 +149,9 @@ class ParityTest(unittest.TestCase):
 
     def test_boundary_checks(self) -> None:
         with self.assertRaises(ValidationError):
-            lc.LeanCents_TaggedMoney(currency="EUR", amount=100)  # type: ignore[arg-type]
+            lc.Leancent_TaggedMoney(currency="EUR", amount=100)  # type: ignore[arg-type]
         with self.assertRaises(ValidationError):
-            lc.LeanCents_Rate(mantissa=-1, exponent=2)
+            lc.Leancent_Rate(mantissa=-1, exponent=2)
         with self.assertRaises((ValueError, TypeError)):
             lc.split_q(lc.usd(100), -1)
         with self.assertRaises((ValueError, TypeError)):
@@ -166,9 +166,9 @@ class ParityTest(unittest.TestCase):
         code = (
             "import sys; "
             "sys.setrecursionlimit(800); "
-            "import leancents; "
+            "import leancent; "
             "assert sys.getrecursionlimit() == 800, sys.getrecursionlimit(); "
-            "assert leancents.total(leancents.Currency.USD, [leancents.usd(1)] * 4096).amount == 4096"
+            "assert leancent.total(leancent.Currency.USD, [leancent.usd(1)] * 4096).amount == 4096"
         )
         proc = subprocess.run(
             [sys.executable, "-c", code],
@@ -180,7 +180,7 @@ class ParityTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, msg=f"stderr={proc.stderr}")
 
     def test_large_4096_stack_safe(self) -> None:
-        import leancents as pub
+        import leancent as pub
 
         n = 4096
         items = [pub.usd((-1 if i % 3 == 0 else 1) * (i + 1)) for i in range(n)]
@@ -229,7 +229,7 @@ class ParityTest(unittest.TestCase):
         self.assertEqual(split_tot.amount, -100000)
 
     def test_proration_differs_from_daily_rounding(self) -> None:
-        import leancents as pub
+        import leancent as pub
 
         prorated = pub.mul_div(pub.usd(10000), 17, 31, pub.RoundingMode.halfEven)
         daily = pub.div(pub.usd(10000), 31, pub.RoundingMode.halfEven)

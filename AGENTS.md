@@ -1,13 +1,13 @@
 # Development
 
-- `LeanCents/Basic.lean`: currencies, `Money`, same-currency arithmetic and formatting.
-- `LeanCents/Rounding.lean`: `Money.divRound`, `Money.div?`, `Money.mulDiv`, and `Money.mulDiv?`
+- `Leancent/Basic.lean`: currencies, `Money`, same-currency arithmetic and formatting.
+- `Leancent/Rounding.lean`: `Money.divRound`, `Money.div?`, `Money.mulDiv`, and `Money.mulDiv?`
   with `halfEven` and `halfUp`.
-- `LeanCents/Split.lean`: `Money.split` and `Money.split?` with the conservation proofs.
-- `LeanCents/Allocate.lean`: `Money.allocate` and `Money.allocate?` by natural-number weights
+- `Leancent/Split.lean`: `Money.split` and `Money.split?` with the conservation proofs.
+- `Leancent/Allocate.lean`: `Money.allocate` and `Money.allocate?` by natural-number weights
   (stack-safe linear folds, quota and prefix-order proofs).
-- `LeanCents/Percent.lean`: `Rate` (decimal literals such as `8.25`) and `Money.percent`.
-- `LeanCents/Bindings.lean`: monomorphic `TaggedMoney` facade for `leanfran generate` (TypeScript,
+- `Leancent/Percent.lean`: `Rate` (decimal literals such as `8.25`) and `Money.percent`.
+- `Leancent/Bindings.lean`: monomorphic `TaggedMoney` facade for `leanfran generate` (TypeScript,
   Python, Rust, Go); operations delegate to `Money c` except `total?`, which uses a proved
   single-pass streaming fold.
 - `Tests/`: compile-time checks (`#guard`, `decide`, `fail_if_success`, `#guard_msgs`,
@@ -15,8 +15,8 @@
 - `audit/`: separate Lake package running leanassay mutation checks (`make audit`).
 - `bindings/`: leanfran-generated TypeScript, Python, Rust, and Go bindings, examples, and shared
   parity tests (`bindings/parity-cases.json`), configured by `leanfran.toml`.
-- `DiffMain.lean`: `leancents_diffgen`, which writes seeded random inputs and the
-  `LeanCents.Bindings` outputs for the differential runners under `bindings/` (`make test-diff`).
+- `DiffMain.lean`: `leancent_diffgen`, which writes seeded random inputs and the
+  `Leancent.Bindings` outputs for the differential runners under `bindings/` (`make test-diff`).
 
 Use the Lean version pinned in `lean-toolchain` and keep the library free of external Lake
 dependencies. Keep the helpers that accept a zero divisor (`splitNat`, `splitInt`,
@@ -36,8 +36,8 @@ Run `nix develop -c make check` and `nix build` before committing.
   check fails, then runs the runtime cases.
 - `nix build` runs `lake build --wfail` and `lake test`; `nix run` runs the test driver.
 - `nix flake check` checks formatting with nixfmt.
-- `make test-parity-lean`: builds `leancents_parity` (`ParityMain.lean`) and evaluates all 56
-  shared JSON cases in `bindings/parity-cases.json` directly against `LeanCents.Bindings`
+- `make test-parity-lean`: builds `leancent_parity` (`ParityMain.lean`) and evaluates all 56
+  shared JSON cases in `bindings/parity-cases.json` directly against `Leancent.Bindings`
   (authoritative check of amounts, currencies, category counts, case names, and semantic input
   uniqueness; host suites additionally check category counts and named-case uniqueness).
 - Bindings workflow (inside `nix develop .#bindings`, which provides Lean 4, `leanfran`, Node.js/npm,
@@ -48,8 +48,8 @@ Run `nix develop -c make check` and `nix build` before committing.
   - `make test-bindings`: runs `bootstrap-bindings`, TypeScript `tsc --noEmit`, parity tests, and
     examples in all four languages (`cargo --locked` and `go -mod=readonly` enforce `Cargo.lock`
     and `go.sum`).
-  - `make test-diff`: builds `leancents_diffgen`, writes `build/diff-cases.json` (seed `20261220`,
-    100 cases for each of the 9 operations; override with `DIFF_SEED=N` or `LEANCENTS_DIFF_SEED=N`
+  - `make test-diff`: builds `leancent_diffgen`, writes `build/diff-cases.json` (seed `20261220`,
+    100 cases for each of the 9 operations; override with `DIFF_SEED=N` or `LEANCENT_DIFF_SEED=N`
     and `DIFF_PER_OP=N`), and runs the TypeScript (`test/diff.ts`), Python
     (`tests/diff_runner.py`), Rust (`cargo test --test diff`, excluded from plain `cargo test`), and
     Go (`internal/diff`) runners through each public API. Every runner compares currencies and

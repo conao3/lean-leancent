@@ -1,6 +1,6 @@
 //! Random differential runner: `cargo test --test diff -- CASES.json` (see `make test-diff`).
 
-use leancents::{Currency, Int, Nat, RoundingMode, TaggedMoney};
+use leancent::{Currency, Int, Nat, RoundingMode, TaggedMoney};
 use serde_json::{json, Value};
 use std::process::exit;
 
@@ -54,7 +54,7 @@ fn money(v: &Value) -> TaggedMoney {
     let pair = v.as_array().unwrap_or_else(|| fail("money must be an array"));
     let c = pair[0].as_str().unwrap_or_else(|| fail("money currency must be a string"));
     let a = pair[1].as_str().unwrap_or_else(|| fail("money amount must be a string"));
-    leancents::mk_money(currency(c), int(a))
+    leancent::mk_money(currency(c), int(a))
 }
 
 fn show(m: &TaggedMoney) -> Value {
@@ -71,8 +71,8 @@ fn show_list(ms: Option<Vec<TaggedMoney>>) -> Value {
 
 fn run(tc: &Value) -> Value {
     match str_field(tc, "op") {
-        "add" => show_opt(leancents::add(money(&tc["a"]), money(&tc["b"]))),
-        "sub" => show_opt(leancents::sub(money(&tc["a"]), money(&tc["b"]))),
+        "add" => show_opt(leancent::add(money(&tc["a"]), money(&tc["b"]))),
+        "sub" => show_opt(leancent::sub(money(&tc["a"]), money(&tc["b"]))),
         "allocate" => {
             let ws = tc["weights"]
                 .as_array()
@@ -80,23 +80,23 @@ fn run(tc: &Value) -> Value {
                 .iter()
                 .map(|w| nat(w.as_str().unwrap_or_else(|| fail("weight must be a string"))))
                 .collect();
-            show_list(leancents::allocate(money(&tc["money"]), ws))
+            show_list(leancent::allocate(money(&tc["money"]), ws))
         }
-        "split" => show_list(leancents::split(money(&tc["money"]), nat(str_field(tc, "k")))),
-        "div" => show_opt(leancents::div(
+        "split" => show_list(leancent::split(money(&tc["money"]), nat(str_field(tc, "k")))),
+        "div" => show_opt(leancent::div(
             money(&tc["money"]),
             nat(str_field(tc, "d")),
             mode(str_field(tc, "mode")),
         )),
-        "mulDiv" => show_opt(leancents::mul_div(
+        "mulDiv" => show_opt(leancent::mul_div(
             money(&tc["money"]),
             nat(str_field(tc, "num")),
             nat(str_field(tc, "den")),
             mode(str_field(tc, "mode")),
         )),
         "percent" => {
-            let rate = leancents::mk_rate(nat(str_field(tc, "mantissa")), nat(str_field(tc, "exponent")));
-            show(&leancents::percent(money(&tc["money"]), rate, mode(str_field(tc, "mode"))))
+            let rate = leancent::mk_rate(nat(str_field(tc, "mantissa")), nat(str_field(tc, "exponent")));
+            show(&leancent::percent(money(&tc["money"]), rate, mode(str_field(tc, "mode"))))
         }
         "total" => {
             let items = tc["items"]
@@ -105,9 +105,9 @@ fn run(tc: &Value) -> Value {
                 .iter()
                 .map(money)
                 .collect();
-            show_opt(leancents::total(currency(str_field(tc, "currency")), items))
+            show_opt(leancent::total(currency(str_field(tc, "currency")), items))
         }
-        "format" => Value::String(leancents::format(money(&tc["money"]))),
+        "format" => Value::String(leancent::format(money(&tc["money"]))),
         other => fail(&format!("unknown operation {other}")),
     }
 }

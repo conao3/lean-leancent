@@ -1,20 +1,20 @@
-package leancents
+package leancent
 
 import (
 	"math/big"
 
-	lc "github.com/conao3/lean-leancents/bindings/go/generated/leancents"
+	lc "github.com/conao3/lean-leancent/bindings/go/generated/leancent"
 )
 
-type Currency = lc.LeanCentsCurrency
-type TaggedMoney = lc.LeanCentsTaggedMoney
-type Rate = lc.LeanCentsRate
-type RoundingMode = lc.LeanCentsRoundingMode
+type Currency = lc.LeancentCurrency
+type TaggedMoney = lc.LeancentTaggedMoney
+type Rate = lc.LeancentRate
+type RoundingMode = lc.LeancentRoundingMode
 
-func USD() Currency          { return lc.LeanCentsCurrencyUSD() }
-func JPY() Currency          { return lc.LeanCentsCurrencyJPY() }
-func HalfEven() RoundingMode { return lc.LeanCentsRoundingModeHalfEven() }
-func HalfUp() RoundingMode   { return lc.LeanCentsRoundingModeHalfUp() }
+func USD() Currency          { return lc.LeancentCurrencyUSD() }
+func JPY() Currency          { return lc.LeancentCurrencyJPY() }
+func HalfEven() RoundingMode { return lc.LeancentRoundingModeHalfEven() }
+func HalfUp() RoundingMode   { return lc.LeancentRoundingModeHalfUp() }
 
 func Usd(amount *big.Int) (TaggedMoney, error)                 { return lc.Usd(amount) }
 func Jpy(amount *big.Int) (TaggedMoney, error)                 { return lc.Jpy(amount) }

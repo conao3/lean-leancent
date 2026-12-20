@@ -1,9 +1,9 @@
 import Lean.Data.Json
-import LeanCents
+import Leancent
 
 open Lean (Json)
-open LeanCents
-open LeanCents.Bindings
+open Leancent
+open Leancent.Bindings
 
 private def expectedCategories : List String :=
   ["allocate", "arithmetic", "div", "format", "mulDiv", "percent", "split", "total"]
@@ -290,7 +290,7 @@ def main (args : List String) : IO UInt32 := do
   let content ← IO.FS.readFile path
   match Json.parse content >>= runFixture with
   | .ok count =>
-    IO.println s!"{count}/{count} shared parity fixture cases passed in Lean (LeanCents.Bindings)"
+    IO.println s!"{count}/{count} shared parity fixture cases passed in Lean (Leancent.Bindings)"
     pure 0
   | .error err =>
     IO.eprintln s!"FAIL: {err}"

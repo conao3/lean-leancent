@@ -1,7 +1,7 @@
 import Assay
-import LeanCents
+import Leancent
 
-open LeanCents
+open Leancent
 
 set_option assay.failOnHole true
 

@@ -1,10 +1,10 @@
-export * from "./generated/leancents.ts"
+export * from "./generated/leancent.ts"
 
 export {
-  LeanCents_Currency as Currency,
-  LeanCents_TaggedMoney as TaggedMoney,
-  LeanCents_Rate as Rate,
-  LeanCents_RoundingMode as RoundingMode,
+  Leancent_Currency as Currency,
+  Leancent_TaggedMoney as TaggedMoney,
+  Leancent_Rate as Rate,
+  Leancent_RoundingMode as RoundingMode,
   addQ as add,
   subQ as sub,
   totalQ as total,
@@ -12,15 +12,15 @@ export {
   mulDivQ as mulDiv,
   splitQ as split,
   allocateQ as allocate,
-} from "./generated/leancents.ts"
+} from "./generated/leancent.ts"
 
 export type {
-  LeanCents_Currency as CurrencyType,
-  LeanCents_CurrencyInput as CurrencyInput,
-  LeanCents_TaggedMoney as TaggedMoneyType,
-  LeanCents_TaggedMoneyInput as TaggedMoneyInput,
-  LeanCents_Rate as RateType,
-  LeanCents_RateInput as RateInput,
-  LeanCents_RoundingMode as RoundingModeType,
-  LeanCents_RoundingModeInput as RoundingModeInput,
-} from "./generated/leancents.ts"
+  Leancent_Currency as CurrencyType,
+  Leancent_CurrencyInput as CurrencyInput,
+  Leancent_TaggedMoney as TaggedMoneyType,
+  Leancent_TaggedMoneyInput as TaggedMoneyInput,
+  Leancent_Rate as RateType,
+  Leancent_RateInput as RateInput,
+  Leancent_RoundingMode as RoundingModeType,
+  Leancent_RoundingModeInput as RoundingModeInput,
+} from "./generated/leancent.ts"

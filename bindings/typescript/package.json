@@ -1,11 +1,11 @@
 {
-  "name": "leancents",
-  "version": "0.1.0",
+  "name": "leancent",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "description": "Typed money and exact allocation generated from Lean 4",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/conao3/lean-leancents.git",
+    "url": "git+https://github.com/conao3/lean-leancent.git",
     "directory": "bindings/typescript"
   },
   "type": "module",

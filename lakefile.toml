@@ -1,28 +1,28 @@
-name = "leancents"
-version = "0.1.0"
+name = "leancent"
+version = "0.2.0"
 description = "Type-safe money with proven split totals in Lean 4"
 keywords = ["money", "currency", "rounding", "allocation", "verification"]
 license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
-homepage = "https://github.com/conao3/lean-leancents"
-defaultTargets = ["LeanCents"]
-testDriver = "leancents_test"
+homepage = "https://github.com/conao3/lean-leancent"
+defaultTargets = ["Leancent"]
+testDriver = "leancent_test"
 
 [[lean_lib]]
-name = "LeanCents"
+name = "Leancent"
 
 [[lean_lib]]
 name = "Tests"
 
 [[lean_exe]]
-name = "leancents_test"
+name = "leancent_test"
 root = "TestMain"
 
 [[lean_exe]]
-name = "leancents_parity"
+name = "leancent_parity"
 root = "ParityMain"
 
 [[lean_exe]]
-name = "leancents_diffgen"
+name = "leancent_diffgen"
 root = "DiffMain"

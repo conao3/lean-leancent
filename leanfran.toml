@@ -2,25 +2,25 @@
 lang = "typescript"
 lake-dir = "."
 output-dir = "bindings/typescript/src/generated"
-modules = [{ name = "LeanCents.Bindings", as = "leancents" }]
+modules = [{ name = "Leancent.Bindings", as = "leancent" }]
 
 [[generate]]
 lang = "python"
 lake-dir = "."
-output-dir = "bindings/python/src/leancents/generated"
-path = "leancents.generated"
-modules = [{ name = "LeanCents.Bindings", as = "leancents" }]
+output-dir = "bindings/python/src/leancent/generated"
+path = "leancent.generated"
+modules = [{ name = "Leancent.Bindings", as = "leancent" }]
 
 [[generate]]
 lang = "rust"
 lake-dir = "."
 output-dir = "bindings/rust/src/generated"
 path = "crate::generated"
-modules = [{ name = "LeanCents.Bindings", as = "leancents" }]
+modules = [{ name = "Leancent.Bindings", as = "leancent" }]
 
 [[generate]]
 lang = "go"
 lake-dir = "."
 output-dir = "bindings/go/generated"
-path = "github.com/conao3/lean-leancents/bindings/go/generated"
-modules = [{ name = "LeanCents.Bindings", as = "leancents" }]
+path = "github.com/conao3/lean-leancent/bindings/go/generated"
+modules = [{ name = "Leancent.Bindings", as = "leancent" }]

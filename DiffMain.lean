@@ -1,19 +1,19 @@
 import Lean.Data.Json
-import LeanCents
+import Leancent
 
 /-!
 Deterministic random differential cases for the generated bindings.
 
-`lake exe leancents_diffgen [--seed N] [--per-op N] OUTPUT` writes random inputs together with
-the outputs of `LeanCents.Bindings` as JSON. The seed defaults to `defaultSeed`; the
-`LEANCENTS_DIFF_SEED` environment variable overrides it, and `--seed` overrides both. Each
+`lake exe leancent_diffgen [--seed N] [--per-op N] OUTPUT` writes random inputs together with
+the outputs of `Leancent.Bindings` as JSON. The seed defaults to `defaultSeed`; the
+`LEANCENT_DIFF_SEED` environment variable overrides it, and `--seed` overrides both. Each
 operation starts with fixed edge cases (zero divisors, empty and all-zero weights, currency
 mismatches, zero, amounts beyond 64 bits) followed by splitmix64-generated inputs.
 -/
 
 open Lean (Json)
-open LeanCents
-open LeanCents.Bindings
+open Leancent
+open Leancent.Bindings
 
 private def defaultSeed : Nat := 20261220
 
@@ -272,19 +272,19 @@ private def parseArgs : Options → List String → Except String Options
 def main (args : List String) : IO UInt32 := do
   match parseArgs {} args with
   | .error msg =>
-    IO.eprintln s!"leancents_diffgen: {msg}"
-    IO.eprintln "usage: leancents_diffgen [--seed N] [--per-op N] OUTPUT"
+    IO.eprintln s!"leancent_diffgen: {msg}"
+    IO.eprintln "usage: leancent_diffgen [--seed N] [--per-op N] OUTPUT"
     pure 2
   | .ok o =>
     let some output := o.output
-      | IO.eprintln "usage: leancents_diffgen [--seed N] [--per-op N] OUTPUT"; pure 2
-    let envSeed ← IO.getEnv "LEANCENTS_DIFF_SEED"
+      | IO.eprintln "usage: leancent_diffgen [--seed N] [--per-op N] OUTPUT"; pure 2
+    let envSeed ← IO.getEnv "LEANCENT_DIFF_SEED"
     let seed ← match o.seed, envSeed with
       | some s, _ => pure s
       | none, some v =>
         match v.toNat? with
         | some s => pure s
-        | none => IO.eprintln s!"invalid LEANCENTS_DIFF_SEED: {v}"; return 2
+        | none => IO.eprintln s!"invalid LEANCENT_DIFF_SEED: {v}"; return 2
       | none, none => pure defaultSeed
     let cases := (genAll o.perOp).run' (UInt64.ofNat seed)
     let counts := Json.mkObj (ops.map fun op => (op, Json.num o.perOp))

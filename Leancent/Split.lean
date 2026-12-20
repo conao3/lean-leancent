@@ -1,7 +1,7 @@
-import LeanCents.Basic
+import Leancent.Basic
 
 /-!
-# LeanCents.Split
+# Leancent.Split
 
 Even allocation of an amount among `k > 0` parts. Each part gets the
 quotient; the remainder is handed out one minor unit at a time starting from
@@ -12,7 +12,7 @@ The theorems `Money.total_split` and `Money.length_split` prove that the parts
 always add up to the original amount and that there are exactly `k` of them.
 -/
 
-namespace LeanCents
+namespace Leancent
 
 /-- Split a natural number `n` into `k` parts, larger parts first.
 Internal: callers go through `Money.split`, which demands `0 < k`. -/
@@ -169,4 +169,4 @@ theorem split_eq_replicate_append (m : Money c) (k : Nat) (h : 0 < k) :
 
 end Money
 
-end LeanCents
+end Leancent

@@ -1,5 +1,5 @@
 {
-  description = "leancents: Type-safe money with proven split totals in Lean 4";
+  description = "leancent: Type-safe money with proven split totals in Lean 4";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -37,8 +37,8 @@
               ./lakefile.toml
               ./lake-manifest.json
               ./lean-toolchain
-              ./LeanCents.lean
-              ./LeanCents
+              ./Leancent.lean
+              ./Leancent
               ./Tests.lean
               ./Tests
               ./TestMain.lean
@@ -48,29 +48,29 @@
         in
         {
           packages.default = pkgs.stdenv.mkDerivation {
-            pname = "leancents";
+            pname = "leancent";
             inherit (builtins.fromTOML (builtins.readFile ./lakefile.toml)) version;
             inherit src;
             nativeBuildInputs = [ pkgs.lean4 ];
             buildPhase = ''
               runHook preBuild
               export HOME="$TMPDIR"
-              lake build --wfail LeanCents leancents_test
+              lake build --wfail Leancent leancent_test
               lake test
               runHook postBuild
             '';
             installPhase = ''
               runHook preInstall
-              mkdir -p "$out/bin" "$out/share/leancents"
-              cp .lake/build/bin/leancents_test "$out/bin/leancents-test"
-              cp -r LeanCents.lean LeanCents lakefile.toml lake-manifest.json lean-toolchain LICENSE "$out/share/leancents/"
-              cp -r .lake/build "$out/share/leancents/build"
+              mkdir -p "$out/bin" "$out/share/leancent"
+              cp .lake/build/bin/leancent_test "$out/bin/leancent-test"
+              cp -r Leancent.lean Leancent lakefile.toml lake-manifest.json lean-toolchain LICENSE "$out/share/leancent/"
+              cp -r .lake/build "$out/share/leancent/build"
               runHook postInstall
             '';
             meta = {
               description = "Type-safe money with proven split totals in Lean 4";
               license = pkgs.lib.licenses.asl20;
-              mainProgram = "leancents-test";
+              mainProgram = "leancent-test";
             };
           };
 

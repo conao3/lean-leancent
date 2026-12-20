@@ -2,12 +2,12 @@ import sys as _sys
 
 _prev_recursion_limit = _sys.getrecursionlimit()
 try:
-    from leancents.generated import leancents
-    from leancents.generated.leancents import (
-        LeanCents_Currency as Currency,
-        LeanCents_Rate as Rate,
-        LeanCents_RoundingMode as RoundingMode,
-        LeanCents_TaggedMoney as TaggedMoney,
+    from leancent.generated import leancent
+    from leancent.generated.leancent import (
+        Leancent_Currency as Currency,
+        Leancent_Rate as Rate,
+        Leancent_RoundingMode as RoundingMode,
+        Leancent_TaggedMoney as TaggedMoney,
         add_q as add,
         allocate_q as allocate,
         currencyCode as currency_code,
@@ -43,7 +43,7 @@ __all__ = [
     "div",
     "format_money",
     "jpy",
-    "leancents",
+    "leancent",
     "mk_money",
     "mk_rate",
     "mul_div",

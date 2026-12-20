@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"sort"
 
-	leancents "github.com/conao3/lean-leancents/bindings/go"
+	leancent "github.com/conao3/lean-leancent/bindings/go"
 )
 
 var ops = []string{"add", "allocate", "div", "format", "mulDiv", "percent", "split", "sub", "total"}
@@ -53,37 +53,37 @@ func bigInt(s string) *big.Int {
 	return n
 }
 
-func currency(s string) leancents.Currency {
+func currency(s string) leancent.Currency {
 	switch s {
 	case "USD":
-		return leancents.USD()
+		return leancent.USD()
 	case "JPY":
-		return leancents.JPY()
+		return leancent.JPY()
 	}
 	fail("unknown currency %q", s)
-	return leancents.Currency{}
+	return leancent.Currency{}
 }
 
-func code(c leancents.Currency) string {
+func code(c leancent.Currency) string {
 	switch c {
-	case leancents.USD():
+	case leancent.USD():
 		return "USD"
-	case leancents.JPY():
+	case leancent.JPY():
 		return "JPY"
 	}
 	fail("unknown result currency %+v", c)
 	return ""
 }
 
-func mode(s string) leancents.RoundingMode {
+func mode(s string) leancent.RoundingMode {
 	switch s {
 	case "halfUp":
-		return leancents.HalfUp()
+		return leancent.HalfUp()
 	case "halfEven":
-		return leancents.HalfEven()
+		return leancent.HalfEven()
 	}
 	fail("unknown rounding mode %q", s)
-	return leancents.RoundingMode{}
+	return leancent.RoundingMode{}
 }
 
 func must[T any](v T, err error) T {
@@ -93,25 +93,25 @@ func must[T any](v T, err error) T {
 	return v
 }
 
-func money(pair []string) leancents.TaggedMoney {
+func money(pair []string) leancent.TaggedMoney {
 	if len(pair) != 2 {
 		fail("money must be [currency, amount], got %v", pair)
 	}
-	return must(leancents.MkMoney(currency(pair[0]), bigInt(pair[1])))
+	return must(leancent.MkMoney(currency(pair[0]), bigInt(pair[1])))
 }
 
-func show(m leancents.TaggedMoney) interface{} {
+func show(m leancent.TaggedMoney) interface{} {
 	return []interface{}{code(m.Currency), m.Amount.String()}
 }
 
-func showOpt(m *leancents.TaggedMoney) interface{} {
+func showOpt(m *leancent.TaggedMoney) interface{} {
 	if m == nil {
 		return nil
 	}
 	return show(*m)
 }
 
-func showList(ms *[]leancents.TaggedMoney) interface{} {
+func showList(ms *[]leancent.TaggedMoney) interface{} {
 	if ms == nil {
 		return nil
 	}
@@ -125,32 +125,32 @@ func showList(ms *[]leancents.TaggedMoney) interface{} {
 func run(tc diffCase) interface{} {
 	switch tc.Op {
 	case "add":
-		return showOpt(must(leancents.Add(money(tc.A), money(tc.B))))
+		return showOpt(must(leancent.Add(money(tc.A), money(tc.B))))
 	case "sub":
-		return showOpt(must(leancents.Sub(money(tc.A), money(tc.B))))
+		return showOpt(must(leancent.Sub(money(tc.A), money(tc.B))))
 	case "allocate":
 		ws := make([]*big.Int, len(tc.Weights))
 		for i, w := range tc.Weights {
 			ws[i] = bigInt(w)
 		}
-		return showList(must(leancents.Allocate(money(tc.Money), ws)))
+		return showList(must(leancent.Allocate(money(tc.Money), ws)))
 	case "split":
-		return showList(must(leancents.Split(money(tc.Money), bigInt(tc.K))))
+		return showList(must(leancent.Split(money(tc.Money), bigInt(tc.K))))
 	case "div":
-		return showOpt(must(leancents.Div(money(tc.Money), bigInt(tc.D), mode(tc.Mode))))
+		return showOpt(must(leancent.Div(money(tc.Money), bigInt(tc.D), mode(tc.Mode))))
 	case "mulDiv":
-		return showOpt(must(leancents.MulDiv(money(tc.Money), bigInt(tc.Num), bigInt(tc.Den), mode(tc.Mode))))
+		return showOpt(must(leancent.MulDiv(money(tc.Money), bigInt(tc.Num), bigInt(tc.Den), mode(tc.Mode))))
 	case "percent":
-		rate := must(leancents.MkRate(bigInt(tc.Mantissa), bigInt(tc.Exponent)))
-		return show(must(leancents.Percent(money(tc.Money), rate, mode(tc.Mode))))
+		rate := must(leancent.MkRate(bigInt(tc.Mantissa), bigInt(tc.Exponent)))
+		return show(must(leancent.Percent(money(tc.Money), rate, mode(tc.Mode))))
 	case "total":
-		items := make([]leancents.TaggedMoney, len(tc.Items))
+		items := make([]leancent.TaggedMoney, len(tc.Items))
 		for i, it := range tc.Items {
 			items[i] = money(it)
 		}
-		return showOpt(must(leancents.Total(currency(tc.Currency), items)))
+		return showOpt(must(leancent.Total(currency(tc.Currency), items)))
 	case "format":
-		return must(leancents.Format(money(tc.Money)))
+		return must(leancent.Format(money(tc.Money)))
 	}
 	fail("unknown operation %q", tc.Op)
 	return nil

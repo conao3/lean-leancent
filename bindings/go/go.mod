@@ -1,4 +1,4 @@
-module github.com/conao3/lean-leancents/bindings/go
+module github.com/conao3/lean-leancent/bindings/go
 
 go 1.26
 

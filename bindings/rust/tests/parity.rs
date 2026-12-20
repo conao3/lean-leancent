@@ -1,4 +1,4 @@
-use leancents::generated::leancents as lc;
+use leancent::generated::leancent as lc;
 use leanfran::runtime as rt;
 use serde::Deserialize;
 
@@ -93,18 +93,18 @@ fn load_fixtures() -> Fixtures {
     serde_json::from_str(raw).expect("valid parity-cases.json")
 }
 
-fn parse_currency(s: &str) -> lc::LeanCentsCurrency {
+fn parse_currency(s: &str) -> lc::LeancentCurrency {
     match s {
-        "USD" => lc::LeanCentsCurrency::USD,
-        "JPY" => lc::LeanCentsCurrency::JPY,
+        "USD" => lc::LeancentCurrency::USD,
+        "JPY" => lc::LeancentCurrency::JPY,
         other => panic!("unexpected currency: {other}"),
     }
 }
 
-fn parse_mode(s: &str) -> lc::LeanCentsRoundingMode {
+fn parse_mode(s: &str) -> lc::LeancentRoundingMode {
     match s {
-        "halfEven" => lc::LeanCentsRoundingMode::HalfEven,
-        "halfUp" => lc::LeanCentsRoundingMode::HalfUp,
+        "halfEven" => lc::LeancentRoundingMode::HalfEven,
+        "halfUp" => lc::LeancentRoundingMode::HalfUp,
         other => panic!("unexpected mode: {other}"),
     }
 }
@@ -275,7 +275,7 @@ fn parity_arithmetic() {
 fn parity_total() {
     for tc in load_fixtures().total {
         let cur = parse_currency(&tc.currency);
-        let items: Vec<lc::LeanCentsTaggedMoney> = tc
+        let items: Vec<lc::LeancentTaggedMoney> = tc
             .items
             .iter()
             .map(|(c, amt)| lc::mk_money(parse_currency(c), parse_int(amt)))
@@ -310,7 +310,7 @@ fn boundary_checks() {
 #[test]
 fn large_4096_stack_safe() {
     let n: usize = 4096;
-    let items: Vec<lc::LeanCentsTaggedMoney> = (0..n)
+    let items: Vec<lc::LeancentTaggedMoney> = (0..n)
         .map(|i| {
             let v: i64 = (if i % 3 == 0 { -1 } else { 1 }) * ((i + 1) as i64);
             lc::usd(rt::Int::from(v))
@@ -322,10 +322,10 @@ fn large_4096_stack_safe() {
     let mut late_mismatch = items.clone();
     late_mismatch[n - 1] = lc::jpy(rt::Int::from(1));
 
-    let res = lc::total_q(lc::LeanCentsCurrency::USD, items).expect("total 4096");
-    assert_eq!(res.currency, lc::LeanCentsCurrency::USD);
+    let res = lc::total_q(lc::LeancentCurrency::USD, items).expect("total 4096");
+    assert_eq!(res.currency, lc::LeancentCurrency::USD);
     assert_eq!(res.amount.to_string(), expected_sum.to_string());
-    assert!(lc::total_q(lc::LeanCentsCurrency::USD, late_mismatch).is_none());
+    assert!(lc::total_q(lc::LeancentCurrency::USD, late_mismatch).is_none());
 
     let ws_u64: Vec<u64> = (0..n)
         .map(|i| if i % 7 == 0 { 0 } else { ((i % 5) + 1) as u64 })
@@ -338,11 +338,11 @@ fn large_4096_stack_safe() {
     for (w, s) in ws_u64.iter().zip(shares.iter()) {
         let rem_next = rem - w;
         let expected = -(((100000_u64 * rem) / total_w - (100000_u64 * rem_next) / total_w) as i64);
-        assert_eq!(s.currency, lc::LeanCentsCurrency::USD);
+        assert_eq!(s.currency, lc::LeancentCurrency::USD);
         assert_eq!(s.amount.to_string(), expected.to_string());
         rem = rem_next;
     }
-    let tot = lc::total_q(lc::LeanCentsCurrency::USD, shares).expect("allocate total");
+    let tot = lc::total_q(lc::LeancentCurrency::USD, shares).expect("allocate total");
     assert_eq!(tot.amount.to_string(), "-100000");
 
     let parts =
@@ -351,30 +351,30 @@ fn large_4096_stack_safe() {
     let q = -(100000_i64 / (n as i64));
     let r = 100000_usize % n;
     for (i, p) in parts.iter().enumerate() {
-        assert_eq!(p.currency, lc::LeanCentsCurrency::USD);
+        assert_eq!(p.currency, lc::LeancentCurrency::USD);
         let exp = if i < r { q - 1 } else { q };
         assert_eq!(p.amount.to_string(), exp.to_string());
     }
-    let split_tot = lc::total_q(lc::LeanCentsCurrency::USD, parts).expect("split total");
+    let split_tot = lc::total_q(lc::LeancentCurrency::USD, parts).expect("split total");
     assert_eq!(split_tot.amount.to_string(), "-100000");
 }
 
 #[test]
 fn proration_differs_from_daily_rounding() {
-    let prorated = leancents::mul_div(
-        leancents::usd(rt::Int::from(10000)),
+    let prorated = leancent::mul_div(
+        leancent::usd(rt::Int::from(10000)),
         rt::Nat::from(17_u64),
         rt::Nat::from(31_u64),
-        leancents::RoundingMode::HalfEven,
+        leancent::RoundingMode::HalfEven,
     )
     .expect("proration");
-    let daily = leancents::div(
-        leancents::usd(rt::Int::from(10000)),
+    let daily = leancent::div(
+        leancent::usd(rt::Int::from(10000)),
         rt::Nat::from(31_u64),
-        leancents::RoundingMode::HalfEven,
+        leancent::RoundingMode::HalfEven,
     )
     .expect("daily");
-    assert_eq!(prorated.currency, leancents::Currency::USD);
+    assert_eq!(prorated.currency, leancent::Currency::USD);
     assert_eq!(prorated.amount.to_string(), "5484");
     assert_eq!((daily.amount * rt::Int::from(17)).to_string(), "5491");
     assert_ne!(prorated.amount.to_string(), "5491");

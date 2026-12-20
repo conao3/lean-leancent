@@ -1,13 +1,13 @@
-import LeanCents
+import Leancent
 
 /-!
 Test cases shared by the compile-time checks (`#guard`) and the runtime test
 driver. Each case is a name and a boolean that must be `true`.
 -/
 
-namespace LeanCents.Tests
+namespace Leancent.Tests
 
-open LeanCents
+open Leancent
 
 def amounts {c : Currency} (xs : List (Money c)) : List Int := xs.map (·.amount)
 
@@ -189,4 +189,4 @@ def cases : List (String × Bool) := [
       (usd 10000).mulDiv? 17 0 .halfUp == none)
 ]
 
-end LeanCents.Tests
+end Leancent.Tests

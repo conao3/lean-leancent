@@ -3,7 +3,7 @@
 import json
 import sys
 
-import leancents as lc
+import leancent as lc
 
 OPS = ["add", "allocate", "div", "format", "mulDiv", "percent", "split", "sub", "total"]
 CURRENCIES = {"USD": lc.Currency.USD, "JPY": lc.Currency.JPY}

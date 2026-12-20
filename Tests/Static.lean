@@ -5,9 +5,9 @@ Compile-time checks: these run while `lake test` builds the test driver,
 so a failing case fails the build.
 -/
 
-namespace LeanCents.Tests
+namespace Leancent.Tests
 
-open LeanCents
+open Leancent
 
 -- Every case evaluates to `true`.
 #guard cases.all (·.2)
@@ -44,4 +44,4 @@ example (m : Money .USD) (k : Nat) (h : 0 < k) : Money.total (m.split k h) = m :
 example : (-(usd 0)).split 3 = ((usd 0).split 3).map (fun p => -p) :=
   Money.split_neg _ _ _
 
-end LeanCents.Tests
+end Leancent.Tests

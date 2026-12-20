@@ -1,6 +1,6 @@
 import Tests
 
-open LeanCents.Tests in
+open Leancent.Tests in
 def main : IO UInt32 := do
   let mut failed := 0
   for (name, ok) in cases do

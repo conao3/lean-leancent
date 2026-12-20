@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/leancents-consumers-XXXXXX")"
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/leancent-consumers-XXXXXX")"
 cleanup() {
   rm -rf "$WORK_DIR"
 }
@@ -17,7 +17,7 @@ name = "consumer"
 defaultTargets = ["consumer"]
 
 [[require]]
-name = "leancents"
+name = "leancent"
 path = "$REPO_ROOT"
 
 [[lean_exe]]
@@ -25,9 +25,9 @@ name = "consumer"
 root = "Main"
 EOF
 cat > "$LEAN_DIR/Main.lean" <<'EOF'
-import LeanCents
+import Leancent
 
-open LeanCents
+open Leancent
 
 def main : IO Unit := do
   let shares := (usd 10).allocate [1, 1, 1, 1, 1, 1, 1, 1, 1, 91] (by decide)
@@ -58,7 +58,7 @@ mkdir -p "$TS_BUILD"
 (cd "$REPO_ROOT/bindings/typescript" && npm run build -- --outDir "$TS_BUILD/dist")
 cp "$REPO_ROOT/bindings/typescript/package.json" "$REPO_ROOT/LICENSE" "$TS_BUILD/"
 (cd "$TS_BUILD" && npm pack --quiet --pack-destination "$TS_PACK")
-TGZ="$(ls "$TS_PACK"/leancents-*.tgz)"
+TGZ="$(ls "$TS_PACK"/leancent-*.tgz)"
 cat > "$TS_DIR/package.json" <<'EOF'
 {
   "name": "ts-consumer",
@@ -92,7 +92,7 @@ import {
   percent,
   split,
   usd,
-} from "leancents"
+} from "leancent"
 
 function check(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(msg)
@@ -138,39 +138,39 @@ PY_BUILD="$WORK_DIR/py-build"
 mkdir -p "$PY_BUILD"
 cp -R "$REPO_ROOT/bindings/python/"{pyproject.toml,src} "$REPO_ROOT/LICENSE" "$PY_BUILD/"
 (cd "$PY_BUILD" && uv build --wheel --out-dir "$PY_DIST")
-WHEEL="$(ls "$PY_DIST"/leancents-*.whl)"
+WHEEL="$(ls "$PY_DIST"/leancent-*.whl)"
 cat > "$PY_DIR/consumer.py" <<'EOF'
 from pydantic import ValidationError
-import leancents
+import leancent
 
-shares = leancents.allocate(leancents.usd(10), [1, 1, 1, 1, 1, 1, 1, 1, 1, 91])
+shares = leancent.allocate(leancent.usd(10), [1, 1, 1, 1, 1, 1, 1, 1, 1, 91])
 assert shares is not None
 assert [p.amount for p in shares] == [1, 0, 0, 0, 0, 0, 0, 0, 0, 9]
 
-rate = leancents.mk_rate(825, 2)
-assert leancents.format_money(leancents.percent(leancents.usd(200), rate, leancents.RoundingMode.halfEven)) == "USD 0.16"
-assert leancents.format_money(leancents.percent(leancents.usd(200), rate, leancents.RoundingMode.halfUp)) == "USD 0.17"
+rate = leancent.mk_rate(825, 2)
+assert leancent.format_money(leancent.percent(leancent.usd(200), rate, leancent.RoundingMode.halfEven)) == "USD 0.16"
+assert leancent.format_money(leancent.percent(leancent.usd(200), rate, leancent.RoundingMode.halfUp)) == "USD 0.17"
 
-big_shares = leancents.allocate(leancents.usd(10**26), [1, 2])
+big_shares = leancent.allocate(leancent.usd(10**26), [1, 2])
 assert big_shares is not None
 assert [p.amount for p in big_shares] == [33333333333333333333333334, 66666666666666666666666666]
 
-assert leancents.add(leancents.usd(100), leancents.jpy(100)) is None
-assert leancents.allocate(leancents.usd(100), []) is None
-assert leancents.allocate(leancents.usd(100), [0, 0]) is None
-assert leancents.split(leancents.usd(100), 0) is None
-assert leancents.div(leancents.usd(100), 0, leancents.RoundingMode.halfEven) is None
-prorated = leancents.mul_div(leancents.usd(10000), 17, 31, leancents.RoundingMode.halfEven)
-assert prorated is not None and prorated.currency == leancents.Currency.USD and prorated.amount == 5484
-assert leancents.mul_div(leancents.usd(10000), 17, 0, leancents.RoundingMode.halfEven) is None
+assert leancent.add(leancent.usd(100), leancent.jpy(100)) is None
+assert leancent.allocate(leancent.usd(100), []) is None
+assert leancent.allocate(leancent.usd(100), [0, 0]) is None
+assert leancent.split(leancent.usd(100), 0) is None
+assert leancent.div(leancent.usd(100), 0, leancent.RoundingMode.halfEven) is None
+prorated = leancent.mul_div(leancent.usd(10000), 17, 31, leancent.RoundingMode.halfEven)
+assert prorated is not None and prorated.currency == leancent.Currency.USD and prorated.amount == 5484
+assert leancent.mul_div(leancent.usd(10000), 17, 0, leancent.RoundingMode.halfEven) is None
 
 try:
-    leancents.mk_rate(-1, 2)
+    leancent.mk_rate(-1, 2)
     raise AssertionError("expected ValidationError for negative Nat")
 except (ValidationError, ValueError, TypeError):
     pass
 
-print("PASS Python wheel consumer:", [leancents.format_money(p) for p in shares])
+print("PASS Python wheel consumer:", [leancent.format_money(p) for p in shares])
 EOF
 (cd "$PY_DIR" && uv venv .venv && uv pip install --python .venv/bin/python "$WHEEL" && .venv/bin/python consumer.py)
 
@@ -184,10 +184,10 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-leancents = { path = "$REPO_ROOT/bindings/rust" }
+leancent = { path = "$REPO_ROOT/bindings/rust" }
 EOF
 cat > "$RS_DIR/src/main.rs" <<'EOF'
-use leancents::{add, allocate, div, format, jpy, mk_rate, mul_div, percent, split, usd, Currency, Int, Nat, RoundingMode};
+use leancent::{add, allocate, div, format, jpy, mk_rate, mul_div, percent, split, usd, Currency, Int, Nat, RoundingMode};
 
 fn main() {
     let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91].into_iter().map(Nat::from).collect();
@@ -238,13 +238,13 @@ echo "=== [5/5] Go (local module replace consumer) ==="
 GO_DIR="$WORK_DIR/go-consumer"
 mkdir -p "$GO_DIR"
 cat > "$GO_DIR/go.mod" <<EOF
-module example.com/leancents-consumer
+module example.com/leancent-consumer
 
 go 1.26
 
-require github.com/conao3/lean-leancents/bindings/go v0.0.0
+require github.com/conao3/lean-leancent/bindings/go v0.0.0
 
-replace github.com/conao3/lean-leancents/bindings/go => $REPO_ROOT/bindings/go
+replace github.com/conao3/lean-leancent/bindings/go => $REPO_ROOT/bindings/go
 EOF
 cat > "$GO_DIR/main.go" <<'EOF'
 package main
@@ -253,11 +253,11 @@ import (
 	"fmt"
 	"math/big"
 
-	leancents "github.com/conao3/lean-leancents/bindings/go"
+	leancent "github.com/conao3/lean-leancent/bindings/go"
 )
 
 func main() {
-	ten, err := leancents.Usd(big.NewInt(10))
+	ten, err := leancent.Usd(big.NewInt(10))
 	if err != nil {
 		panic(err)
 	}
@@ -266,7 +266,7 @@ func main() {
 	for i, w := range raw {
 		ws[i] = big.NewInt(w)
 	}
-	shares, err := leancents.Allocate(ten, ws)
+	shares, err := leancent.Allocate(ten, ws)
 	if err != nil || shares == nil || len(*shares) != 10 {
 		panic("allocation failed")
 	}
@@ -274,57 +274,57 @@ func main() {
 		panic("unexpected allocation shares")
 	}
 
-	two, _ := leancents.Usd(big.NewInt(200))
-	rate, _ := leancents.MkRate(big.NewInt(825), big.NewInt(2))
-	tEven, _ := leancents.Percent(two, rate, leancents.HalfEven())
-	tUp, _ := leancents.Percent(two, rate, leancents.HalfUp())
-	sEven, _ := leancents.Format(tEven)
-	sUp, _ := leancents.Format(tUp)
+	two, _ := leancent.Usd(big.NewInt(200))
+	rate, _ := leancent.MkRate(big.NewInt(825), big.NewInt(2))
+	tEven, _ := leancent.Percent(two, rate, leancent.HalfEven())
+	tUp, _ := leancent.Percent(two, rate, leancent.HalfUp())
+	sEven, _ := leancent.Format(tEven)
+	sUp, _ := leancent.Format(tUp)
 	if sEven != "USD 0.16" || sUp != "USD 0.17" {
 		panic("unexpected percent result")
 	}
 
 	bigAmt, _ := new(big.Int).SetString("100000000000000000000000000", 10)
-	bigM, _ := leancents.Usd(bigAmt)
-	bigShares, err := leancents.Allocate(bigM, []*big.Int{big.NewInt(1), big.NewInt(2)})
+	bigM, _ := leancent.Usd(bigAmt)
+	bigShares, err := leancent.Allocate(bigM, []*big.Int{big.NewInt(1), big.NewInt(2)})
 	if err != nil || bigShares == nil ||
 		(*bigShares)[0].Amount.String() != "33333333333333333333333334" ||
 		(*bigShares)[1].Amount.String() != "66666666666666666666666666" {
 		panic("bigint allocation failed")
 	}
 
-	u100, _ := leancents.Usd(big.NewInt(100))
-	j100, _ := leancents.Jpy(big.NewInt(100))
-	if mixed, err := leancents.Add(u100, j100); err != nil || mixed != nil {
+	u100, _ := leancent.Usd(big.NewInt(100))
+	j100, _ := leancent.Jpy(big.NewInt(100))
+	if mixed, err := leancent.Add(u100, j100); err != nil || mixed != nil {
 		panic("mixed currency should return nil")
 	}
-	if empty, err := leancents.Allocate(u100, []*big.Int{}); err != nil || empty != nil {
+	if empty, err := leancent.Allocate(u100, []*big.Int{}); err != nil || empty != nil {
 		panic("empty weights should return nil")
 	}
-	if zeros, err := leancents.Allocate(u100, []*big.Int{big.NewInt(0), big.NewInt(0)}); err != nil || zeros != nil {
+	if zeros, err := leancent.Allocate(u100, []*big.Int{big.NewInt(0), big.NewInt(0)}); err != nil || zeros != nil {
 		panic("all-zero weights should return nil")
 	}
-	if sp, err := leancents.Split(u100, big.NewInt(0)); err != nil || sp != nil {
+	if sp, err := leancent.Split(u100, big.NewInt(0)); err != nil || sp != nil {
 		panic("zero split should return nil")
 	}
-	if dv, err := leancents.Div(u100, big.NewInt(0), leancents.HalfEven()); err != nil || dv != nil {
+	if dv, err := leancent.Div(u100, big.NewInt(0), leancent.HalfEven()); err != nil || dv != nil {
 		panic("zero div should return nil")
 	}
-	u10000, _ := leancents.Usd(big.NewInt(10000))
-	prorated, err := leancents.MulDiv(u10000, big.NewInt(17), big.NewInt(31), leancents.HalfEven())
-	if err != nil || prorated == nil || prorated.Currency != leancents.USD() || prorated.Amount.String() != "5484" {
+	u10000, _ := leancent.Usd(big.NewInt(10000))
+	prorated, err := leancent.MulDiv(u10000, big.NewInt(17), big.NewInt(31), leancent.HalfEven())
+	if err != nil || prorated == nil || prorated.Currency != leancent.USD() || prorated.Amount.String() != "5484" {
 		panic("mulDiv proration failed")
 	}
-	if md0, err := leancents.MulDiv(u10000, big.NewInt(17), big.NewInt(0), leancents.HalfEven()); err != nil || md0 != nil {
+	if md0, err := leancent.MulDiv(u10000, big.NewInt(17), big.NewInt(0), leancent.HalfEven()); err != nil || md0 != nil {
 		panic("zero mulDiv should return nil")
 	}
-	if _, err := leancents.MkRate(big.NewInt(-1), big.NewInt(2)); err == nil {
+	if _, err := leancent.MkRate(big.NewInt(-1), big.NewInt(2)); err == nil {
 		panic("negative Nat should error")
 	}
 
 	formatted := make([]string, len(*shares))
 	for i, p := range *shares {
-		formatted[i], _ = leancents.Format(p)
+		formatted[i], _ = leancent.Format(p)
 	}
 	fmt.Printf("PASS Go local-replace consumer: %v\n", formatted)
 }
@@ -332,9 +332,9 @@ EOF
 (cd "$GO_DIR" && go mod tidy && go run .)
 
 # Preserve only the exact packages exercised above, after all consumers pass.
-if [[ -n "${LEANCENTS_DIST:-}" ]]; then
-  mkdir -p "$LEANCENTS_DIST"
-  cp "$TGZ" "$WHEEL" "$LEANCENTS_DIST/"
-  (cd "$LEANCENTS_DIST" && sha256sum "$(basename "$TGZ")" "$(basename "$WHEEL")" > SHA256SUMS)
+if [[ -n "${LEANCENT_DIST:-}" ]]; then
+  mkdir -p "$LEANCENT_DIST"
+  cp "$TGZ" "$WHEEL" "$LEANCENT_DIST/"
+  (cd "$LEANCENT_DIST" && sha256sum "$(basename "$TGZ")" "$(basename "$WHEEL")" > SHA256SUMS)
 fi
 echo "=== ALL 5 FRESH DOWNSTREAM CONSUMERS PASSED ==="

@@ -1,26 +1,26 @@
 # Run inside the dev shell: `nix develop -c make check`.
 
-LEAN_SOURCES := LeanCents.lean LeanCents Tests.lean Tests TestMain.lean ParityMain.lean DiffMain.lean
+LEAN_SOURCES := Leancent.lean Leancent Tests.lean Tests TestMain.lean ParityMain.lean DiffMain.lean
 DIFF_CASES := build/diff-cases.json
 DIFF_SEED ?=
 DIFF_PER_OP ?= 100
 GENERATED_DIRS := \
 	bindings/typescript/src/generated \
-	bindings/python/src/leancents/generated \
+	bindings/python/src/leancent/generated \
 	bindings/rust/src/generated \
 	bindings/go/generated
 
 .PHONY: build test test-parity-lean format format-check keel check audit generate check-generate bootstrap-bindings test-bindings diff-cases test-diff test-consumers
 
 build:
-	lake build --wfail LeanCents Tests leancents_test leancents_diffgen
+	lake build --wfail Leancent Tests leancent_test leancent_diffgen
 
 test: build
 	lake test
 
 test-parity-lean: build
-	lake build --wfail leancents_parity
-	lake exe leancents_parity bindings/parity-cases.json
+	lake build --wfail leancent_parity
+	lake exe leancent_parity bindings/parity-cases.json
 
 format:
 	treefmt
@@ -59,7 +59,7 @@ test-bindings: bootstrap-bindings
 
 diff-cases: build
 	mkdir -p $(dir $(DIFF_CASES))
-	lake exe leancents_diffgen $(if $(DIFF_SEED),--seed $(DIFF_SEED)) --per-op $(DIFF_PER_OP) $(DIFF_CASES)
+	lake exe leancent_diffgen $(if $(DIFF_SEED),--seed $(DIFF_SEED)) --per-op $(DIFF_PER_OP) $(DIFF_CASES)
 
 test-diff: diff-cases bootstrap-bindings
 	cd bindings/typescript && node test/diff.ts ../../$(DIFF_CASES)
@@ -68,4 +68,4 @@ test-diff: diff-cases bootstrap-bindings
 	cd bindings/go && go run -mod=readonly ./internal/diff ../../$(DIFF_CASES)
 
 test-consumers: bootstrap-bindings
-	LEANCENTS_DIST=build/packages bash scripts/test-consumers.sh
+	LEANCENT_DIST=build/packages bash scripts/test-consumers.sh

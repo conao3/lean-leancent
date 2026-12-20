@@ -1,7 +1,7 @@
-import LeanCents.Basic
+import Leancent.Basic
 
 /-!
-# LeanCents.Allocate
+# Leancent.Allocate
 
 Allocation of an amount by natural-number weights. For amount magnitude `N` and
 total weight `W = ws.sum > 0`, each share is the difference between successive
@@ -21,7 +21,7 @@ Note the intentional difference from `Money.split` (equal front-loaded splitting
 the cumulative proportion), whereas `(usd 2).split 4 = [usd 1, usd 1, usd 0, usd 0]`.
 -/
 
-namespace LeanCents
+namespace Leancent
 
 /-- Linear-time weighted allocation of magnitude `n` with total weight `totalW`,
 tracking the remaining weight `rem` across `ws`. -/
@@ -348,4 +348,4 @@ theorem total_take_allocate (m : Money c) (ws : List Nat) (h : 0 < ws.sum) (k : 
 
 end Money
 
-end LeanCents
+end Leancent

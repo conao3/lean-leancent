@@ -1,8 +1,8 @@
-name = "leancents_audit"
+name = "leancent_audit"
 defaultTargets = ["Audit"]
 
 [[require]]
-name = "leancents"
+name = "leancent"
 path = ".."
 
 [[require]]

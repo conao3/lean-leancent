@@ -1,7 +1,7 @@
-import LeanCents.Rounding
+import Leancent.Rounding
 
 /-!
-# LeanCents.Percent
+# Leancent.Percent
 
 Percentages written as decimal literals. `Rate` keeps a literal such as `8.25`
 exactly as `mantissa / 10 ^ exponent` (`⟨825, 2⟩`) through its `OfScientific`
@@ -9,7 +9,7 @@ instance, so no `Float` is involved. `Money.percent` rounds the result to a
 minor unit with `Money.divRound`.
 -/
 
-namespace LeanCents
+namespace Leancent
 
 /-- An exact decimal rate `mantissa / 10 ^ exponent`. -/
 structure Rate where
@@ -79,4 +79,4 @@ theorem percent_eq_mulDiv (m : Money c) (r : Rate) (mode : RoundingMode) :
 
 end Money
 
-end LeanCents
+end Leancent

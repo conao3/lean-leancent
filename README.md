@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="leancents: Type-safe money with proven split totals in Lean 4" width="880">
+  <img src="docs/assets/banner.png" alt="leancent: Type-safe money with proven split totals in Lean 4" width="880">
 </p>
 
 <p align="center"><strong>Type-safe money with proven split totals in Lean 4</strong></p>
 
 <p align="center">
-  <a href="https://github.com/conao3/lean-leancents/actions/workflows/ci.yml"><img src="https://github.com/conao3/lean-leancents/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/lean-leancents" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/conao3/lean-leancent/actions/workflows/ci.yml"><img src="https://github.com/conao3/lean-leancent/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/lean-leancent" alt="License: Apache-2.0"></a>
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-v4.35.0-blue" alt="Lean v4.35.0"></a>
-  <a href="https://github.com/conao3/lean-leancents/stargazers"><img src="https://img.shields.io/github/stars/conao3/lean-leancents?style=flat" alt="GitHub stars"></a>
+  <a href="https://github.com/conao3/lean-leancent/stargazers"><img src="https://img.shields.io/github/stars/conao3/lean-leancent?style=flat" alt="GitHub stars"></a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
   <a href="#license">License</a>
 </p>
 
-# leancents
+# leancent
 
 Type-safe money for Lean 4. An amount is a signed integer number of minor
 units (cents, yen), and the currency is part of the type, so mixing USD and
@@ -36,7 +36,7 @@ standard library.
 ## The $100 problem
 
 Split $100 three ways. Each share is $33.333..., and rounding every share to
-$33.33 pays out only $99.99: one cent disappears. leancents counts in cents and
+$33.33 pays out only $99.99: one cent disappears. leancent counts in cents and
 hands the remainder out one cent at a time from the first share:
 
 ```lean
@@ -53,20 +53,20 @@ places, yen). Amounts are arbitrary-precision signed integers, so values beyond
 
 ## Quick start
 
-Add this to `lakefile.toml`, run `lake update`, then `import LeanCents`:
+Add this to `lakefile.toml`, run `lake update`, then `import Leancent`:
 
 ```toml
 [[require]]
-name = "leancents"
-git = "https://github.com/conao3/lean-leancents"
-rev = "v0.1.0"
+name = "leancent"
+git = "https://github.com/conao3/lean-leancent"
+rev = "v0.2.0"
 ```
 
-[GitHub Releases](https://github.com/conao3/lean-leancents/releases) provides
+[GitHub Releases](https://github.com/conao3/lean-leancent/releases) provides
 the npm tarball, Python wheel and SHA256SUMS. Verify the downloaded files
 with `sha256sum -c SHA256SUMS` before installing them. For Go, use
-`go get github.com/conao3/lean-leancents/bindings/go@v0.1.0`.
-For Rust, use `leancents = { git = "https://github.com/conao3/lean-leancents", tag = "v0.1.0" }`.
+`go get github.com/conao3/lean-leancent/bindings/go@v0.2.0`.
+For Rust, use `leancent = { git = "https://github.com/conao3/lean-leancent", tag = "v0.2.0" }`.
 The examples below show how to build from a checkout.
 
 **Prerequisites**: Nix with flakes (`nix develop .#bindings` supplies Lean 4,
@@ -77,10 +77,10 @@ and GCC) plus network access on first run to fetch pinned host dependencies.
 external consumers for Lean, TypeScript, Python, Rust, and Go):
 
 ```sh
-git clone https://github.com/conao3/lean-leancents && cd lean-leancents && nix develop .#bindings -c make test-consumers
+git clone https://github.com/conao3/lean-leancent && cd lean-leancent && nix develop .#bindings -c make test-consumers
 ```
 
-Or use any language individually from a local clone at `/path/to/lean-leancents`
+Or use any language individually from a local clone at `/path/to/lean-leancent`
 (commands below assume you are inside `nix develop .#bindings` or have the
 matching language toolchain installed):
 
@@ -93,8 +93,8 @@ name = "demo"
 defaultTargets = ["demo"]
 
 [[require]]
-name = "leancents"
-path = "/path/to/lean-leancents"
+name = "leancent"
+path = "/path/to/lean-leancent"
 
 [[lean_exe]]
 name = "demo"
@@ -104,8 +104,8 @@ root = "Main"
 In `Main.lean`:
 
 ```lean
-import LeanCents
-open LeanCents
+import Leancent
+open Leancent
 
 def main : IO Unit := do
   let shares := (usd 10).allocate [1, 1, 1, 1, 1, 1, 1, 1, 1, 91] (by decide)
@@ -118,9 +118,9 @@ Run with `lake build --wfail && lake exe demo`.
 ### TypeScript (local npm tarball; tested with Node.js v24.22.3 and `tsc` 7.0.2)
 
 ```sh
-(cd /path/to/lean-leancents/bindings/typescript && npm ci && npm run build && npm pack)
+(cd /path/to/lean-leancent/bindings/typescript && npm ci && npm run build && npm pack)
 npm init -y && npm pkg set type=module
-npm install /path/to/lean-leancents/bindings/typescript/leancents-0.1.0.tgz
+npm install /path/to/lean-leancent/bindings/typescript/leancent-0.2.0.tgz
 ```
 
 In `demo.ts` (type-check and run with
@@ -130,7 +130,7 @@ declarations import its types; running the code does not load it, but `tsc`
 with `skipLibCheck: false` needs it:
 
 ```ts
-import { allocate, format, mkRate, percent, usd } from "leancents"
+import { allocate, format, mkRate, percent, usd } from "leancent"
 
 const shares = allocate(usd(10n), [1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 91n])!
 console.log(shares.map(format))
@@ -142,22 +142,22 @@ console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfUp")))   // USD 0.1
 ### Python (local wheel; requires Python >= 3.12 + `uv`)
 
 ```sh
-(cd /path/to/lean-leancents/bindings/python && uv build --wheel)
+(cd /path/to/lean-leancent/bindings/python && uv build --wheel)
 uv venv .venv
-uv pip install --python .venv/bin/python /path/to/lean-leancents/bindings/python/dist/leancents-0.1.0-py3-none-any.whl
+uv pip install --python .venv/bin/python /path/to/lean-leancent/bindings/python/dist/leancent-0.2.0-py3-none-any.whl
 ```
 
 In `demo.py` (run with `.venv/bin/python demo.py`):
 
 ```python
-import leancents
+import leancent
 
-shares = leancents.allocate(leancents.usd(10), [1, 1, 1, 1, 1, 1, 1, 1, 1, 91])
+shares = leancent.allocate(leancent.usd(10), [1, 1, 1, 1, 1, 1, 1, 1, 1, 91])
 assert shares is not None
-print([leancents.format_money(p) for p in shares])
+print([leancent.format_money(p) for p in shares])
 # ['USD 0.01', 'USD 0.00', ..., 'USD 0.09']
-rate = leancents.mk_rate(825, 2)
-print(leancents.format_money(leancents.percent(leancents.usd(200), rate, leancents.RoundingMode.halfEven))) # USD 0.16
+rate = leancent.mk_rate(825, 2)
+print(leancent.format_money(leancent.percent(leancent.usd(200), rate, leancent.RoundingMode.halfEven))) # USD 0.16
 ```
 
 ### Rust (Cargo path dependency)
@@ -171,13 +171,13 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-leancents = { path = "/path/to/lean-leancents/bindings/rust" }
+leancent = { path = "/path/to/lean-leancent/bindings/rust" }
 ```
 
 In `src/main.rs` (run with `cargo run`):
 
 ```rust
-use leancents::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
+use leancent::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
 
 fn main() {
     let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91].into_iter().map(Nat::from).collect();
@@ -199,9 +199,9 @@ module example.com/demo
 
 go 1.26
 
-require github.com/conao3/lean-leancents/bindings/go v0.0.0
+require github.com/conao3/lean-leancent/bindings/go v0.0.0
 
-replace github.com/conao3/lean-leancents/bindings/go => /path/to/lean-leancents/bindings/go
+replace github.com/conao3/lean-leancent/bindings/go => /path/to/lean-leancent/bindings/go
 ```
 
 In `main.go` (run with `go mod tidy && go run .`):
@@ -213,11 +213,11 @@ import (
 	"fmt"
 	"math/big"
 
-	leancents "github.com/conao3/lean-leancents/bindings/go"
+	leancent "github.com/conao3/lean-leancent/bindings/go"
 )
 
 func main() {
-	ten, err := leancents.Usd(big.NewInt(10))
+	ten, err := leancent.Usd(big.NewInt(10))
 	if err != nil {
 		panic(err)
 	}
@@ -226,13 +226,13 @@ func main() {
 	for i, w := range raw {
 		weights[i] = big.NewInt(w)
 	}
-	shares, err := leancents.Allocate(ten, weights)
+	shares, err := leancent.Allocate(ten, weights)
 	if err != nil || shares == nil {
 		panic("allocation failed")
 	}
 	out := make([]string, len(*shares))
 	for i, p := range *shares {
-		out[i], err = leancents.Format(p)
+		out[i], err = leancent.Format(p)
 		if err != nil {
 			panic(err)
 		}
@@ -245,8 +245,8 @@ func main() {
 ## Usage
 
 ```lean
-import LeanCents
-open LeanCents
+import Leancent
+open Leancent
 
 #eval toString (usd 1234)                    -- "USD 12.34"
 #eval toString (usd 150 + usd 250)           -- "USD 4.00"
@@ -362,7 +362,7 @@ A separate Lake package under `audit/` runs
 `Money.split`, `Money.allocate`, `Money.percent`, `Money.mulDiv`, and every
 checked `Bindings` operation (`add?`, `sub?`, `div?`, `mulDiv?`, `split?`,
 `allocate?`, `percent`) without adding any external dependency to the core
-`LeanCents` library:
+`Leancent` library:
 
 ```sh
 nix develop -c make audit   # lake -d audit build --wfail
@@ -415,17 +415,17 @@ generates only whole-body replacement mutants for them; their `_eq` and
 
 `leanfran.toml` configures [leanfran](https://github.com/conao3/lean-leanfran)
 (`v0.20.0`, pinned in `flake.nix` under `devShells.bindings` so the core
-`LeanCents` library remains free of external Lake dependencies) to compile
-`LeanCents.Bindings` directly into TypeScript, Python, Rust, and Go without
+`Leancent` library remains free of external Lake dependencies) to compile
+`Leancent.Bindings` directly into TypeScript, Python, Rust, and Go without
 manual reimplementation:
 
 ```sh
-nix develop -c make test-parity-lean               # run the 56 shared JSON parity cases in Lean (LeanCents.Bindings)
+nix develop -c make test-parity-lean               # run the 56 shared JSON parity cases in Lean (Leancent.Bindings)
 nix develop .#bindings -c make generate            # regenerate all 4 backends
 nix develop .#bindings -c make check-generate      # verify generated files are up to date (including untracked files)
 nix develop .#bindings -c make bootstrap-bindings  # install pinned TS (npm ci) and Python (uv.lock) dependencies
 nix develop .#bindings -c make test-bindings       # bootstrap pinned deps, typecheck TS, and run parity tests + examples in all 4 languages
-nix develop .#bindings -c make test-diff           # compare 900 seeded random cases from LeanCents.Bindings against all 4 languages
+nix develop .#bindings -c make test-diff           # compare 900 seeded random cases from Leancent.Bindings against all 4 languages
 nix develop .#bindings -c make test-consumers      # build local packages and verify fresh Lean/TS/Python/Rust/Go downstream consumers
 ```
 
@@ -445,14 +445,14 @@ split, rounding, `mulDiv` proration including `$100 × 17/31 = $54.84` vs
 daily-rounded `$54.91`, 8.25% tax, arithmetic, currency mismatch, formatting,
 and arbitrary-precision amounts beyond `i64`), plus 4096-item stack-safety tests
 with ordinary runtime settings (including Python caller recursion-limit
-preservation across `import leancents`), language-specific boundary checks
+preservation across `import leancent`), language-specific boundary checks
 (Standard Schema in TypeScript, Pydantic v2 in Python, unsigned `rt::Nat` in
 Rust, and `*big.Int` non-negativity checks in Go), and a runnable example under
 `examples/`.
 
-`make test-diff` runs `lake exe leancents_diffgen` (`DiffMain.lean`), which
+`make test-diff` runs `lake exe leancent_diffgen` (`DiffMain.lean`), which
 draws inputs from a splitmix64 generator and writes them with the outputs of
-`LeanCents.Bindings` to `build/diff-cases.json`. The default is seed
+`Leancent.Bindings` to `build/diff-cases.json`. The default is seed
 `20261220` and 100 cases for each of `add`, `sub`, `allocate`, `split`, `div`,
 `mulDiv`, `percent`, `total`, and `format` (900 cases). Each operation starts
 with fixed edge cases (zero divisors, empty and all-zero weights, currency
@@ -465,7 +465,7 @@ declared/actual per-operation count mismatch:
 
 ```sh
 nix develop .#bindings -c make test-diff                   # seed 20261220, 900 cases
-nix develop .#bindings -c make test-diff DIFF_SEED=42      # another seed (or LEANCENTS_DIFF_SEED=42)
+nix develop .#bindings -c make test-diff DIFF_SEED=42      # another seed (or LEANCENT_DIFF_SEED=42)
 nix develop .#bindings -c make test-diff DIFF_PER_OP=1000  # 9000 cases
 ```
 
@@ -484,7 +484,7 @@ Go: 900/900 differential cases match Lean (seed 20261220, 9 operations x 100)
   zero-weight invariance, stack-safe fold equivalence, and compile-time currency /
   zero-divisor rejection) are machine-checked by Lean's kernel with only
   standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
-- **Tested in generated backends**: `LeanCents.Bindings` exposes a monomorphic
+- **Tested in generated backends**: `Leancent.Bindings` exposes a monomorphic
   `TaggedMoney` facade (delegating to the proved `Money c` operations, with
   `total?` using a proved single-pass streaming fold) compiled by `leanfran`.
   The generated TypeScript, Python, Rust, and Go code is validated by the 56-case
@@ -498,7 +498,7 @@ Go: 900/900 differential cases match Lean (seed 20261220, 9 operations x 100)
 
 ```sh
 nix develop -c make check                 # format check, lake build --wfail, leankeel, lake test
-nix develop -c make test-parity-lean      # 56 shared JSON parity cases in Lean (LeanCents.Bindings)
+nix develop -c make test-parity-lean      # 56 shared JSON parity cases in Lean (Leancent.Bindings)
 nix develop -c make audit                 # leanassay mutation audit (separate audit/ package)
 nix develop .#bindings -c make check-generate  # verify generated TS/Python/Rust/Go bindings have zero drift
 nix develop .#bindings -c make test-bindings   # typecheck TS and run parity tests + examples in all 4 languages
@@ -515,7 +515,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs both jobs on every push to
 
 Without Nix, `lake build` and `lake test` work with Lean `v4.35.0`.
 
-`lake test` builds the `leancents_test` driver. While building, it checks the
+`lake test` builds the `leancent_test` driver. While building, it checks the
 cases with `#guard` and `decide`, checks with `fail_if_success` and
 `#guard_msgs` that mixing currencies and zero divisors do not type-check, and
 checks with `#print axioms` that the theorems use only `propext`,

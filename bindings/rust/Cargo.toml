@@ -1,10 +1,10 @@
 [package]
-name = "leancents"
-version = "0.1.0"
+name = "leancent"
+version = "0.2.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "Type-safe money and allocation generated from Lean 4"
-repository = "https://github.com/conao3/lean-leancents"
+repository = "https://github.com/conao3/lean-leancent"
 include = ["src/**", "Cargo.toml", "Cargo.lock"]
 
 [dependencies]

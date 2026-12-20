@@ -12,8 +12,8 @@ wheels = [
 ]
 
 [[package]]
-name = "leancents"
-version = "0.1.0"
+name = "leancent"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "leanfran" },

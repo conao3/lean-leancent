@@ -1,7 +1,7 @@
-import LeanCents.Basic
+import Leancent.Basic
 
 /-!
-# LeanCents.Rounding
+# Leancent.Rounding
 
 Division of an amount by a positive integer with an explicit rounding mode.
 
@@ -15,7 +15,7 @@ mode is symmetric around zero:
 Non-ties round to the nearest integer in both modes.
 -/
 
-namespace LeanCents
+namespace Leancent
 
 /-- Rounding mode used when a division is not exact. -/
 inductive RoundingMode where
@@ -247,4 +247,4 @@ theorem mulDiv_exact (m : Money c) (num den : Nat) (k : Int) (mode : RoundingMod
 
 end Money
 
-end LeanCents
+end Leancent

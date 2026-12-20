@@ -3,12 +3,12 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "leancents"
-version = "0.1.0"
+name = "leancent"
+version = "0.2.0"
 description = "Type-safe money with proven split totals (leanfran Python bindings)"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = ["leanfran==0.20.0"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/leancents"]
+packages = ["src/leancent"]

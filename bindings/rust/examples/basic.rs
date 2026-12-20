@@ -1,4 +1,4 @@
-use leancents::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
+use leancent::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
 
 fn main() {
     let ten_cents = usd(Int::from(10));

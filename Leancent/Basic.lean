@@ -1,12 +1,12 @@
 /-!
-# LeanCents.Basic
+# Leancent.Basic
 
 Currencies and the `Money` type. An amount is a signed integer number of
 minor units (cents for USD, yen for JPY). The currency is part of the type,
 so amounts in different currencies cannot be mixed by accident.
 -/
 
-namespace LeanCents
+namespace Leancent
 
 /-- Supported currencies. -/
 inductive Currency where
@@ -97,4 +97,4 @@ def usd (cents : Int) : Money .USD := ⟨cents⟩
 /-- `jpy 500` is JPY 500 (the argument is in yen). -/
 def jpy (yen : Int) : Money .JPY := ⟨yen⟩
 
-end LeanCents
+end Leancent
