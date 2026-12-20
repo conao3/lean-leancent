@@ -15,6 +15,8 @@
 - `audit/`: separate Lake package running leanassay mutation checks (`make audit`).
 - `bindings/`: leanfran-generated TypeScript, Python, Rust, and Go bindings, examples, and shared
   parity tests (`bindings/parity-cases.json`), configured by `leanfran.toml`.
+- `DiffMain.lean`: `leancents_diffgen`, which writes seeded random inputs and the
+  `LeanCents.Bindings` outputs for the differential runners under `bindings/` (`make test-diff`).
 
 Use the Lean version pinned in `lean-toolchain` and keep the library free of external Lake
 dependencies. Keep the helpers that accept a zero divisor (`splitNat`, `splitInt`,
@@ -27,7 +29,7 @@ lemmas `private`, so that callers only reach them through `Money.split`, `Money.
 Run `nix develop -c make check` and `nix build` before committing.
 
 - `make check`: `treefmt --ci`, `lake build --wfail`, leankeel, `lake test` and the shared Lean parity suite.
-- leankeel checks the library, tests, and `ParityMain.lean` under the six deny rules in
+- leankeel checks the library, tests, `ParityMain.lean`, and `DiffMain.lean` under the six deny rules in
   `leankeel.toml` (`hasSorry`, `customAxiom`, `nonStandardAxiom`, `unsafeDecl`, `externDecl`,
   `implementedBy`).
 - `lake test` builds `Tests`, which fails the build when a case, a type-error check or an axiom
@@ -46,15 +48,25 @@ Run `nix develop -c make check` and `nix build` before committing.
   - `make test-bindings`: runs `bootstrap-bindings`, TypeScript `tsc --noEmit`, parity tests, and
     examples in all four languages (`cargo --locked` and `go -mod=readonly` enforce `Cargo.lock`
     and `go.sum`).
+  - `make test-diff`: builds `leancents_diffgen`, writes `build/diff-cases.json` (seed `20261220`,
+    100 cases for each of the 9 operations; override with `DIFF_SEED=N` or `LEANCENTS_DIFF_SEED=N`
+    and `DIFF_PER_OP=N`), and runs the TypeScript (`test/diff.ts`), Python
+    (`tests/diff_runner.py`), Rust (`cargo test --test diff`, excluded from plain `cargo test`), and
+    Go (`internal/diff`) runners through each public API. Every runner compares currencies and
+    amounts and fails on any mismatch or per-operation count mismatch. Keep
+    `bindings/parity-cases.json` as the fixed reference suite.
   - `make check-generate`: runs `leanfran generate` and fails on either modified or untracked files
     under the generated directories. Do not hand-edit generated files.
   - `make test-consumers`: runs `scripts/test-consumers.sh` to build local packages and verify fresh
     external consumers for Lean (Lake path dependency), TypeScript (npm tarball + `tsc`), Python
     (wheel), Rust (Cargo path dependency), and Go (local module `replace`).
+  - The TypeScript package keeps `fast-check` in `dependencies`: the `leanfran/runtime` type
+    declarations import its types, so the consumer's `tsc` with `skipLibCheck: false` fails
+    without it, although running the code never loads it.
 - GitHub Actions (`.github/workflows/ci.yml`) runs on `master` pushes and pull requests with two
   jobs: `check` (`nix develop --command make check` (including Lean parity),
   `nix build`) and `bindings` (`nix develop .#bindings --command make check-generate`,
-  `make test-bindings`, `make test-consumers`), reusing the pinned actions in
+  `make test-bindings`, `make test-diff`, `make test-consumers`), reusing the pinned actions in
   `.github/workflows/actions.lock`.
 
 ## Proof scope
@@ -88,6 +100,20 @@ Proved for every amount and every positive divisor:
   integers, 100% identity, and definitional equivalence to `Money.mulDiv`.
 - `Money.total_amount`, `Bindings.total?_eq_some_iff`, `Bindings.total?_eq_none_iff`: stack-safe
   linear folds match their mathematical sums and reject any currency mismatch.
+- `Bindings.add?_spec`, `Bindings.sub?_spec`: tagged arithmetic succeeds exactly for matching
+  currencies and keeps the tag.
+- `Bindings.div?_eq`, `Bindings.mulDiv?_eq`, `Bindings.split?_eq`, `Bindings.allocate?_eq`,
+  `Bindings.percent_eq`: each tagged operation is the `Money c` operation on the same amount,
+  tagged with the input currency.
+- `Bindings.div?_eq_none_iff`, `Bindings.mulDiv?_eq_none_iff`, `Bindings.split?_eq_none_iff`,
+  `Bindings.allocate?_eq_none_iff`: the checked operations return `none` exactly for a zero
+  divisor, a zero denominator, a zero-way split, or a zero weight sum.
+- `Bindings.div?_spec`, `Bindings.mulDiv?_spec`, `Bindings.percent_spec`,
+  `Bindings.split?_spec`, `Bindings.allocate?_spec`: successful results keep the input currency
+  and carry the delegated error bounds, part counts, total preservation, split fairness, and
+  allocation quota.
+- `Bindings.percent_eq_mulDiv?`, `Bindings.percent_100`: tagged `percent` equals the checked
+  multiply-divide by `mantissa / (100 * 10 ^ exponent)`, and 100% is the identity.
 
 These properties are also tested in `Tests/Cases.lean` and `Tests/Static.lean`.
 
@@ -102,10 +128,11 @@ A separate Lake package in `audit/` runs [leanassay](https://github.com/conao3/l
   their arithmetic/branching logic directly in their public bodies so `#assay` mutates the real
   implementations while all zero-divisor helpers (`roundNat`, `roundInt`, `splitNat`, `splitInt`,
   `allocGo`, `allocNat`, `allocInt`) remain `private`.
-- All seven `#assay` commands live in a single module (`audit/Audit.lean`) with
+- All twelve `#assay` commands live in a single module (`audit/Audit.lean`) with
   `set_option assay.failOnHole true` so derived `Repr`/`DecidableEq`/`Arbitrary`/`Shrinkable`
   instances are generated once without cross-file clashes.
-- Results: 106 mutants total (99 killed, 0 holes, 0 untested, 0 timed out):
+- Results: 116 mutants total (109 killed, 2 equivalent, 5 stillborn, 0 holes, 0 untested,
+  0 timed out):
   - `Money.divRound`: 50 mutants (47 killed, 2 equivalent, 1 stillborn)
   - `Money.split`: 15 mutants (15 killed)
   - `Money.allocate`: 13 mutants (13 killed)
@@ -113,10 +140,14 @@ A separate Lake package in `audit/` runs [leanassay](https://github.com/conao3/l
   - `Money.mulDiv`: 2 mutants (2 killed)
   - `Bindings.add?`: 8 mutants (8 killed)
   - `Bindings.sub?`: 10 mutants (10 killed)
-- The two tagged operations check that mismatched currencies fail and that
-  successful results have the correct currency and amount. Other host wrappers
-  are checked by the parity suite. The generator and language runtimes are
-  outside the Lean proofs.
+  - `Bindings.div?`, `Bindings.mulDiv?`, `Bindings.split?`, `Bindings.allocate?`,
+    `Bindings.percent`: 2 mutants each (all killed)
+- The `add?` and `sub?` audits check that mismatched currencies fail and that successful results
+  have the correct currency and amount. The five delegating operations are single calls to
+  private currency-lifting helpers, so leanassay generates only whole-body replacement mutants;
+  their `_eq` and `_eq_none_iff` theorems kill them, and the `_spec` theorems report `?` because
+  random inputs rarely satisfy their `= some` hypotheses. The generator and language runtimes are
+  outside the Lean proofs and are checked by the parity and differential suites.
 - Three proved theorems (`Money.split_nonneg`, `Money.length_allocate`, `Money.allocate_nonneg`)
   are omitted from the `using` lists because they hold structurally for every generated body edit
   and would trigger leanassay's zero-kill warning under `--wfail`.

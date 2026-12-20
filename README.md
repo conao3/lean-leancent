@@ -124,7 +124,10 @@ npm install /path/to/lean-leancents/bindings/typescript/leancents-0.1.0.tgz
 ```
 
 In `demo.ts` (type-check and run with
-`tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck demo.ts && node demo.ts`):
+`tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck demo.ts && node demo.ts`).
+The package depends on `fast-check` because the `leanfran/runtime` type
+declarations import its types; running the code does not load it, but `tsc`
+with `skipLibCheck: false` needs it:
 
 ```ts
 import { allocate, format, mkRate, percent, usd } from "leancents"
@@ -335,21 +338,37 @@ Proved for every amount (zero and negative included) and every `k > 0`:
   integers, 100% identity, and definitional equivalence to `Money.mulDiv`
 - `Money.total_amount`, `Bindings.total?_eq_some_iff`, `Bindings.total?_eq_none_iff`: stack-safe
   linear folds match their mathematical sums and reject any currency mismatch
+- `Bindings.add?_spec`, `Bindings.sub?_spec`: tagged arithmetic succeeds exactly for matching
+  currencies and keeps the tag
+- `Bindings.div?_eq`, `Bindings.mulDiv?_eq`, `Bindings.split?_eq`, `Bindings.allocate?_eq`,
+  `Bindings.percent_eq`: each tagged operation is the `Money c` operation on the same amount,
+  tagged with the input currency
+- `Bindings.div?_eq_none_iff`, `Bindings.mulDiv?_eq_none_iff`, `Bindings.split?_eq_none_iff`,
+  `Bindings.allocate?_eq_none_iff`: `none` exactly for `d = 0`, `den = 0`, `k = 0`, and
+  `ws.sum = 0`
+- `Bindings.div?_spec`, `Bindings.mulDiv?_spec`, `Bindings.percent_spec`: results keep the input
+  currency and stay within half a minor unit of the exact quotient
+- `Bindings.split?_spec`, `Bindings.allocate?_spec`: every part keeps the input currency, the
+  part count is `k` (or one per weight), the amounts sum to the input, split parts differ by at
+  most one minor unit, and each allocated share satisfies `|p * W - m * w| < W`
+- `Bindings.percent_eq_mulDiv?`, `Bindings.percent_100`: tagged `percent` equals the checked
+  multiply-divide by `mantissa / (100 * 10 ^ exponent)`, and 100% is the identity
 
 ## Mutation audit
 
 A separate Lake package under `audit/` runs
 [leanassay](https://github.com/conao3/lean-leanassay) (pinned at
 `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) against `Money.divRound`,
-`Money.split`, `Money.allocate`, `Money.percent`, `Money.mulDiv`,
-`Bindings.add?`, and `Bindings.sub?` without adding any
-external dependency to the core `LeanCents` library:
+`Money.split`, `Money.allocate`, `Money.percent`, `Money.mulDiv`, and every
+checked `Bindings` operation (`add?`, `sub?`, `div?`, `mulDiv?`, `split?`,
+`allocate?`, `percent`) without adding any external dependency to the core
+`LeanCents` library:
 
 ```sh
 nix develop -c make audit   # lake -d audit build --wfail
 ```
 
-Results (106 mutants, 99 killed, 0 holes, 0 untested, 0 timed out):
+Results (116 mutants, 109 killed, 2 equivalent, 5 stillborn, 0 holes, 0 untested, 0 timed out):
 
 | function | mutants | killed | equivalent | stillborn | holes |
 |---|---:|---:|---:|---:|---:|
@@ -360,6 +379,11 @@ Results (106 mutants, 99 killed, 0 holes, 0 untested, 0 timed out):
 | `Money.mulDiv` | 2 | 2 | 0 | 0 | 0 |
 | `Bindings.add?` | 8 | 8 | 0 | 0 | 0 |
 | `Bindings.sub?` | 10 | 10 | 0 | 0 | 0 |
+| `Bindings.div?` | 2 | 2 | 0 | 0 | 0 |
+| `Bindings.mulDiv?` | 2 | 2 | 0 | 0 | 0 |
+| `Bindings.split?` | 2 | 2 | 0 | 0 | 0 |
+| `Bindings.allocate?` | 2 | 2 | 0 | 0 | 0 |
+| `Bindings.percent` | 2 | 2 | 0 | 0 | 0 |
 
 Examples of real bugs caught by the specification theorems:
 
@@ -381,7 +405,11 @@ Limitations: `#assay` uses bounded random sampling (not exhaustive proof), and
 three proved theorems (`split_nonneg`, `length_allocate`, `allocate_nonneg`)
 are omitted from `audit/Audit.lean`'s `using` lists because they hold
 structurally across all generated syntactic body edits (and would trigger
-leanassay's zero-kill warning under `--wfail`).
+leanassay's zero-kill warning under `--wfail`). The five delegating `Bindings`
+operations are single calls to private currency-lifting helpers, so leanassay
+generates only whole-body replacement mutants for them; their `_eq` and
+`_eq_none_iff` theorems kill those mutants, while the `_spec` theorems take a
+`= some` hypothesis that random inputs rarely satisfy.
 
 ## Multi-language bindings (TypeScript, Python, Rust, Go)
 
@@ -397,6 +425,7 @@ nix develop .#bindings -c make generate            # regenerate all 4 backends
 nix develop .#bindings -c make check-generate      # verify generated files are up to date (including untracked files)
 nix develop .#bindings -c make bootstrap-bindings  # install pinned TS (npm ci) and Python (uv.lock) dependencies
 nix develop .#bindings -c make test-bindings       # bootstrap pinned deps, typecheck TS, and run parity tests + examples in all 4 languages
+nix develop .#bindings -c make test-diff           # compare 900 seeded random cases from LeanCents.Bindings against all 4 languages
 nix develop .#bindings -c make test-consumers      # build local packages and verify fresh Lean/TS/Python/Rust/Go downstream consumers
 ```
 
@@ -421,6 +450,32 @@ preservation across `import leancents`), language-specific boundary checks
 Rust, and `*big.Int` non-negativity checks in Go), and a runnable example under
 `examples/`.
 
+`make test-diff` runs `lake exe leancents_diffgen` (`DiffMain.lean`), which
+draws inputs from a splitmix64 generator and writes them with the outputs of
+`LeanCents.Bindings` to `build/diff-cases.json`. The default is seed
+`20261220` and 100 cases for each of `add`, `sub`, `allocate`, `split`, `div`,
+`mulDiv`, `percent`, `total`, and `format` (900 cases). Each operation starts
+with fixed edge cases (zero divisors, empty and all-zero weights, currency
+mismatches, zero, amounts beyond 64 bits), and the random inputs mix signs,
+zero weights, mismatched currencies, and 128-bit magnitudes. The TypeScript,
+Python, Rust, and Go runners (`test/diff.ts`, `tests/diff_runner.py`,
+`tests/diff.rs`, `internal/diff`) call the public API of each package, compare
+currencies and amounts of every case, and fail on any mismatch or on a
+declared/actual per-operation count mismatch:
+
+```sh
+nix develop .#bindings -c make test-diff                   # seed 20261220, 900 cases
+nix develop .#bindings -c make test-diff DIFF_SEED=42      # another seed (or LEANCENTS_DIFF_SEED=42)
+nix develop .#bindings -c make test-diff DIFF_PER_OP=1000  # 9000 cases
+```
+
+```text
+TypeScript: 900/900 differential cases match Lean (seed 20261220, 9 operations x 100)
+Python: 900/900 differential cases match Lean (seed 20261220, 9 operations x 100)
+Rust: 900/900 differential cases match Lean (seed 20261220, 9 operations x 100)
+Go: 900/900 differential cases match Lean (seed 20261220, 9 operations x 100)
+```
+
 ### Lean proofs vs. backend test coverage
 
 - **Proved in Lean 4**: Universal (`∀`) properties of `Money c` (conservation,
@@ -433,7 +488,8 @@ Rust, and `*big.Int` non-negativity checks in Go), and a runnable example under
   `TaggedMoney` facade (delegating to the proved `Money c` operations, with
   `total?` using a proved single-pass streaming fold) compiled by `leanfran`.
   The generated TypeScript, Python, Rust, and Go code is validated by the 56-case
-  shared parity suite (checking both amounts and currencies), 4096-item
+  shared parity suite and the 900-case seeded random differential suite
+  (both checking amounts and currencies), 4096-item
   stack-safety tests, boundary tests, consumer smoke tests, and regeneration
   checks; the `leanfran` compiler and host runtimes are part of the trusted
   computing base rather than formally verified by Lean.
@@ -446,6 +502,7 @@ nix develop -c make test-parity-lean      # 56 shared JSON parity cases in Lean 
 nix develop -c make audit                 # leanassay mutation audit (separate audit/ package)
 nix develop .#bindings -c make check-generate  # verify generated TS/Python/Rust/Go bindings have zero drift
 nix develop .#bindings -c make test-bindings   # typecheck TS and run parity tests + examples in all 4 languages
+nix develop .#bindings -c make test-diff       # seeded random differential test of Lean against all 4 languages
 nix develop .#bindings -c make test-consumers  # build local packages and run fresh Lean/TS/Python/Rust/Go consumers
 nix build                                 # build and test core Lean package in Nix
 nix run                                   # run the test driver
@@ -454,7 +511,7 @@ nix run                                   # run the test driver
 GitHub Actions (`.github/workflows/ci.yml`) runs both jobs on every push to
 `master` and every pull request: `check` (`make check`, `make test-parity-lean`,
 `nix build`) and `bindings` (`make check-generate`, `make test-bindings`,
-`make test-consumers`).
+`make test-diff`, `make test-consumers`).
 
 Without Nix, `lake build` and `lake test` work with Lean `v4.35.0`.
 
