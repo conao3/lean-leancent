@@ -28,4 +28,5 @@ jobs:
       - uses: cachix/install-nix-action@v32.1.0
       - run: nix develop .#bindings --command make check-generate
       - run: nix develop .#bindings --command make test-bindings
+      - run: nix develop .#bindings --command make test-diff
       - run: nix develop .#bindings --command make test-consumers

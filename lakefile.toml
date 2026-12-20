@@ -22,3 +22,7 @@ root = "TestMain"
 [[lean_exe]]
 name = "leancents_parity"
 root = "ParityMain"
+
+[[lean_exe]]
+name = "leancents_diffgen"
+root = "DiffMain"
