@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://sample.conao3.com/leancent/">Live demo</a> |
   <a href="#quick-start">Quick start</a> |
   <a href="#usage">Usage</a> |
   <a href="#rounding">Rounding</a> |
@@ -26,6 +27,8 @@
 Type-safe money for Lean 4. An amount is a signed integer number of minor
 units (cents, yen), and the currency is part of the type, so mixing USD and
 JPY is a compile-time error. Splitting is proved to conserve the total.
+
+Try it in your browser at [sample.conao3.com/leancent/](https://sample.conao3.com/leancent/).
 
 The name pairs `lean` with `cents`, though each currency uses its own minor unit
 (cents for `USD`, yen for `JPY`).
