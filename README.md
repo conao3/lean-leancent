@@ -359,8 +359,8 @@ Proved for every amount (zero and negative included) and every `k > 0`:
 A separate Lake package under `audit/` runs
 [leanassay](https://github.com/conao3/lean-leanassay) (pinned at
 `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) against `Money.divRound`,
-`Money.split`, `Money.allocate`, `Money.percent`, `Money.mulDiv`, and every
-checked `Bindings` operation (`add?`, `sub?`, `div?`, `mulDiv?`, `split?`,
+`Money.split`, `Money.allocate`, `Money.percent`, `Money.mulDiv`, and seven
+`Bindings` operations (`add?`, `sub?`, `div?`, `mulDiv?`, `split?`,
 `allocate?`, `percent`) without adding any external dependency to the core
 `Leancent` library:
 
@@ -396,8 +396,9 @@ Examples of real bugs caught by the specification theorems:
   `split_neg`, and `split_fair`, and is caught specifically by
   `split_eq_replicate_append`.
 - In `Money.allocate`, mutating the remaining-weight subtraction (`- ↦ +` or
-  swapping operands) or using a naive sequential-remainder allocator that gives
-  `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]` on `usd 10` with weights
+  swapping operands) breaks the allocation logic and is caught by the theorems
+  in `audit/Audit.lean`. Separately, a naive sequential-remainder allocator
+  that gives `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]` on `usd 10` with weights
   `[1, 1, 1, 1, 1, 1, 1, 1, 1, 91]` still preserves total and length, and is
   caught by `allocate_quota`.
 
