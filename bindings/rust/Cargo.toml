@@ -5,7 +5,9 @@ edition = "2021"
 license = "Apache-2.0"
 description = "Type-safe money and allocation generated from Lean 4"
 repository = "https://github.com/conao3/lean-leancent"
-include = ["src/**", "Cargo.toml", "Cargo.lock"]
+readme = "README.md"
+homepage = "https://sample.conao3.com/leancent/"
+include = ["src/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE"]
 
 [dependencies]
 leanfran = "0.20.0"

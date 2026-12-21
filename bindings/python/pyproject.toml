@@ -7,8 +7,14 @@ name = "leancent"
 version = "0.2.0"
 description = "Type-safe money with proven split totals (leanfran Python bindings)"
 license = "Apache-2.0"
+readme = "README.md"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["leanfran==0.20.0"]
+
+[project.urls]
+Repository = "https://github.com/conao3/lean-leancent"
+Homepage = "https://sample.conao3.com/leancent/"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/leancent"]

@@ -69,6 +69,21 @@ Run `nix develop -c make check` and `nix build` before committing.
   `make test-bindings`, `make test-diff`, `make test-consumers`), reusing the pinned actions in
   `.github/workflows/actions.lock`.
 
+## Release
+
+After configuring Trusted Publishers for npm (environment `npm`), PyPI
+(environment `pypi`), and crates.io (no environment), run the workflow from
+`master`. Choose `patch`, `minor`, or `major` for the version bump.
+
+```sh
+gh workflow run release.yml --repo conao3/lean-leancent --ref master -f version_bump=patch
+```
+
+The workflow checks the packages, pushes the version commit and both tags
+(`v<version>` and `bindings/go/v<version>`) atomically, publishes the three
+packages, then creates a GitHub Release. If publishing fails after tagging,
+rerun the failed jobs to retry the same version.
+
 ## Proof scope
 
 Proved for every amount and every positive divisor:

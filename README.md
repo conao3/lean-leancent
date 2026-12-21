@@ -65,185 +65,14 @@ git = "https://github.com/conao3/lean-leancent"
 rev = "v0.2.0"
 ```
 
-[GitHub Releases](https://github.com/conao3/lean-leancent/releases) provides
-the npm tarball, Python wheel and SHA256SUMS. Verify the downloaded files
-with `sha256sum -c SHA256SUMS` before installing them. For Go, use
-`go get github.com/conao3/lean-leancent/bindings/go@v0.2.0`.
-For Rust, use `leancent = { git = "https://github.com/conao3/lean-leancent", tag = "v0.2.0" }`.
-The examples below show how to build from a checkout.
+Install the bindings with your language's package manager.
 
-**Prerequisites**: Nix with flakes (`nix develop .#bindings` supplies Lean 4,
-`leanfran`, Node.js/npm, TypeScript `tsc`, Python 3.12+/`uv`, Rust/Cargo, Go,
-and GCC) plus network access on first run to fetch pinned host dependencies.
-
-**One-command clean-checkout demo** (builds local packages and runs fresh
-external consumers for Lean, TypeScript, Python, Rust, and Go):
-
-```sh
-git clone https://github.com/conao3/lean-leancent && cd lean-leancent && nix develop .#bindings -c make test-consumers
-```
-
-Or use any language individually from a local clone at `/path/to/lean-leancent`
-(commands below assume you are inside `nix develop .#bindings` or have the
-matching language toolchain installed):
-
-### Lean 4 (Lake path dependency)
-
-In `lakefile.toml` (with `lean-toolchain` matching `leanprover/lean4:v4.35.0`):
-
-```toml
-name = "demo"
-defaultTargets = ["demo"]
-
-[[require]]
-name = "leancent"
-path = "/path/to/lean-leancent"
-
-[[lean_exe]]
-name = "demo"
-root = "Main"
-```
-
-In `Main.lean`:
-
-```lean
-import Leancent
-open Leancent
-
-def main : IO Unit := do
-  let shares := (usd 10).allocate [1, 1, 1, 1, 1, 1, 1, 1, 1, 91] (by decide)
-  IO.println (shares.map Money.format)
-  -- [USD 0.01, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.09]
-```
-
-Run with `lake build --wfail && lake exe demo`.
-
-### TypeScript (local npm tarball; tested with Node.js v24.22.3 and `tsc` 7.0.2)
-
-```sh
-(cd /path/to/lean-leancent/bindings/typescript && npm ci && npm run build && npm pack)
-npm init -y && npm pkg set type=module
-npm install /path/to/lean-leancent/bindings/typescript/leancent-0.2.0.tgz
-```
-
-In `demo.ts` (type-check and run with
-`tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck demo.ts && node demo.ts`).
-The package depends on `fast-check` because the `leanfran/runtime` type
-declarations import its types; running the code does not load it, but `tsc`
-with `skipLibCheck: false` needs it:
-
-```ts
-import { allocate, format, mkRate, percent, usd } from "leancent"
-
-const shares = allocate(usd(10n), [1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 91n])!
-console.log(shares.map(format))
-// [ 'USD 0.01', 'USD 0.00', ..., 'USD 0.09' ]
-console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfEven"))) // USD 0.16
-console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfUp")))   // USD 0.17
-```
-
-### Python (local wheel; requires Python >= 3.12 + `uv`)
-
-```sh
-(cd /path/to/lean-leancent/bindings/python && uv build --wheel)
-uv venv .venv
-uv pip install --python .venv/bin/python /path/to/lean-leancent/bindings/python/dist/leancent-0.2.0-py3-none-any.whl
-```
-
-In `demo.py` (run with `.venv/bin/python demo.py`):
-
-```python
-import leancent
-
-shares = leancent.allocate(leancent.usd(10), [1, 1, 1, 1, 1, 1, 1, 1, 1, 91])
-assert shares is not None
-print([leancent.format_money(p) for p in shares])
-# ['USD 0.01', 'USD 0.00', ..., 'USD 0.09']
-rate = leancent.mk_rate(825, 2)
-print(leancent.format_money(leancent.percent(leancent.usd(200), rate, leancent.RoundingMode.halfEven))) # USD 0.16
-```
-
-### Rust (Cargo path dependency)
-
-In `Cargo.toml`:
-
-```toml
-[package]
-name = "demo"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-leancent = { path = "/path/to/lean-leancent/bindings/rust" }
-```
-
-In `src/main.rs` (run with `cargo run`):
-
-```rust
-use leancent::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
-
-fn main() {
-    let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91].into_iter().map(Nat::from).collect();
-    let shares = allocate(usd(Int::from(10)), weights).expect("valid allocation");
-    let formatted: Vec<String> = shares.into_iter().map(format).collect();
-    println!("{formatted:?}");
-    // ["USD 0.01", "USD 0.00", ..., "USD 0.09"]
-    let tax = percent(usd(Int::from(200)), mk_rate(Nat::from(825_u64), Nat::from(2_u64)), RoundingMode::HalfEven);
-    println!("{}", format(tax)); // USD 0.16
-}
-```
-
-### Go (local module `replace`; requires Go 1.26+)
-
-In `go.mod`:
-
-```go
-module example.com/demo
-
-go 1.26
-
-require github.com/conao3/lean-leancent/bindings/go v0.0.0
-
-replace github.com/conao3/lean-leancent/bindings/go => /path/to/lean-leancent/bindings/go
-```
-
-In `main.go` (run with `go mod tidy && go run .`):
-
-```go
-package main
-
-import (
-	"fmt"
-	"math/big"
-
-	leancent "github.com/conao3/lean-leancent/bindings/go"
-)
-
-func main() {
-	ten, err := leancent.Usd(big.NewInt(10))
-	if err != nil {
-		panic(err)
-	}
-	raw := []int64{1, 1, 1, 1, 1, 1, 1, 1, 1, 91}
-	weights := make([]*big.Int, len(raw))
-	for i, w := range raw {
-		weights[i] = big.NewInt(w)
-	}
-	shares, err := leancent.Allocate(ten, weights)
-	if err != nil || shares == nil {
-		panic("allocation failed")
-	}
-	out := make([]string, len(*shares))
-	for i, p := range *shares {
-		out[i], err = leancent.Format(p)
-		if err != nil {
-			panic(err)
-		}
-	}
-	fmt.Println(out)
-	// [USD 0.01 USD 0.00 ... USD 0.09]
-}
-```
+| Language | Install |
+| --- | --- |
+| TypeScript | `npm install leancent` |
+| Python 3.12+ | `uv add leancent` or `pip install leancent` |
+| Rust | `cargo add leancent` |
+| Go 1.26+ | `go get github.com/conao3/lean-leancent/bindings/go@v0.2.0` |
 
 ## Usage
 
@@ -415,7 +244,9 @@ generates only whole-body replacement mutants for them; their `_eq` and
 `_eq_none_iff` theorems kill those mutants, while the `_spec` theorems take a
 `= some` hypothesis that random inputs rarely satisfy.
 
-## Multi-language bindings (TypeScript, Python, Rust, Go)
+## Development
+
+### Multi-language bindings (TypeScript, Python, Rust, Go)
 
 `leanfran.toml` configures [leanfran](https://github.com/conao3/lean-leanfran)
 (`v0.20.0`, pinned in `flake.nix` under `devShells.bindings` so the core
@@ -498,7 +329,7 @@ Go: 900/900 differential cases match Lean (seed 20261220, 9 operations x 100)
   checks; the `leanfran` compiler and host runtimes are part of the trusted
   computing base rather than formally verified by Lean.
 
-## Development
+### Core checks and CI
 
 ```sh
 nix develop -c make check                 # format check, lake build --wfail, leankeel, lake test
@@ -529,6 +360,196 @@ non-zero on failure. leankeel checks the sources for `sorry`, custom or
 non-standard axioms, `unsafe`, `@[extern]` and `@[implemented_by]`.
 
 See `AGENTS.md` for the proof scope and the full check list.
+
+### Testing a local checkout
+
+**Prerequisites**: Nix with flakes (`nix develop .#bindings` supplies Lean 4,
+`leanfran`, Node.js/npm, TypeScript `tsc`, Python 3.12+/`uv`, Rust/Cargo, Go,
+and GCC) plus network access on first run to fetch pinned host dependencies.
+
+**One-command clean-checkout demo** (builds local packages and runs fresh
+external consumers for Lean, TypeScript, Python, Rust, and Go):
+
+```sh
+git clone https://github.com/conao3/lean-leancent && cd lean-leancent && nix develop .#bindings -c make test-consumers
+```
+
+Or use any language individually from a local clone at `/path/to/lean-leancent`
+(commands below assume you are inside `nix develop .#bindings` or have the
+matching language toolchain installed):
+
+#### Lean 4 (Lake path dependency)
+
+In `lakefile.toml` (with `lean-toolchain` matching `leanprover/lean4:v4.35.0`):
+
+```toml
+name = "demo"
+defaultTargets = ["demo"]
+
+[[require]]
+name = "leancent"
+path = "/path/to/lean-leancent"
+
+[[lean_exe]]
+name = "demo"
+root = "Main"
+```
+
+In `Main.lean`:
+
+```lean
+import Leancent
+open Leancent
+
+def main : IO Unit := do
+  let shares := (usd 10).allocate [1, 1, 1, 1, 1, 1, 1, 1, 1, 91] (by decide)
+  IO.println (shares.map Money.format)
+  -- [USD 0.01, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.00, USD 0.09]
+```
+
+Run with `lake build --wfail && lake exe demo`.
+
+#### TypeScript (local npm tarball; tested with Node.js v24.22.3 and `tsc` 7.0.2)
+
+```sh
+(cd /path/to/lean-leancent/bindings/typescript && npm ci && npm run build && npm pack)
+npm init -y && npm pkg set type=module
+npm install /path/to/lean-leancent/bindings/typescript/leancent-*.tgz
+```
+
+In `demo.ts` (type-check and run with
+`tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck demo.ts && node demo.ts`).
+The package depends on `fast-check` because the `leanfran/runtime` type
+declarations import its types; running the code does not load it, but `tsc`
+with `skipLibCheck: false` needs it:
+
+```ts
+import { allocate, format, mkRate, percent, usd } from "leancent"
+
+const shares = allocate(usd(10n), [1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 91n])!
+console.log(shares.map(format))
+// [ 'USD 0.01', 'USD 0.00', ..., 'USD 0.09' ]
+console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfEven"))) // USD 0.16
+console.log(format(percent(usd(200n), mkRate(825n, 2n), "halfUp")))   // USD 0.17
+```
+
+#### Python (local wheel; requires Python >= 3.12 + `uv`)
+
+```sh
+(cd /path/to/lean-leancent/bindings/python && uv build --wheel)
+uv venv .venv
+uv pip install --python .venv/bin/python /path/to/lean-leancent/bindings/python/dist/leancent-*-py3-none-any.whl
+```
+
+In `demo.py` (run with `.venv/bin/python demo.py`):
+
+```python
+import leancent
+
+shares = leancent.allocate(leancent.usd(10), [1, 1, 1, 1, 1, 1, 1, 1, 1, 91])
+assert shares is not None
+print([leancent.format_money(p) for p in shares])
+# ['USD 0.01', 'USD 0.00', ..., 'USD 0.09']
+rate = leancent.mk_rate(825, 2)
+print(leancent.format_money(leancent.percent(leancent.usd(200), rate, leancent.RoundingMode.halfEven))) # USD 0.16
+```
+
+#### Rust (Cargo path dependency)
+
+In `Cargo.toml`:
+
+```toml
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+leancent = { path = "/path/to/lean-leancent/bindings/rust" }
+```
+
+In `src/main.rs` (run with `cargo run`):
+
+```rust
+use leancent::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
+
+fn main() {
+    let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91].into_iter().map(Nat::from).collect();
+    let shares = allocate(usd(Int::from(10)), weights).expect("valid allocation");
+    let formatted: Vec<String> = shares.into_iter().map(format).collect();
+    println!("{formatted:?}");
+    // ["USD 0.01", "USD 0.00", ..., "USD 0.09"]
+    let tax = percent(usd(Int::from(200)), mk_rate(Nat::from(825_u64), Nat::from(2_u64)), RoundingMode::HalfEven);
+    println!("{}", format(tax)); // USD 0.16
+}
+```
+
+#### Go (local module `replace`; requires Go 1.26+)
+
+In `go.mod`:
+
+```go
+module example.com/demo
+
+go 1.26
+
+require github.com/conao3/lean-leancent/bindings/go v0.0.0
+
+replace github.com/conao3/lean-leancent/bindings/go => /path/to/lean-leancent/bindings/go
+```
+
+In `main.go` (run with `go mod tidy && go run .`):
+
+```go
+package main
+
+import (
+	"fmt"
+	"math/big"
+
+	leancent "github.com/conao3/lean-leancent/bindings/go"
+)
+
+func main() {
+	ten, err := leancent.Usd(big.NewInt(10))
+	if err != nil {
+		panic(err)
+	}
+	raw := []int64{1, 1, 1, 1, 1, 1, 1, 1, 1, 91}
+	weights := make([]*big.Int, len(raw))
+	for i, w := range raw {
+		weights[i] = big.NewInt(w)
+	}
+	shares, err := leancent.Allocate(ten, weights)
+	if err != nil || shares == nil {
+		panic("allocation failed")
+	}
+	out := make([]string, len(*shares))
+	for i, p := range *shares {
+		out[i], err = leancent.Format(p)
+		if err != nil {
+			panic(err)
+		}
+	}
+	fmt.Println(out)
+	// [USD 0.01 USD 0.00 ... USD 0.09]
+}
+```
+
+## Release
+
+After configuring Trusted Publishers for npm (environment `npm`), PyPI
+(environment `pypi`), and crates.io (no environment), run the workflow from
+`master`. Choose `patch`, `minor`, or `major` for the version bump.
+
+```sh
+gh workflow run release.yml --repo conao3/lean-leancent --ref master -f version_bump=patch
+```
+
+The workflow checks the packages, pushes the version commit and both tags
+(`v<version>` and `bindings/go/v<version>`) atomically, publishes the three
+packages, then creates a GitHub Release. If publishing fails after tagging,
+rerun the failed jobs to retry the same version.
 
 ## License
 

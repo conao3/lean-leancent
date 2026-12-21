@@ -56,7 +56,7 @@ mkdir -p "$TS_PACK" "$TS_DIR"
 TS_BUILD="$WORK_DIR/ts-build"
 mkdir -p "$TS_BUILD"
 (cd "$REPO_ROOT/bindings/typescript" && npm run build -- --outDir "$TS_BUILD/dist")
-cp "$REPO_ROOT/bindings/typescript/package.json" "$REPO_ROOT/LICENSE" "$TS_BUILD/"
+cp "$REPO_ROOT/bindings/typescript/"{package.json,README.md,LICENSE} "$TS_BUILD/"
 (cd "$TS_BUILD" && npm pack --quiet --pack-destination "$TS_PACK")
 TGZ="$(ls "$TS_PACK"/leancent-*.tgz)"
 cat > "$TS_DIR/package.json" <<'EOF'
@@ -136,7 +136,7 @@ PY_DIR="$WORK_DIR/py-consumer"
 mkdir -p "$PY_DIST" "$PY_DIR"
 PY_BUILD="$WORK_DIR/py-build"
 mkdir -p "$PY_BUILD"
-cp -R "$REPO_ROOT/bindings/python/"{pyproject.toml,src} "$REPO_ROOT/LICENSE" "$PY_BUILD/"
+cp -R "$REPO_ROOT/bindings/python/"{pyproject.toml,src,README.md,LICENSE} "$PY_BUILD/"
 (cd "$PY_BUILD" && uv build --wheel --out-dir "$PY_DIST")
 WHEEL="$(ls "$PY_DIST"/leancent-*.whl)"
 cat > "$PY_DIR/consumer.py" <<'EOF'

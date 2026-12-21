@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "license": "Apache-2.0",
   "description": "Typed money and exact allocation generated from Lean 4",
+  "homepage": "https://github.com/conao3/lean-leancent#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/conao3/lean-leancent.git",
@@ -18,7 +19,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc",

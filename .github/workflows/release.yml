@@ -1,0 +1,245 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version_bump:
+        description: Version bump type
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+permissions:
+  contents: read
+concurrency:
+  group: release
+env:
+  PACKAGE: leancent
+  VERSION_FILES: >-
+    lakefile.toml bindings/typescript/package.json bindings/typescript/package-lock.json
+    bindings/python/pyproject.toml bindings/python/uv.lock bindings/rust/Cargo.toml bindings/rust/Cargo.lock
+  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  check:
+    name: Bump version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Require the default branch
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::Dispatch the release workflow from $DEFAULT_BRANCH."
+            exit 1
+          fi
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v32.1.0
+      - name: Choose version
+        id: version
+        env:
+          BUMP: ${{ inputs.version_bump }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(nix develop .#bindings --command uv --directory bindings/python version --bump "$BUMP" --dry-run --short)
+          for tag in "v$version" "bindings/go/v$version"; do
+            existing=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq "[.[] | select(.ref == \"refs/tags/$tag\")] | length")
+            if [[ "$existing" != 0 ]]; then
+              echo "::error::Tag $tag already exists."
+              exit 1
+            fi
+          done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Commit version bump
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          nix develop .#bindings --command scripts/bump-version.sh "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          read -ra files <<< "$VERSION_FILES"
+          git commit -m "Bump version to $VERSION" -- "${files[@]}"
+      - name: Check generated bindings
+        run: nix develop .#bindings --command make check-generate
+      - name: Build npm package
+        run: nix develop .#bindings --command bash -c 'cd bindings/typescript && npm ci && npm run build'
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Verify npm package
+        working-directory: bindings/typescript
+        run: npm publish --dry-run --access public --ignore-scripts
+      - name: Verify Python distributions
+        run: |
+          nix develop .#bindings --command uv --directory bindings/python build --out-dir "$RUNNER_TEMP/py-dist"
+          nix develop .#bindings --command uv publish --dry-run --trusted-publishing never "$RUNNER_TEMP/py-dist"/*
+      - name: Verify crate
+        run: nix develop .#bindings --command cargo publish --manifest-path bindings/rust/Cargo.toml --locked --dry-run
+      - name: Check working tree
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git status --short
+            exit 1
+          fi
+      - name: Bundle the version commit
+        run: git bundle create "$RUNNER_TEMP/release.bundle" "$GITHUB_SHA..HEAD"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-bundle
+          path: ${{ runner.temp }}/release.bundle
+          retention-days: 1
+
+  tag:
+    name: Push commit and tag
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: release-bundle
+          path: ${{ runner.temp }}
+      - name: Push commit and tag
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          git fetch "$RUNNER_TEMP/release.bundle" HEAD
+          commit=$(git rev-parse FETCH_HEAD)
+          if [[ "$(git show -s --format=%P "$commit")" != "$GITHUB_SHA" ]]; then
+            echo "::error::The version commit is not a child of $GITHUB_SHA."
+            exit 1
+          fi
+          read -ra allowed <<< "$VERSION_FILES"
+          git diff --no-renames --name-only -z "$GITHUB_SHA" "$commit" |
+            while IFS= read -r -d '' file; do
+              for path in "${allowed[@]}"; do
+                if [[ "$file" == "$path" ]]; then
+                  continue 2
+                fi
+              done
+              echo "::error::Unexpected file in the version commit: $file"
+              exit 1
+            done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" -m "$PACKAGE v$VERSION" "$commit"
+          git tag -a "bindings/go/v$VERSION" -m "$PACKAGE v$VERSION" "$commit"
+          git push --atomic origin "$commit:refs/heads/$DEFAULT_BRANCH" "refs/tags/v$VERSION" "refs/tags/bindings/go/v$VERSION"
+
+  publish-npm:
+    name: Publish to npm
+    needs: [check, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/${{ env.PACKAGE }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.check.outputs.version }}
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v32.1.0
+      - name: Build package
+        run: nix develop .#bindings --command bash -c 'cd bindings/typescript && npm ci && npm run build'
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Prepare npm for Trusted Publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+      - name: Publish npm package
+        working-directory: bindings/typescript
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if curl -sf "https://registry.npmjs.org/$PACKAGE/$VERSION" > /dev/null; then
+            echo "$PACKAGE $VERSION is already published"
+          else
+            npm publish --provenance --access public --ignore-scripts
+          fi
+
+  publish-crates:
+    name: Publish to crates.io
+    needs: [check, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.check.outputs.version }}
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v32.1.0
+      - name: Prepare the development shell
+        run: nix develop .#bindings --command true
+      - uses: rust-lang/crates-io-auth-action@v1.0.6
+        id: auth
+      - name: Publish crates
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if curl -sf -A "leancent-release/1" "https://crates.io/api/v1/crates/$PACKAGE/$VERSION" > /dev/null; then
+            echo "$PACKAGE $VERSION is already published"
+          else
+            nix develop .#bindings --command cargo publish --manifest-path bindings/rust/Cargo.toml --locked
+          fi
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: [check, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: pypi
+      url: https://pypi.org/project/${{ env.PACKAGE }}/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.check.outputs.version }}
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v32.1.0
+      - name: Build package
+        run: nix develop .#bindings --command uv --directory bindings/python build
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          packages-dir: bindings/python/dist
+          skip-existing: true
+
+  github-release:
+    name: Create GitHub Release
+    needs: [check, publish-npm, publish-pypi, publish-crates]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$PACKAGE v$VERSION" --generate-notes
