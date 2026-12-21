@@ -1,5 +1,5 @@
 name = "leancent"
-version = "0.2.0"
+version = "0.2.1"
 description = "Type-safe money with proven split totals in Lean 4"
 keywords = ["money", "currency", "rounding", "allocation", "verification"]
 license = "Apache-2.0"
