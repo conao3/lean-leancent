@@ -30,7 +30,7 @@
     "example": "node examples/basic.ts"
   },
   "dependencies": {
-    "fast-check": "4.10.2",
+    "fast-check": "4.11.1",
     "leanfran": "0.20.0"
   }
 }

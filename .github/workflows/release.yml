@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: cachix/install-nix-action@v32.1.0
+      - uses: cachix/install-nix-action@v32.1.1
       - name: Choose version
         id: version
         env:
@@ -155,7 +155,7 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.check.outputs.version }}
           persist-credentials: false
-      - uses: cachix/install-nix-action@v32.1.0
+      - uses: cachix/install-nix-action@v32.1.1
       - name: Build package
         run: nix develop .#bindings --command bash -c 'cd bindings/typescript && npm ci && npm run build'
       - uses: actions/setup-node@v7.2.0
@@ -191,7 +191,7 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.check.outputs.version }}
           persist-credentials: false
-      - uses: cachix/install-nix-action@v32.1.0
+      - uses: cachix/install-nix-action@v32.1.1
       - name: Prepare the development shell
         run: nix develop .#bindings --command true
       - uses: rust-lang/crates-io-auth-action@v1.0.6
@@ -223,7 +223,7 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.check.outputs.version }}
           persist-credentials: false
-      - uses: cachix/install-nix-action@v32.1.0
+      - uses: cachix/install-nix-action@v32.1.1
       - name: Build package
         run: nix develop .#bindings --command uv --directory bindings/python build
       - uses: pypa/gh-action-pypi-publish@v1.14.3
