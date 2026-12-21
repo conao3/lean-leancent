@@ -62,7 +62,7 @@ Add this to `lakefile.toml`, run `lake update`, then `import Leancent`:
 [[require]]
 name = "leancent"
 git = "https://github.com/conao3/lean-leancent"
-rev = "v0.2.0"
+rev = "v0.2.1"
 ```
 
 Install the bindings with your language's package manager.
@@ -72,7 +72,7 @@ Install the bindings with your language's package manager.
 | TypeScript | `npm install leancent` |
 | Python 3.12+ | `uv add leancent` or `pip install leancent` |
 | Rust | `cargo add leancent` |
-| Go 1.26+ | `go get github.com/conao3/lean-leancent/bindings/go@v0.2.0` |
+| Go 1.26+ | `go get github.com/conao3/lean-leancent/bindings/go@v0.2.1` |
 
 ## Usage
 
