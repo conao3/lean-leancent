@@ -120,7 +120,7 @@ These properties are also tested in `Tests/Cases.lean` and `Tests/Static.lean`.
 ## Mutation audit
 
 A separate Lake package in `audit/` runs [leanassay](https://github.com/conao3/lean-leanassay)
-(pinned at `c389ff7ba9d3734f2771d0a64c3ec238ed9cb799` in `audit/lakefile.toml` and
+(pinned at `da091b2d76c449ecb2894de1e7f9650c5a2edb0f` in `audit/lakefile.toml` and
 `audit/lake-manifest.json`, keeping the core library free of external dependencies) via
 `nix develop -c make audit` (`lake -d audit build --wfail`):
 

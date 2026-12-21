@@ -361,7 +361,7 @@ Proved for every amount (zero and negative included) and every `k > 0`:
 
 A separate Lake package under `audit/` runs
 [leanassay](https://github.com/conao3/lean-leanassay) (pinned at
-`c389ff7ba9d3734f2771d0a64c3ec238ed9cb799`) against `Money.divRound`,
+`da091b2d76c449ecb2894de1e7f9650c5a2edb0f`) against `Money.divRound`,
 `Money.split`, `Money.allocate`, `Money.percent`, `Money.mulDiv`, and seven
 `Bindings` operations (`add?`, `sub?`, `div?`, `mulDiv?`, `split?`,
 `allocate?`, `percent`) without adding any external dependency to the core
