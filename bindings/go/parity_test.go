@@ -3,12 +3,13 @@ package leancent_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"math/big"
 	"os"
 	"path/filepath"
 	"testing"
 
-	lc "github.com/conao3/lean-leancent/bindings/go/generated/leancent"
+	leancent "github.com/conao3/lean-leancent/bindings/go"
 )
 
 type fixtures struct {
@@ -53,9 +54,9 @@ type fixtures struct {
 		Expected string `json:"expected"`
 	} `json:"percent"`
 	Arithmetic []struct {
-		Op       string    `json:"op"`
-		A        [2]string `json:"a"`
-		B        [2]string `json:"b"`
+		Op       string     `json:"op"`
+		A        [2]string  `json:"a"`
+		B        [2]string  `json:"b"`
 		Expected *[2]string `json:"expected"`
 	} `json:"arithmetic"`
 	Total []struct {
@@ -82,8 +83,8 @@ func loadFixtures(t *testing.T) fixtures {
 	if err := dec.Decode(&f); err != nil {
 		t.Fatalf("decode parity-cases.json: %v", err)
 	}
-	if len(f.Allocate) != 12 || len(f.Split) != 5 || len(f.Div) != 7 || len(f.MulDiv) != 14 ||
-		len(f.Percent) != 8 || len(f.Arithmetic) != 4 || len(f.Total) != 2 || len(f.Format) != 4 {
+	if len(f.Allocate) != 14 || len(f.Split) != 5 || len(f.Div) != 12 || len(f.MulDiv) != 14 ||
+		len(f.Percent) != 13 || len(f.Arithmetic) != 6 || len(f.Total) != 5 || len(f.Format) != 12 {
 		t.Fatalf("parity-cases.json category count mismatch")
 	}
 	checkUnique := func(cat string, names []string) {
@@ -130,6 +131,27 @@ func loadFixtures(t *testing.T) fixtures {
 		}
 		checkUnique("percent", ns)
 	}
+	{
+		ns := make([]string, len(f.Arithmetic))
+		for i, c := range f.Arithmetic {
+			ns[i] = fmt.Sprintf("%s:%v:%v", c.Op, c.A, c.B)
+		}
+		checkUnique("arithmetic", ns)
+	}
+	{
+		ns := make([]string, len(f.Total))
+		for i, c := range f.Total {
+			ns[i] = fmt.Sprintf("%s:%v", c.Currency, c.Items)
+		}
+		checkUnique("total", ns)
+	}
+	{
+		ns := make([]string, len(f.Format))
+		for i, c := range f.Format {
+			ns[i] = fmt.Sprintf("%s:%s", c.Currency, c.Amount)
+		}
+		checkUnique("format", ns)
+	}
 	return f
 }
 
@@ -142,37 +164,85 @@ func mustBigInt(t *testing.T, s string) *big.Int {
 	return n
 }
 
-func parseCurrency(t *testing.T, s string) lc.LeancentCurrency {
+func assertMoneyEq(t *testing.T, got, want leancent.TaggedMoney) {
 	t.Helper()
-	switch s {
-	case "USD":
-		return lc.LeancentCurrencyUSD()
-	case "JPY":
-		return lc.LeancentCurrencyJPY()
-	default:
-		t.Fatalf("unexpected currency %q", s)
-		return lc.LeancentCurrency{}
+	if got.Currency != want.Currency || got.Amount.Cmp(want.Amount) != 0 {
+		t.Fatalf("got (%v, %s), want (%v, %s)", got.Currency, got.Amount, want.Currency, want.Amount)
 	}
 }
 
-func parseMode(t *testing.T, s string) lc.LeancentRoundingMode {
+func parseCurrency(t *testing.T, s string) leancent.Currency {
+	t.Helper()
+	switch s {
+	case "USD":
+		return leancent.USD()
+	case "JPY":
+		return leancent.JPY()
+	default:
+		t.Fatalf("unexpected currency %q", s)
+		return leancent.Currency{}
+	}
+}
+
+func parseMode(t *testing.T, s string) leancent.RoundingMode {
 	t.Helper()
 	switch s {
 	case "halfEven":
-		return lc.LeancentRoundingModeHalfEven()
+		return leancent.HalfEven()
 	case "halfUp":
-		return lc.LeancentRoundingModeHalfUp()
+		return leancent.HalfUp()
 	default:
 		t.Fatalf("unexpected mode %q", s)
-		return lc.LeancentRoundingMode{}
+		return leancent.RoundingMode{}
 	}
+}
+
+func TestConstructorsAndCurrencyQueries(t *testing.T) {
+	if got := leancent.CurrencyCode(leancent.USD()); got != "USD" {
+		t.Fatalf("CurrencyCode(USD)=%q", got)
+	}
+	if got := leancent.CurrencyCode(leancent.JPY()); got != "JPY" {
+		t.Fatalf("CurrencyCode(JPY)=%q", got)
+	}
+	if got := leancent.CurrencyDecimals(leancent.USD()); got.Cmp(big.NewInt(2)) != 0 {
+		t.Fatalf("CurrencyDecimals(USD)=%s", got)
+	}
+	if got := leancent.CurrencyDecimals(leancent.JPY()); got.Cmp(big.NewInt(0)) != 0 {
+		t.Fatalf("CurrencyDecimals(JPY)=%s", got)
+	}
+	u0, err := leancent.Usd(big.NewInt(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertMoneyEq(t, leancent.Zero(leancent.USD()), u0)
+	j0, err := leancent.Jpy(big.NewInt(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertMoneyEq(t, leancent.Zero(leancent.JPY()), j0)
+
+	u1234, err := leancent.Usd(big.NewInt(1234))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m1234, err := leancent.MkMoney(leancent.USD(), big.NewInt(1234))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertMoneyEq(t, m1234, u1234)
+	n1234, err := leancent.Neg(u1234)
+	if err != nil {
+		t.Fatal(err)
+	}
+	uNeg, _ := leancent.Usd(big.NewInt(-1234))
+	assertMoneyEq(t, n1234, uNeg)
 }
 
 func TestParityAllocate(t *testing.T) {
 	for _, tc := range loadFixtures(t).Allocate {
 		t.Run(tc.Name, func(t *testing.T) {
 			cur := parseCurrency(t, tc.Currency)
-			m, err := lc.MkMoney(cur, mustBigInt(t, tc.Amount))
+			m, err := leancent.MkMoney(cur, mustBigInt(t, tc.Amount))
 			if err != nil {
 				t.Fatalf("MkMoney: %v", err)
 			}
@@ -180,9 +250,9 @@ func TestParityAllocate(t *testing.T) {
 			for i, w := range tc.Weights {
 				ws[i] = mustBigInt(t, w)
 			}
-			res, err := lc.AllocateQ(m, ws)
+			res, err := leancent.Allocate(m, ws)
 			if err != nil {
-				t.Fatalf("AllocateQ: %v", err)
+				t.Fatalf("Allocate: %v", err)
 			}
 			if tc.Expected == nil {
 				if res != nil {
@@ -213,13 +283,13 @@ func TestParitySplit(t *testing.T) {
 	for _, tc := range loadFixtures(t).Split {
 		t.Run(tc.Name, func(t *testing.T) {
 			cur := parseCurrency(t, tc.Currency)
-			m, err := lc.MkMoney(cur, mustBigInt(t, tc.Amount))
+			m, err := leancent.MkMoney(cur, mustBigInt(t, tc.Amount))
 			if err != nil {
 				t.Fatalf("MkMoney: %v", err)
 			}
-			res, err := lc.SplitQ(m, mustBigInt(t, tc.K))
+			res, err := leancent.Split(m, mustBigInt(t, tc.K))
 			if err != nil {
-				t.Fatalf("SplitQ: %v", err)
+				t.Fatalf("Split: %v", err)
 			}
 			if tc.Expected == nil {
 				if res != nil {
@@ -250,13 +320,13 @@ func TestParityDiv(t *testing.T) {
 	for _, tc := range loadFixtures(t).Div {
 		t.Run(tc.Name, func(t *testing.T) {
 			cur := parseCurrency(t, tc.Currency)
-			m, err := lc.MkMoney(cur, mustBigInt(t, tc.Amount))
+			m, err := leancent.MkMoney(cur, mustBigInt(t, tc.Amount))
 			if err != nil {
 				t.Fatalf("MkMoney: %v", err)
 			}
-			res, err := lc.DivQ(m, mustBigInt(t, tc.D), parseMode(t, tc.Mode))
+			res, err := leancent.Div(m, mustBigInt(t, tc.D), parseMode(t, tc.Mode))
 			if err != nil {
-				t.Fatalf("DivQ: %v", err)
+				t.Fatalf("Div: %v", err)
 			}
 			if tc.Expected == nil {
 				if res != nil {
@@ -275,13 +345,13 @@ func TestParityMulDiv(t *testing.T) {
 	for _, tc := range loadFixtures(t).MulDiv {
 		t.Run(tc.Name, func(t *testing.T) {
 			cur := parseCurrency(t, tc.Currency)
-			m, err := lc.MkMoney(cur, mustBigInt(t, tc.Amount))
+			m, err := leancent.MkMoney(cur, mustBigInt(t, tc.Amount))
 			if err != nil {
 				t.Fatalf("MkMoney: %v", err)
 			}
-			res, err := lc.MulDivQ(m, mustBigInt(t, tc.Num), mustBigInt(t, tc.Den), parseMode(t, tc.Mode))
+			res, err := leancent.MulDiv(m, mustBigInt(t, tc.Num), mustBigInt(t, tc.Den), parseMode(t, tc.Mode))
 			if err != nil {
-				t.Fatalf("MulDivQ: %v", err)
+				t.Fatalf("MulDiv: %v", err)
 			}
 			if tc.Expected == nil {
 				if res != nil {
@@ -300,15 +370,15 @@ func TestParityPercent(t *testing.T) {
 	for _, tc := range loadFixtures(t).Percent {
 		t.Run(tc.Name, func(t *testing.T) {
 			cur := parseCurrency(t, tc.Currency)
-			m, err := lc.MkMoney(cur, mustBigInt(t, tc.Amount))
+			m, err := leancent.MkMoney(cur, mustBigInt(t, tc.Amount))
 			if err != nil {
 				t.Fatalf("MkMoney: %v", err)
 			}
-			r, err := lc.MkRate(mustBigInt(t, tc.Mantissa), mustBigInt(t, tc.Exponent))
+			r, err := leancent.MkRate(mustBigInt(t, tc.Mantissa), mustBigInt(t, tc.Exponent))
 			if err != nil {
 				t.Fatalf("MkRate: %v", err)
 			}
-			res, err := lc.Percent(m, r, parseMode(t, tc.Mode))
+			res, err := leancent.Percent(m, r, parseMode(t, tc.Mode))
 			if err != nil {
 				t.Fatalf("Percent: %v", err)
 			}
@@ -322,19 +392,19 @@ func TestParityPercent(t *testing.T) {
 func TestParityArithmeticAndTotalAndFormat(t *testing.T) {
 	f := loadFixtures(t)
 	for _, tc := range f.Arithmetic {
-		a, err := lc.MkMoney(parseCurrency(t, tc.A[0]), mustBigInt(t, tc.A[1]))
+		a, err := leancent.MkMoney(parseCurrency(t, tc.A[0]), mustBigInt(t, tc.A[1]))
 		if err != nil {
 			t.Fatalf("MkMoney: %v", err)
 		}
-		b, err := lc.MkMoney(parseCurrency(t, tc.B[0]), mustBigInt(t, tc.B[1]))
+		b, err := leancent.MkMoney(parseCurrency(t, tc.B[0]), mustBigInt(t, tc.B[1]))
 		if err != nil {
 			t.Fatalf("MkMoney: %v", err)
 		}
-		var res *lc.LeancentTaggedMoney
+		var res *leancent.TaggedMoney
 		if tc.Op == "add" {
-			res, err = lc.AddQ(a, b)
+			res, err = leancent.Add(a, b)
 		} else {
-			res, err = lc.SubQ(a, b)
+			res, err = leancent.Sub(a, b)
 		}
 		if err != nil {
 			t.Fatalf("%s: %v", tc.Op, err)
@@ -350,17 +420,17 @@ func TestParityArithmeticAndTotalAndFormat(t *testing.T) {
 
 	for _, tc := range f.Total {
 		cur := parseCurrency(t, tc.Currency)
-		items := make([]lc.LeancentTaggedMoney, len(tc.Items))
+		items := make([]leancent.TaggedMoney, len(tc.Items))
 		for i, it := range tc.Items {
-			m, err := lc.MkMoney(parseCurrency(t, it[0]), mustBigInt(t, it[1]))
+			m, err := leancent.MkMoney(parseCurrency(t, it[0]), mustBigInt(t, it[1]))
 			if err != nil {
 				t.Fatalf("MkMoney: %v", err)
 			}
 			items[i] = m
 		}
-		res, err := lc.TotalQ(cur, items)
+		res, err := leancent.Total(cur, items)
 		if err != nil {
-			t.Fatalf("TotalQ: %v", err)
+			t.Fatalf("Total: %v", err)
 		}
 		if tc.Expected == nil {
 			if res != nil {
@@ -372,11 +442,11 @@ func TestParityArithmeticAndTotalAndFormat(t *testing.T) {
 	}
 
 	for _, tc := range f.Format {
-		m, err := lc.MkMoney(parseCurrency(t, tc.Currency), mustBigInt(t, tc.Amount))
+		m, err := leancent.MkMoney(parseCurrency(t, tc.Currency), mustBigInt(t, tc.Amount))
 		if err != nil {
 			t.Fatalf("MkMoney: %v", err)
 		}
-		got, err := lc.Format(m)
+		got, err := leancent.Format(m)
 		if err != nil {
 			t.Fatalf("Format: %v", err)
 		}
@@ -386,9 +456,82 @@ func TestParityArithmeticAndTotalAndFormat(t *testing.T) {
 	}
 }
 
+func TestCompositionalInvariants(t *testing.T) {
+	u0, _ := leancent.Usd(big.NewInt(0))
+	u100, _ := leancent.Usd(big.NewInt(10000))
+	uNeg, _ := leancent.Usd(big.NewInt(-99999))
+	jPos, _ := leancent.Jpy(big.NewInt(1234567))
+	jBig, _ := leancent.Jpy(mustBigInt(t, "-100000000000000000000007"))
+	samples := []leancent.TaggedMoney{u0, u100, uNeg, jPos, jBig}
+
+	for _, m := range samples {
+		c := m.Currency
+		nm, err := leancent.Neg(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sumZero, err := leancent.Add(m, nm)
+		if err != nil || sumZero == nil {
+			t.Fatalf("Add(m, Neg(m)): %v", err)
+		}
+		assertMoneyEq(t, *sumZero, leancent.Zero(c))
+
+		diffZero, err := leancent.Sub(m, m)
+		if err != nil || diffZero == nil {
+			t.Fatalf("Sub(m, m): %v", err)
+		}
+		assertMoneyEq(t, *diffZero, leancent.Zero(c))
+
+		nnm, err := leancent.Neg(nm)
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertMoneyEq(t, nnm, m)
+
+		parts, err := leancent.Split(m, big.NewInt(7))
+		if err != nil || parts == nil {
+			t.Fatalf("Split: %v", err)
+		}
+		totSplit, err := leancent.Total(c, *parts)
+		if err != nil || totSplit == nil {
+			t.Fatalf("Total(Split): %v", err)
+		}
+		assertMoneyEq(t, *totSplit, m)
+
+		shares, err := leancent.Allocate(m, []*big.Int{big.NewInt(3), big.NewInt(0), big.NewInt(5), big.NewInt(2)})
+		if err != nil || shares == nil {
+			t.Fatalf("Allocate: %v", err)
+		}
+		totAlloc, err := leancent.Total(c, *shares)
+		if err != nil || totAlloc == nil {
+			t.Fatalf("Total(Allocate): %v", err)
+		}
+		assertMoneyEq(t, *totAlloc, m)
+
+		r1, _ := leancent.MkRate(big.NewInt(85), big.NewInt(1))
+		r2, _ := leancent.MkRate(big.NewInt(850), big.NewInt(2))
+		for _, mode := range []leancent.RoundingMode{leancent.HalfEven(), leancent.HalfUp()} {
+			p1, err := leancent.Percent(m, r1, mode)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p2, err := leancent.Percent(m, r2, mode)
+			if err != nil {
+				t.Fatal(err)
+			}
+			md, err := leancent.MulDiv(m, big.NewInt(85), big.NewInt(1000), mode)
+			if err != nil || md == nil {
+				t.Fatalf("MulDiv: %v", err)
+			}
+			assertMoneyEq(t, p1, p2)
+			assertMoneyEq(t, p1, *md)
+		}
+	}
+}
+
 func TestLarge4096StackSafe(t *testing.T) {
 	const n = 4096
-	items := make([]lc.LeancentTaggedMoney, n)
+	items := make([]leancent.TaggedMoney, n)
 	var expectedSum int64
 	for i := 0; i < n; i++ {
 		sign := int64(1)
@@ -397,29 +540,29 @@ func TestLarge4096StackSafe(t *testing.T) {
 		}
 		v := sign * int64(i+1)
 		expectedSum += v
-		m, err := lc.Usd(big.NewInt(v))
+		m, err := leancent.Usd(big.NewInt(v))
 		if err != nil {
 			t.Fatalf("Usd: %v", err)
 		}
 		items[i] = m
 	}
-	res, err := lc.TotalQ(lc.LeancentCurrencyUSD(), items)
+	res, err := leancent.Total(leancent.USD(), items)
 	if err != nil || res == nil {
-		t.Fatalf("TotalQ(4096): res=%v err=%v", res, err)
+		t.Fatalf("Total(4096): res=%v err=%v", res, err)
 	}
-	if res.Currency != lc.LeancentCurrencyUSD() || res.Amount.Int64() != expectedSum {
-		t.Fatalf("TotalQ(4096) got %+v, want USD %d", *res, expectedSum)
+	if res.Currency != leancent.USD() || res.Amount.Int64() != expectedSum {
+		t.Fatalf("Total(4096) got %+v, want USD %d", *res, expectedSum)
 	}
 
-	lateMismatch := append([]lc.LeancentTaggedMoney(nil), items...)
-	jpyOne, err := lc.Jpy(big.NewInt(1))
+	lateMismatch := append([]leancent.TaggedMoney(nil), items...)
+	jpyOne, err := leancent.Jpy(big.NewInt(1))
 	if err != nil {
 		t.Fatalf("Jpy: %v", err)
 	}
 	lateMismatch[n-1] = jpyOne
-	resBad, err := lc.TotalQ(lc.LeancentCurrencyUSD(), lateMismatch)
+	resBad, err := leancent.Total(leancent.USD(), lateMismatch)
 	if err != nil || resBad != nil {
-		t.Fatalf("TotalQ(4096 late mismatch): res=%v err=%v", resBad, err)
+		t.Fatalf("Total(4096 late mismatch): res=%v err=%v", resBad, err)
 	}
 
 	wsInt := make([]int64, n)
@@ -434,31 +577,31 @@ func TestLarge4096StackSafe(t *testing.T) {
 		totalW += wsInt[i]
 		ws[i] = big.NewInt(wsInt[i])
 	}
-	neg, err := lc.Usd(big.NewInt(-100000))
+	negM, err := leancent.Usd(big.NewInt(-100000))
 	if err != nil {
 		t.Fatalf("Usd(-100000): %v", err)
 	}
-	shares, err := lc.AllocateQ(neg, ws)
+	shares, err := leancent.Allocate(negM, ws)
 	if err != nil || shares == nil || len(*shares) != n {
-		t.Fatalf("AllocateQ(4096): shares=%v err=%v", shares, err)
+		t.Fatalf("Allocate(4096): shares=%v err=%v", shares, err)
 	}
 	rem := totalW
 	for i, s := range *shares {
 		remNext := rem - wsInt[i]
 		exp := -((100000*rem)/totalW - (100000*remNext)/totalW)
-		if s.Currency != lc.LeancentCurrencyUSD() || s.Amount.Int64() != exp {
-			t.Fatalf("AllocateQ(4096)[%d] got %+v, want USD %d", i, s, exp)
+		if s.Currency != leancent.USD() || s.Amount.Int64() != exp {
+			t.Fatalf("Allocate(4096)[%d] got %+v, want USD %d", i, s, exp)
 		}
 		rem = remNext
 	}
-	allocTot, err := lc.TotalQ(lc.LeancentCurrencyUSD(), *shares)
+	allocTot, err := leancent.Total(leancent.USD(), *shares)
 	if err != nil || allocTot == nil || allocTot.Amount.Int64() != -100000 {
-		t.Fatalf("AllocateQ(4096) total: %v err=%v", allocTot, err)
+		t.Fatalf("Allocate(4096) total: %v err=%v", allocTot, err)
 	}
 
-	parts, err := lc.SplitQ(neg, big.NewInt(n))
+	parts, err := leancent.Split(negM, big.NewInt(n))
 	if err != nil || parts == nil || len(*parts) != n {
-		t.Fatalf("SplitQ(4096): parts=%v err=%v", parts, err)
+		t.Fatalf("Split(4096): parts=%v err=%v", parts, err)
 	}
 	q := -(int64(100000) / int64(n))
 	r := 100000 % n
@@ -467,63 +610,87 @@ func TestLarge4096StackSafe(t *testing.T) {
 		if i < r {
 			exp = q - 1
 		}
-		if p.Currency != lc.LeancentCurrencyUSD() || p.Amount.Int64() != exp {
-			t.Fatalf("SplitQ(4096)[%d] got %+v, want USD %d", i, p, exp)
+		if p.Currency != leancent.USD() || p.Amount.Int64() != exp {
+			t.Fatalf("Split(4096)[%d] got %+v, want USD %d", i, p, exp)
 		}
 	}
-	splitTot, err := lc.TotalQ(lc.LeancentCurrencyUSD(), *parts)
+	splitTot, err := leancent.Total(leancent.USD(), *parts)
 	if err != nil || splitTot == nil || splitTot.Amount.Int64() != -100000 {
-		t.Fatalf("SplitQ(4096) total: %v err=%v", splitTot, err)
+		t.Fatalf("Split(4096) total: %v err=%v", splitTot, err)
 	}
 }
 
 func TestBoundaryChecks(t *testing.T) {
-	u, err := lc.Usd(big.NewInt(100))
+	u, err := leancent.Usd(big.NewInt(100))
 	if err != nil {
 		t.Fatalf("Usd: %v", err)
 	}
-	if _, err := lc.SplitQ(u, big.NewInt(-1)); err == nil {
-		t.Fatal("expected error for negative Nat divisor in SplitQ")
+	if _, err := leancent.Usd(nil); err == nil {
+		t.Fatal("expected error for nil *big.Int in Usd")
 	}
-	if _, err := lc.AllocateQ(u, []*big.Int{big.NewInt(-1), big.NewInt(2)}); err == nil {
-		t.Fatal("expected error for negative Nat weight in AllocateQ")
+	if _, err := leancent.Jpy(nil); err == nil {
+		t.Fatal("expected error for nil *big.Int in Jpy")
 	}
-	if _, err := lc.MkRate(big.NewInt(-1), big.NewInt(2)); err == nil {
+	if _, err := leancent.MkMoney(leancent.USD(), nil); err == nil {
+		t.Fatal("expected error for nil *big.Int in MkMoney")
+	}
+	if _, err := leancent.Format(leancent.TaggedMoney{}); err == nil {
+		t.Fatal("expected error for zero-value TaggedMoney in Format")
+	}
+	if _, err := leancent.Neg(leancent.TaggedMoney{}); err == nil {
+		t.Fatal("expected error for zero-value TaggedMoney in Neg")
+	}
+	if _, err := leancent.Percent(u, leancent.Rate{}, leancent.HalfEven()); err == nil {
+		t.Fatal("expected error for zero-value Rate in Percent")
+	}
+	if _, err := leancent.Allocate(u, []*big.Int{nil}); err == nil {
+		t.Fatal("expected error for nil element in Allocate weights")
+	}
+	if _, err := leancent.Split(u, nil); err == nil {
+		t.Fatal("expected error for nil divisor in Split")
+	}
+	if _, err := leancent.Split(u, big.NewInt(-1)); err == nil {
+		t.Fatal("expected error for negative Nat divisor in Split")
+	}
+	if _, err := leancent.Allocate(u, []*big.Int{big.NewInt(-1), big.NewInt(2)}); err == nil {
+		t.Fatal("expected error for negative Nat weight in Allocate")
+	}
+	if _, err := leancent.MkRate(big.NewInt(-1), big.NewInt(2)); err == nil {
 		t.Fatal("expected error for negative Nat mantissa in MkRate")
 	}
-	j, err := lc.Jpy(big.NewInt(100))
+	if _, err := leancent.MkRate(big.NewInt(825), nil); err == nil {
+		t.Fatal("expected error for nil exponent in MkRate")
+	}
+	j, err := leancent.Jpy(big.NewInt(100))
 	if err != nil {
 		t.Fatalf("Jpy: %v", err)
 	}
-	sum, err := lc.AddQ(u, j)
-	if err != nil {
-		t.Fatalf("AddQ: %v", err)
+	sum, err := leancent.Add(u, j)
+	if err != nil || sum != nil {
+		t.Fatalf("expected (nil, nil) for USD+JPY, got (%v, %v)", sum, err)
 	}
-	if sum != nil {
-		t.Fatalf("expected nil for USD+JPY, got %+v", *sum)
+	if _, err := leancent.MulDiv(u, big.NewInt(-1), big.NewInt(31), leancent.HalfEven()); err == nil {
+		t.Fatal("expected error for negative Nat numerator in MulDiv")
 	}
-	if _, err := lc.MulDivQ(u, big.NewInt(-1), big.NewInt(31), lc.LeancentRoundingModeHalfEven()); err == nil {
-		t.Fatal("expected error for negative Nat numerator in MulDivQ")
-	}
-	if _, err := lc.MulDivQ(u, big.NewInt(17), big.NewInt(-1), lc.LeancentRoundingModeHalfEven()); err == nil {
-		t.Fatal("expected error for negative Nat denominator in MulDivQ")
+	if _, err := leancent.MulDiv(u, big.NewInt(17), big.NewInt(-1), leancent.HalfEven()); err == nil {
+		t.Fatal("expected error for negative Nat denominator in MulDiv")
 	}
 }
 
 func TestProrationDiffersFromDailyRounding(t *testing.T) {
-	m, err := lc.Usd(big.NewInt(10000))
+	m, err := leancent.Usd(big.NewInt(10000))
 	if err != nil {
 		t.Fatalf("Usd: %v", err)
 	}
-	prorated, err := lc.MulDivQ(m, big.NewInt(17), big.NewInt(31), lc.LeancentRoundingModeHalfEven())
+	prorated, err := leancent.MulDiv(m, big.NewInt(17), big.NewInt(31), leancent.HalfEven())
 	if err != nil || prorated == nil {
-		t.Fatalf("MulDivQ: res=%v err=%v", prorated, err)
+		t.Fatalf("MulDiv: res=%v err=%v", prorated, err)
 	}
-	daily, err := lc.DivQ(m, big.NewInt(31), lc.LeancentRoundingModeHalfEven())
+	daily, err := leancent.Div(m, big.NewInt(31), leancent.HalfEven())
 	if err != nil || daily == nil {
-		t.Fatalf("DivQ: res=%v err=%v", daily, err)
+		t.Fatalf("Div: res=%v err=%v", daily, err)
 	}
-	if prorated.Currency != lc.LeancentCurrencyUSD() || prorated.Amount.String() != "5484" {
+	if prorated.Currency != leancent.USD() || prorated.Amount.String() != "5484" {
 		t.Fatalf("got %+v, want USD 5484", prorated)
 	}
 	dailyFirst := new(big.Int).Mul(daily.Amount, big.NewInt(17))

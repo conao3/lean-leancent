@@ -35,17 +35,50 @@ private def liftOptionList (f : ∀ {c : Currency}, Money c → Option (List (Mo
 
 def mkMoney (c : Currency) (amount : Int) : TaggedMoney := ⟨c, amount⟩
 
+@[simp] theorem mkMoney_eq (c : Currency) (amount : Int) : mkMoney c amount = ⟨c, amount⟩ := rfl
+
+theorem mkMoney_spec (c : Currency) (amount : Int) :
+    (mkMoney c amount).currency = c ∧ (mkMoney c amount).amount = amount := ⟨rfl, rfl⟩
+
 def usd (amount : Int) : TaggedMoney := ⟨.USD, (Leancent.usd amount).amount⟩
 
+@[simp] theorem usd_eq (amount : Int) : usd amount = ⟨.USD, amount⟩ := rfl
+
+theorem usd_spec (amount : Int) :
+    (usd amount).currency = .USD ∧ (usd amount).amount = amount := ⟨rfl, rfl⟩
+
 def jpy (amount : Int) : TaggedMoney := ⟨.JPY, (Leancent.jpy amount).amount⟩
+
+@[simp] theorem jpy_eq (amount : Int) : jpy amount = ⟨.JPY, amount⟩ := rfl
+
+theorem jpy_spec (amount : Int) :
+    (jpy amount).currency = .JPY ∧ (jpy amount).amount = amount := ⟨rfl, rfl⟩
 
 def zero (c : Currency) : TaggedMoney :=
   match c with
   | .USD => ⟨.USD, (Money.zero (c := .USD)).amount⟩
   | .JPY => ⟨.JPY, (Money.zero (c := .JPY)).amount⟩
 
+@[simp] theorem zero_eq (c : Currency) : zero c = ⟨c, (Money.zero (c := c)).amount⟩ := by
+  cases c <;> rfl
+
+theorem zero_spec (c : Currency) : (zero c).currency = c ∧ (zero c).amount = 0 := by
+  cases c <;> exact ⟨rfl, rfl⟩
+
 def neg (m : TaggedMoney) : TaggedMoney :=
   liftUnary (fun x => -x) m
+
+@[simp] theorem neg_eq (m : TaggedMoney) :
+    neg m = ⟨m.currency, (-(⟨m.amount⟩ : Money m.currency)).amount⟩ := by
+  rcases m with ⟨_ | _, _⟩ <;> rfl
+
+theorem neg_spec (m : TaggedMoney) :
+    (neg m).currency = m.currency ∧ (neg m).amount = -m.amount := by
+  rw [neg_eq]
+  exact ⟨rfl, rfl⟩
+
+@[simp] theorem neg_neg (m : TaggedMoney) : neg (neg m) = m := by
+  rcases m with ⟨_ | _, amt⟩ <;> exact congrArg (TaggedMoney.mk _) (Int.neg_neg amt)
 
 /-- Checked addition: `none` when the currencies differ. -/
 def add? (a b : TaggedMoney) : Option TaggedMoney :=
@@ -158,6 +191,11 @@ def format (m : TaggedMoney) : String :=
   match m.currency with
   | .USD => (⟨m.amount⟩ : Money .USD).format
   | .JPY => (⟨m.amount⟩ : Money .JPY).format
+
+/-- `Bindings.format` agrees with `Money.format` on the same currency and amount. -/
+@[simp] theorem format_eq (m : TaggedMoney) :
+    format m = (⟨m.amount⟩ : Money m.currency).format := by
+  rcases m with ⟨_ | _, _⟩ <;> rfl
 
 /-- Checked division with rounding: `none` when `d = 0`. -/
 def div? (m : TaggedMoney) (d : Nat) (mode : RoundingMode) : Option TaggedMoney :=
@@ -358,11 +396,22 @@ theorem percent_100 (m : TaggedMoney) (mode : RoundingMode) : percent m 100 mode
 /-- Convenience constructor for `Rate` (`mantissa / 10 ^ exponent`). -/
 def mkRate (mantissa exponent : Nat) : Rate := ⟨mantissa, exponent⟩
 
+@[simp] theorem mkRate_eq (mantissa exponent : Nat) :
+    mkRate mantissa exponent = ⟨mantissa, exponent⟩ := rfl
+
+theorem mkRate_spec (mantissa exponent : Nat) :
+    (mkRate mantissa exponent).mantissa = mantissa ∧
+      (mkRate mantissa exponent).exponent = exponent := ⟨rfl, rfl⟩
+
 /-- ISO 4217 currency code. -/
 def currencyCode (c : Currency) : String := c.code
 
+@[simp] theorem currencyCode_eq (c : Currency) : currencyCode c = c.code := rfl
+
 /-- Number of decimal places for `c`. -/
 def currencyDecimals (c : Currency) : Nat := c.decimals
+
+@[simp] theorem currencyDecimals_eq (c : Currency) : currencyDecimals c = c.decimals := rfl
 
 end Bindings
 

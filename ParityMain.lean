@@ -9,10 +9,10 @@ private def expectedCategories : List String :=
   ["allocate", "arithmetic", "div", "format", "mulDiv", "percent", "split", "total"]
 
 private def expectedCategoryCounts : List (String × Nat) :=
-  [("allocate", 12), ("arithmetic", 4), ("div", 7), ("format", 4),
-   ("mulDiv", 14), ("percent", 8), ("split", 5), ("total", 2)]
+  [("allocate", 14), ("arithmetic", 6), ("div", 12), ("format", 12),
+   ("mulDiv", 14), ("percent", 13), ("split", 5), ("total", 5)]
 
-private def expectedTotalCases : Nat := 56
+private def expectedTotalCases : Nat := 81
 
 private def fail {α : Type} (msg : String) : Except String α :=
   .error msg

@@ -191,6 +191,54 @@ open Leancent
 /-- info: 'Leancent.Bindings.percent_100' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Bindings.percent_100
 
+/-- info: 'Leancent.Bindings.mkMoney_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.mkMoney_eq
+
+/-- info: 'Leancent.Bindings.mkMoney_spec' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.mkMoney_spec
+
+/-- info: 'Leancent.Bindings.usd_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.usd_eq
+
+/-- info: 'Leancent.Bindings.usd_spec' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.usd_spec
+
+/-- info: 'Leancent.Bindings.jpy_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.jpy_eq
+
+/-- info: 'Leancent.Bindings.jpy_spec' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.jpy_spec
+
+/-- info: 'Leancent.Bindings.zero_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.zero_eq
+
+/-- info: 'Leancent.Bindings.zero_spec' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.zero_spec
+
+/-- info: 'Leancent.Bindings.neg_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.neg_eq
+
+/-- info: 'Leancent.Bindings.neg_spec' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.neg_spec
+
+/-- info: 'Leancent.Bindings.neg_neg' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.neg_neg
+
+/-- info: 'Leancent.Bindings.format_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.format_eq
+
+/-- info: 'Leancent.Bindings.mkRate_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.mkRate_eq
+
+/-- info: 'Leancent.Bindings.mkRate_spec' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.mkRate_spec
+
+/-- info: 'Leancent.Bindings.currencyCode_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.currencyCode_eq
+
+/-- info: 'Leancent.Bindings.currencyDecimals_eq' does not depend on any axioms -/
+#guard_msgs in #print axioms Bindings.currencyDecimals_eq
+
 -- Exhaustive metaprogramming check across all theorems in the `Leancent` namespace
 -- (including newly added public and private theorems).
 run_cmd liftCoreM do

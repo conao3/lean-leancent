@@ -45,7 +45,7 @@ Run `nix develop -c make check` and `nix build` before committing.
 - `nix build` builds `Leancent`, `leancent_test`, and `leancent_parity`, then runs `lake test` and
   `leancent_parity bindings/parity-cases.json`; `nix run` runs the test driver.
 - `nix flake check` checks formatting with nixfmt.
-- `make test-parity-lean`: builds `leancent_parity` (`ParityMain.lean`) and evaluates all 56
+- `make test-parity-lean`: builds `leancent_parity` (`ParityMain.lean`) and evaluates all 81
   shared JSON cases in `bindings/parity-cases.json` directly against `Leancent.Bindings`
   (authoritative check of amounts, currencies, category counts, case names, and semantic input
   uniqueness; host suites additionally check category counts and named-case uniqueness).
@@ -141,6 +141,12 @@ Proved for every amount and every positive divisor:
   allocation quota.
 - `Bindings.percent_eq_mulDiv?`, `Bindings.percent_100`: tagged `percent` equals the checked
   multiply-divide by `mantissa / (100 * 10 ^ exponent)`, and 100% is the identity.
+- `Bindings.mkMoney_eq`, `Bindings.mkMoney_spec`, `Bindings.usd_eq`, `Bindings.usd_spec`,
+  `Bindings.jpy_eq`, `Bindings.jpy_spec`, `Bindings.zero_eq`, `Bindings.zero_spec`,
+  `Bindings.neg_eq`, `Bindings.neg_spec`, `Bindings.neg_neg`, `Bindings.format_eq`,
+  `Bindings.mkRate_eq`, `Bindings.mkRate_spec`, `Bindings.currencyCode_eq`,
+  `Bindings.currencyDecimals_eq`: constructors, negation involution, formatting, and currency
+  metadata projections match the underlying `Currency`, `Money`, and `Rate` definitions.
 
 These properties are also tested in `Tests/Cases.lean` and `Tests/Static.lean`.
 

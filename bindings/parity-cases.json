@@ -83,6 +83,20 @@
       "amount": "100",
       "weights": ["0", "0", "0"],
       "expected": null
+    },
+    {
+      "name": "JPY 1000 by 3/2/5 exact",
+      "currency": "JPY",
+      "amount": "1000",
+      "weights": ["3", "2", "5"],
+      "expected": ["300", "200", "500"]
+    },
+    {
+      "name": "JPY -100 by 1/1/1 negative remainder",
+      "currency": "JPY",
+      "amount": "-100",
+      "weights": ["1", "1", "1"],
+      "expected": ["-34", "-33", "-33"]
     }
   ],
   "split": [
@@ -129,7 +143,12 @@
     { "name": "-5/2 halfEven", "currency": "USD", "amount": "-5", "d": "2", "mode": "halfEven", "expected": "-2" },
     { "name": "7/2 halfEven", "currency": "USD", "amount": "7", "d": "2", "mode": "halfEven", "expected": "4" },
     { "name": "100/4 exact", "currency": "USD", "amount": "100", "d": "4", "mode": "halfEven", "expected": "25" },
-    { "name": "zero divisor rejected", "currency": "USD", "amount": "5", "d": "0", "mode": "halfUp", "expected": null }
+    { "name": "zero divisor rejected", "currency": "USD", "amount": "5", "d": "0", "mode": "halfUp", "expected": null },
+    { "name": "JPY 1000/3 halfEven", "currency": "JPY", "amount": "1000", "d": "3", "mode": "halfEven", "expected": "333" },
+    { "name": "JPY -5/2 halfEven negative tie", "currency": "JPY", "amount": "-5", "d": "2", "mode": "halfEven", "expected": "-2" },
+    { "name": "beyond u64 even quotient tie halfEven", "currency": "USD", "amount": "36893488147419103233", "d": "2", "mode": "halfEven", "expected": "18446744073709551616" },
+    { "name": "beyond u64 even quotient tie halfUp", "currency": "USD", "amount": "36893488147419103233", "d": "2", "mode": "halfUp", "expected": "18446744073709551617" },
+    { "name": "beyond u64 negative odd quotient tie halfEven", "currency": "JPY", "amount": "-36893488147419103235", "d": "2", "mode": "halfEven", "expected": "-18446744073709551618" }
   ],
   "mulDiv": [
     { "name": "proration $100 x 17/31 halfEven", "currency": "USD", "amount": "10000", "num": "17", "den": "31", "mode": "halfEven", "expected": "5484" },
@@ -155,22 +174,40 @@
     { "name": "8.25% of 600 halfEven tie up", "currency": "USD", "amount": "600", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "50" },
     { "name": "8.25% of -200 halfEven negative tie", "currency": "USD", "amount": "-200", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "-16" },
     { "name": "8.25% of -200 halfUp negative tie", "currency": "USD", "amount": "-200", "mantissa": "825", "exponent": "2", "mode": "halfUp", "expected": "-17" },
-    { "name": "8.25% of 1234 non-tie", "currency": "USD", "amount": "1234", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "102" }
+    { "name": "8.25% of 1234 non-tie", "currency": "USD", "amount": "1234", "mantissa": "825", "exponent": "2", "mode": "halfEven", "expected": "102" },
+    { "name": "JPY 10% consumption tax of 1980", "currency": "JPY", "amount": "1980", "mantissa": "10", "exponent": "0", "mode": "halfEven", "expected": "198" },
+    { "name": "JPY 8% reduced tax of -135 halfUp", "currency": "JPY", "amount": "-135", "mantissa": "8", "exponent": "0", "mode": "halfUp", "expected": "-11" },
+    { "name": "0.5% beyond u64 even tie halfEven", "currency": "USD", "amount": "3689348814741910323300", "mantissa": "5", "exponent": "1", "mode": "halfEven", "expected": "18446744073709551616" },
+    { "name": "0.5% beyond u64 even tie halfUp", "currency": "USD", "amount": "3689348814741910323300", "mantissa": "5", "exponent": "1", "mode": "halfUp", "expected": "18446744073709551617" },
+    { "name": "JPY 50% beyond u64 negative odd tie halfEven", "currency": "JPY", "amount": "-36893488147419103235", "mantissa": "50", "exponent": "0", "mode": "halfEven", "expected": "-18446744073709551618" }
   ],
   "arithmetic": [
     { "op": "add", "a": ["USD", "1995"], "b": ["USD", "5"], "expected": ["USD", "2000"] },
     { "op": "add", "a": ["USD", "1995"], "b": ["JPY", "5"], "expected": null },
     { "op": "sub", "a": ["USD", "100"], "b": ["USD", "250"], "expected": ["USD", "-150"] },
-    { "op": "sub", "a": ["USD", "100"], "b": ["JPY", "100"], "expected": null }
+    { "op": "sub", "a": ["USD", "100"], "b": ["JPY", "100"], "expected": null },
+    { "op": "add", "a": ["JPY", "1200"], "b": ["JPY", "300"], "expected": ["JPY", "1500"] },
+    { "op": "sub", "a": ["JPY", "500"], "b": ["JPY", "800"], "expected": ["JPY", "-300"] }
   ],
   "total": [
     { "currency": "USD", "items": [["USD", "100"], ["USD", "200"], ["USD", "-50"]], "expected": "250" },
-    { "currency": "USD", "items": [["USD", "100"], ["JPY", "200"]], "expected": null }
+    { "currency": "USD", "items": [["USD", "100"], ["JPY", "200"]], "expected": null },
+    { "currency": "JPY", "items": [], "expected": "0" },
+    { "currency": "JPY", "items": [["JPY", "1000"], ["JPY", "-250"], ["JPY", "50"]], "expected": "800" },
+    { "currency": "JPY", "items": [["JPY", "100"], ["JPY", "200"], ["USD", "1"]], "expected": null }
   ],
   "format": [
     { "currency": "USD", "amount": "1995", "expected": "USD 19.95" },
     { "currency": "USD", "amount": "-5", "expected": "USD -0.05" },
     { "currency": "JPY", "amount": "1500", "expected": "JPY 1500" },
-    { "currency": "JPY", "amount": "-1500", "expected": "JPY -1500" }
+    { "currency": "JPY", "amount": "-1500", "expected": "JPY -1500" },
+    { "currency": "USD", "amount": "0", "expected": "USD 0.00" },
+    { "currency": "JPY", "amount": "0", "expected": "JPY 0" },
+    { "currency": "USD", "amount": "100", "expected": "USD 1.00" },
+    { "currency": "USD", "amount": "50", "expected": "USD 0.50" },
+    { "currency": "USD", "amount": "105", "expected": "USD 1.05" },
+    { "currency": "USD", "amount": "-105", "expected": "USD -1.05" },
+    { "currency": "USD", "amount": "1000000000000000000000000000007", "expected": "USD 10000000000000000000000000000.07" },
+    { "currency": "JPY", "amount": "-1000000000000000000000000000007", "expected": "JPY -1000000000000000000000000000007" }
   ]
 }
