@@ -1,11 +1,18 @@
+import Lean
 import Leancent
 
 /-!
-The main theorems use only Lean's standard axioms (no `sorry`, no custom
-axioms, no `Lean.ofReduceBool`). Checked while `lake test` builds.
+Every theorem in `Leancent` uses only Lean's standard axioms (`propext`,
+`Classical.choice`, `Quot.sound`). Checked individually via `#print axioms` and
+exhaustively across the `Leancent` namespace via `Lean.collectAxioms` while
+`lake test` builds.
 -/
 
+open Lean Elab Command
 open Leancent
+
+/-- info: 'Leancent.Money.ext' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Money.ext
 
 /-- info: 'Leancent.Money.total_split' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.total_split
@@ -13,11 +20,23 @@ open Leancent
 /-- info: 'Leancent.Money.length_split' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.length_split
 
+/-- info: 'Leancent.Money.split?_zero' does not depend on any axioms -/
+#guard_msgs in #print axioms Money.split?_zero
+
+/-- info: 'Leancent.Money.split?_pos' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Money.split?_pos
+
 /-- info: 'Leancent.Money.split?_spec' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.split?_spec
 
 /-- info: 'Leancent.Money.split_neg' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.split_neg
+
+/-- info: 'Leancent.Money.div?_zero' does not depend on any axioms -/
+#guard_msgs in #print axioms Money.div?_zero
+
+/-- info: 'Leancent.Money.div?_pos' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Money.div?_pos
 
 /-- info: 'Leancent.Money.divRound_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.divRound_neg
@@ -49,6 +68,12 @@ open Leancent
 /-- info: 'Leancent.Money.length_allocate' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.length_allocate
 
+/-- info: 'Leancent.Money.allocate?_nil' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.allocate?_nil
+
+/-- info: 'Leancent.Money.allocate?_zero_sum' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Money.allocate?_zero_sum
+
 /-- info: 'Leancent.Money.allocate?_spec' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate?_spec
 
@@ -78,6 +103,9 @@ open Leancent
 
 /-- info: 'Leancent.Bindings.total?_eq_none_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Bindings.total?_eq_none_iff
+
+/-- info: 'Leancent.Rate.ten_pow_pos' does not depend on any axioms -/
+#guard_msgs in #print axioms Rate.ten_pow_pos
 
 /-- info: 'Leancent.Money.percent_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.percent_neg
@@ -162,3 +190,22 @@ open Leancent
 
 /-- info: 'Leancent.Bindings.percent_100' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Bindings.percent_100
+
+-- Exhaustive metaprogramming check across all theorems in the `Leancent` namespace
+-- (including newly added public and private theorems).
+run_cmd liftCoreM do
+  let env ← getEnv
+  let allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut publicThmCount : Nat := 0
+  for (declName, cinfo) in env.constants.toList do
+    let userName := if isPrivateName declName then privateToUserName declName else declName
+    if (`Leancent).isPrefixOf userName && !(`Leancent.Tests).isPrefixOf userName then
+      if let .thmInfo _ := cinfo then
+        if !isPrivateName declName && !declName.isInternalDetail then
+          publicThmCount := publicThmCount + 1
+        let axs ← collectAxioms declName
+        for ax in axs do
+          if !allowedAxioms.contains ax then
+            throwError "theorem '{declName}' depends on non-standard axiom '{ax}'"
+  if publicThmCount < 50 then
+    throwError "unexpectedly few public Leancent theorems audited: {publicThmCount}"

@@ -1,12 +1,15 @@
+import Lean
 import Leancent
 
 /-!
-Mixing currencies must be a type error. These checks run while `lake test`
-builds the test driver: if mixing ever type-checks, the build fails.
+Mixing currencies or passing a zero divisor / empty weights must fail at compile
+time, and internal zero-divisor helpers must stay `private`. Checked while
+`lake test` builds the test driver.
 -/
 
 namespace Leancent.Tests
 
+open Lean Elab Command Meta
 open Leancent
 
 -- `fail_if_success` succeeds only if the inner tactic fails to elaborate.
@@ -38,7 +41,7 @@ example : True := by
   have _b : Money .JPY := jpy 1 - jpy 1
   trivial
 
--- The exact error reported for a mixed addition.
+-- Exact diagnostics reported for mixed currency addition and zero-divisor / empty-weight calls.
 /--
 error: failed to synthesize instance of type class
   HAdd (Money Currency.USD) (Money Currency.JPY) ?m.7
@@ -47,5 +50,113 @@ Hint: Type class instance resolution failures can be inspected with the `set_opt
 -/
 #guard_msgs in
 #check usd 1 + jpy 1
+
+/--
+error: could not synthesize default value for parameter '_h' using tactics
+---
+error: Tactic `decide` proved that the proposition
+  0 < 0
+is false
+-/
+#guard_msgs in
+example := (usd 1).split 0
+
+/--
+error: could not synthesize default value for parameter '_h' using tactics
+---
+error: Tactic `decide` proved that the proposition
+  0 < 0
+is false
+-/
+#guard_msgs in
+example := (usd 1).divRound 0 .halfUp
+
+/--
+error: could not synthesize default value for parameter 'h' using tactics
+---
+error: Tactic `decide` proved that the proposition
+  0 < 0
+is false
+-/
+#guard_msgs in
+example := (usd 1).mulDiv 17 0 .halfEven
+
+/--
+error: could not synthesize default value for parameter '_h' using tactics
+---
+error: Tactic `decide` proved that the proposition
+  0 < [].sum
+is false
+-/
+#guard_msgs in
+example := (usd 1).allocate []
+
+-- Metaprogramming boundary audit:
+-- (1) All 7 zero-divisor helpers exist in the environment and are strictly `private`
+--     (so neither removing `private` nor renaming a helper silently passes).
+-- (2) Every public `Leancent` definition taking `Nat` or `List Nat` either requires an
+--     explicit positivity proof (`0 < ...`) or is in the checked/constructor allowlist.
+run_cmd liftTermElabM do
+  let env ← getEnv
+  let requiredPrivateHelpers : List Name := [
+    `Leancent.splitNat,
+    `Leancent.splitInt,
+    `Leancent.RoundingMode.roundNat,
+    `Leancent.RoundingMode.roundInt,
+    `Leancent.allocGo,
+    `Leancent.allocNat,
+    `Leancent.allocInt
+  ]
+  for target in requiredPrivateHelpers do
+    if env.contains target then
+      throwError "zero-divisor helper '{target}' leaked as a public declaration"
+    let mut foundPrivate := false
+    for (declName, cinfo) in env.constants.toList do
+      if isPrivateName declName && privateToUserName declName == target then
+        if let .defnInfo _ := cinfo then
+          foundPrivate := true
+    if !foundPrivate then
+      throwError "expected private zero-divisor helper '{target}' not found in environment"
+
+  let natAllowlist : List Name := [
+    ``Leancent.Money.div?,
+    ``Leancent.Money.mulDiv?,
+    ``Leancent.Money.split?,
+    ``Leancent.Money.allocate?,
+    ``Leancent.Bindings.div?,
+    ``Leancent.Bindings.mulDiv?,
+    ``Leancent.Bindings.split?,
+    ``Leancent.Bindings.allocate?,
+    ``Leancent.Bindings.mkRate
+  ]
+  let auxSuffixes : List String := ["ctorElim", "ctorElimType", "ofNat", "noConfusion", "repr"]
+  let mut verifiedGuarded : Array Name := #[]
+  for (declName, cinfo) in env.constants.toList do
+    if !isPrivateName declName && !declName.isInternalDetail &&
+        (`Leancent).isPrefixOf declName && !(`Leancent.Tests).isPrefixOf declName then
+      let isInst ← isInstance declName
+      let lastStr := match declName with | .str _ s => s | _ => ""
+      if !isInst && !auxSuffixes.contains lastStr then
+        if let .defnInfo di := cinfo then
+          let (takesNat, hasPosProof, returnsProp) ← forallTelescopeReducing di.type fun xs body => do
+            let retProp ← isProp body
+            let mut hasNat := false
+            let mut hasLt := false
+            for x in xs do
+              let rawTy := (← inferType x).consumeTypeAnnotations
+              if (← isProp rawTy) && rawTy.isAppOfArity ``LT.lt 4 then
+                hasLt := true
+              let ty ← whnf rawTy
+              if ty.isConstOf ``Nat || (ty.isAppOfArity ``List 1 && ty.appArg!.isConstOf ``Nat) then
+                hasNat := true
+            pure (hasNat, hasLt, retProp)
+          if takesNat && !returnsProp && !natAllowlist.contains declName then
+            if hasPosProof then
+              verifiedGuarded := verifiedGuarded.push declName
+            else
+              throwError "public Nat-accepting definition '{declName}' lacks a positivity proof and is not allowlisted"
+  for expected in [``Leancent.Money.divRound, ``Leancent.Money.mulDiv, ``Leancent.Money.split, ``Leancent.Money.allocate] do
+    if !verifiedGuarded.contains expected then
+      throwError "expected guarded definition '{expected}' was not verified by positivity-proof audit"
 
 end Leancent.Tests
