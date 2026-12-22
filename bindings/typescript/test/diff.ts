@@ -3,19 +3,23 @@ import { readFileSync } from "node:fs"
 import {
   add,
   allocate,
+  currencyCode,
+  currencyDecimals,
   div,
   format,
   mkMoney,
   mkRate,
   mulDiv,
+  neg,
   percent,
   split,
   sub,
   total,
+  zero,
 } from "../src/index.ts"
 import type { CurrencyType, RoundingModeType, TaggedMoneyType } from "../src/index.ts"
 
-const OPS = ["add", "allocate", "div", "format", "mulDiv", "percent", "split", "sub", "total"]
+const OPS = ["add", "allocate", "currencyCode", "currencyDecimals", "div", "format", "mulDiv", "neg", "percent", "split", "sub", "total", "zero"]
 
 type MoneyJson = [string, string]
 type Case = Record<string, unknown> & { op: string; expected: unknown }
@@ -86,6 +90,14 @@ function run(tc: Case): unknown {
       return showOpt(total(tc.currency as CurrencyType, (tc.items as MoneyJson[]).map(money)))
     case "format":
       return format(money(tc.money as MoneyJson))
+    case "neg":
+      return show(neg(money(tc.money as MoneyJson)))
+    case "zero":
+      return show(zero(tc.currency as CurrencyType))
+    case "currencyCode":
+      return currencyCode(tc.currency as CurrencyType)
+    case "currencyDecimals":
+      return currencyDecimals(tc.currency as CurrencyType).toString()
     default:
       return fail(`unknown operation ${tc.op}`)
   }

@@ -170,7 +170,7 @@ Rounding operates on magnitude and reapplies the sign, making every mode symmetr
 ## Verification
 
 - **Lean 4 model**: Universal (`∀`) theorems prove total conservation, part counts, split fairness (`≤ 1` minor unit), proportional quota bounds (`|p * W - m * w| < W`), deterministic prefix sums, half-unit rounding error bounds, tie rules, sign symmetry, and `Leancent.Bindings` delegation for all arbitrary-precision inputs.
-- **Trusted boundary & backend tests**: The `leanfran` compiler, host language runtimes, and input decoders sit outside Lean's kernel and are checked against `Leancent.Bindings` by the 81-case shared parity fixture (`bindings/parity-cases.json`), the 900-case seeded random differential suite (`DiffMain.lean`), 4,096-item stack-safety tests, and fresh 5-language downstream consumer builds.
+- **Trusted boundary & backend tests**: The `leanfran` compiler, host language runtimes, and input decoders sit outside Lean's kernel and are checked against `Leancent.Bindings` by the 81-case shared parity fixture (`bindings/parity-cases.json`), the 1,300-case seeded random differential suite (`DiffMain.lean`), 4,096-item stack-safety tests, and fresh 5-language downstream consumer builds.
 
 See [AGENTS.md](AGENTS.md) for the complete theorem inventory and `leanassay` mutation audit breakdown.
 

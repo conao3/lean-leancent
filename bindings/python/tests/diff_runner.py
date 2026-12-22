@@ -5,7 +5,21 @@ import sys
 
 import leancent as lc
 
-OPS = ["add", "allocate", "div", "format", "mulDiv", "percent", "split", "sub", "total"]
+OPS = [
+    "add",
+    "allocate",
+    "currencyCode",
+    "currencyDecimals",
+    "div",
+    "format",
+    "mulDiv",
+    "neg",
+    "percent",
+    "split",
+    "sub",
+    "total",
+    "zero",
+]
 CURRENCIES = {"USD": lc.Currency.USD, "JPY": lc.Currency.JPY}
 CODES = {v: k for k, v in CURRENCIES.items()}
 MODES = {"halfUp": lc.RoundingMode.halfUp, "halfEven": lc.RoundingMode.halfEven}
@@ -55,6 +69,14 @@ def run(tc):
         return show_opt(lc.total(CURRENCIES[tc["currency"]], [money(p) for p in tc["items"]]))
     if op == "format":
         return lc.format_money(money(tc["money"]))
+    if op == "neg":
+        return show(lc.neg(money(tc["money"])))
+    if op == "zero":
+        return show(lc.zero(CURRENCIES[tc["currency"]]))
+    if op == "currencyCode":
+        return lc.currency_code(CURRENCIES[tc["currency"]])
+    if op == "currencyDecimals":
+        return str(lc.currency_decimals(CURRENCIES[tc["currency"]]))
     fail(f"unknown operation {op}")
 
 

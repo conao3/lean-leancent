@@ -13,7 +13,7 @@ import (
 	leancent "github.com/conao3/lean-leancent/bindings/go"
 )
 
-var ops = []string{"add", "allocate", "div", "format", "mulDiv", "percent", "split", "sub", "total"}
+var ops = []string{"add", "allocate", "currencyCode", "currencyDecimals", "div", "format", "mulDiv", "neg", "percent", "split", "sub", "total", "zero"}
 
 type diffCase struct {
 	Op       string      `json:"op"`
@@ -151,6 +151,14 @@ func run(tc diffCase) interface{} {
 		return showOpt(must(leancent.Total(currency(tc.Currency), items)))
 	case "format":
 		return must(leancent.Format(money(tc.Money)))
+	case "neg":
+		return show(must(leancent.Neg(money(tc.Money))))
+	case "zero":
+		return show(leancent.Zero(currency(tc.Currency)))
+	case "currencyCode":
+		return leancent.CurrencyCode(currency(tc.Currency))
+	case "currencyDecimals":
+		return leancent.CurrencyDecimals(currency(tc.Currency)).String()
 	}
 	fail("unknown operation %q", tc.Op)
 	return nil

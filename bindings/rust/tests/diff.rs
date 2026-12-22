@@ -4,8 +4,20 @@ use leancent::{Currency, Int, Nat, RoundingMode, TaggedMoney};
 use serde_json::{json, Value};
 use std::process::exit;
 
-const OPS: [&str; 9] = [
-    "add", "allocate", "div", "format", "mulDiv", "percent", "split", "sub", "total",
+const OPS: [&str; 13] = [
+    "add",
+    "allocate",
+    "currencyCode",
+    "currencyDecimals",
+    "div",
+    "format",
+    "mulDiv",
+    "neg",
+    "percent",
+    "split",
+    "sub",
+    "total",
+    "zero",
 ];
 
 fn fail(msg: &str) -> ! {
@@ -108,6 +120,10 @@ fn run(tc: &Value) -> Value {
             show_opt(leancent::total(currency(str_field(tc, "currency")), items))
         }
         "format" => Value::String(leancent::format(money(&tc["money"]))),
+        "neg" => show(&leancent::neg(money(&tc["money"]))),
+        "zero" => show(&leancent::zero(currency(str_field(tc, "currency")))),
+        "currencyCode" => Value::String(leancent::currency_code(currency(str_field(tc, "currency")))),
+        "currencyDecimals" => Value::String(leancent::currency_decimals(currency(str_field(tc, "currency"))).to_string()),
         other => fail(&format!("unknown operation {other}")),
     }
 }

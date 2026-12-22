@@ -38,4 +38,5 @@ jobs:
       - run: nix develop .#bindings --command make check-generate
       - run: nix develop .#bindings --command make test-bindings
       - run: nix develop .#bindings --command make test-diff
+      - run: nix develop .#bindings --command make test-diff DIFF_SEED=${{ github.run_number }}
       - run: nix develop .#bindings --command make test-consumers

@@ -58,7 +58,7 @@ Run `nix develop -c make check` and `nix build` before committing.
     examples in all four languages (`cargo --locked` and `go -mod=readonly` enforce `Cargo.lock`
     and `go.sum`).
   - `make test-diff`: builds `leancent_diffgen`, writes `build/diff-cases.json` (seed `20261220`,
-    100 cases for each of the 9 operations; override with `DIFF_SEED=N` or `LEANCENT_DIFF_SEED=N`
+    100 cases for each of the 13 operations; override with `DIFF_SEED=N` or `LEANCENT_DIFF_SEED=N`
     and `DIFF_PER_OP=N`), and runs the TypeScript (`test/diff.ts`), Python
     (`tests/diff_runner.py`), Rust (`cargo test --test diff`, excluded from plain `cargo test`), and
     Go (`internal/diff`) runners through each public API. Every runner compares currencies and
