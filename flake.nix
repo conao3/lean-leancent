@@ -1,5 +1,5 @@
 {
-  description = "leancent: Type-safe money with proven split totals in Lean 4";
+  description = "leancent: Type-safe money arithmetic, rounding, and allocation verified in Lean 4";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -42,6 +42,8 @@
               ./Tests.lean
               ./Tests
               ./TestMain.lean
+              ./ParityMain.lean
+              ./bindings/parity-cases.json
               ./LICENSE
             ];
           };
@@ -55,8 +57,9 @@
             buildPhase = ''
               runHook preBuild
               export HOME="$TMPDIR"
-              lake build --wfail Leancent leancent_test
+              lake build --wfail Leancent leancent_test leancent_parity
               lake test
+              lake exe leancent_parity bindings/parity-cases.json
               runHook postBuild
             '';
             installPhase = ''
@@ -68,7 +71,7 @@
               runHook postInstall
             '';
             meta = {
-              description = "Type-safe money with proven split totals in Lean 4";
+              description = "Type-safe money arithmetic, rounding, and allocation verified in Lean 4";
               license = pkgs.lib.licenses.asl20;
               mainProgram = "leancent-test";
             };

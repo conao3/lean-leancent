@@ -8,6 +8,23 @@ import (
 )
 
 func main() {
+	hundred, err := leancent.Usd(big.NewInt(10000))
+	if err != nil {
+		panic(err)
+	}
+	parts, err := leancent.Split(hundred, big.NewInt(3))
+	if err != nil || parts == nil {
+		panic("unexpected split error")
+	}
+	splitFmt := make([]string, len(*parts))
+	for i, p := range *parts {
+		splitFmt[i], err = leancent.Format(p)
+		if err != nil {
+			panic(err)
+		}
+	}
+	fmt.Printf("split $100.00 three ways: %v\n", splitFmt)
+
 	tenCents, err := leancent.Usd(big.NewInt(10))
 	if err != nil {
 		panic(err)

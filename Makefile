@@ -10,7 +10,7 @@ GENERATED_DIRS := \
 	bindings/rust/src/generated \
 	bindings/go/generated
 
-.PHONY: build test test-parity-lean format format-check keel check audit generate check-generate bootstrap-bindings test-bindings diff-cases test-diff test-consumers
+.PHONY: build test test-parity-lean format format-check check-metadata keel check audit generate check-generate bootstrap-bindings test-bindings diff-cases test-diff test-consumers
 
 build:
 	lake build --wfail Leancent Tests leancent_test leancent_diffgen
@@ -28,10 +28,13 @@ format:
 format-check:
 	treefmt --ci
 
+check-metadata:
+	bash scripts/check-metadata.sh
+
 keel: build
 	leankeel --output text source check-source --config leankeel.toml --paths $(LEAN_SOURCES)
 
-check: format-check build keel test test-parity-lean
+check: format-check check-metadata build keel test test-parity-lean
 
 audit:
 	lake -d audit build --wfail

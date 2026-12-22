@@ -17,7 +17,7 @@ concurrency:
 env:
   PACKAGE: leancent
   VERSION_FILES: >-
-    lakefile.toml bindings/typescript/package.json bindings/typescript/package-lock.json
+    README.md lakefile.toml bindings/typescript/package.json bindings/typescript/package-lock.json
     bindings/python/pyproject.toml bindings/python/uv.lock bindings/rust/Cargo.toml bindings/rust/Cargo.lock
   DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 defaults:
@@ -25,9 +25,9 @@ defaults:
     shell: bash
 jobs:
   check:
-    name: Bump version
+    name: Bump version and verify
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: read
     outputs:
@@ -67,8 +67,18 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           read -ra files <<< "$VERSION_FILES"
           git commit -m "Bump version to $VERSION" -- "${files[@]}"
+      - name: Run core checks
+        run: nix develop --command make check
+      - name: Build Nix package
+        run: nix build
       - name: Check generated bindings
         run: nix develop .#bindings --command make check-generate
+      - name: Test bindings
+        run: nix develop .#bindings --command make test-bindings
+      - name: Run differential tests
+        run: nix develop .#bindings --command make test-diff
+      - name: Test downstream consumers
+        run: nix develop .#bindings --command make test-consumers
       - name: Build npm package
         run: nix develop .#bindings --command bash -c 'cd bindings/typescript && npm ci && npm run build'
       - uses: actions/setup-node@v7.2.0

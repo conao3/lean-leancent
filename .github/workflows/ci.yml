@@ -19,6 +19,15 @@ jobs:
       - run: nix develop --command make check
       - run: nix build
 
+  audit:
+    name: make audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: cachix/install-nix-action@v32.1.1
+      - run: nix develop --command make audit
+
   bindings:
     name: bindings and consumers
     runs-on: ubuntu-latest

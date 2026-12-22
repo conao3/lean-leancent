@@ -1,6 +1,10 @@
-use leancent::{allocate, format, mk_rate, percent, usd, Int, Nat, RoundingMode};
+use leancent::{allocate, format, mk_rate, percent, split, usd, Int, Nat, RoundingMode};
 
 fn main() {
+    let parts = split(usd(Int::from(10000)), Nat::from(3_u64)).expect("valid split");
+    let split_fmt: Vec<String> = parts.into_iter().map(format).collect();
+    println!("split $100.00 three ways: {split_fmt:?}");
+
     let ten_cents = usd(Int::from(10));
     let weights: Vec<Nat> = [1_u64, 1, 1, 1, 1, 1, 1, 1, 1, 91]
         .into_iter()

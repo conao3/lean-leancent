@@ -10,13 +10,20 @@
 - `Leancent/Bindings.lean`: monomorphic `TaggedMoney` facade for `leanfran generate` (TypeScript,
   Python, Rust, Go); operations delegate to `Money c` except `total?`, which uses a proved
   single-pass streaming fold.
-- `Tests/`: compile-time checks (`#guard`, `decide`, `fail_if_success`, `#guard_msgs`,
-  `#print axioms`) and the runtime cases run by `lake test`.
+- `Tests/` and `TestMain.lean`: compile-time checks (`#guard`, `decide`, `fail_if_success`,
+  `#guard_msgs`, `#print axioms`) and the runtime driver (`leancent_test`) run by `lake test`.
+- `ParityMain.lean`: `leancent_parity`, which evaluates `bindings/parity-cases.json` directly
+  against `Leancent.Bindings` (`make test-parity-lean` and `nix build`).
 - `audit/`: separate Lake package running leanassay mutation checks (`make audit`).
 - `bindings/`: leanfran-generated TypeScript, Python, Rust, and Go bindings, examples, and shared
   parity tests (`bindings/parity-cases.json`), configured by `leanfran.toml`.
 - `DiffMain.lean`: `leancent_diffgen`, which writes seeded random inputs and the
   `Leancent.Bindings` outputs for the differential runners under `bindings/` (`make test-diff`).
+- `scripts/`: `bump-version.sh` (updates `README.md`, `lakefile.toml`, and binding manifests/locks),
+  `check-metadata.sh` (verifies `lean --version`, `lean-toolchain`, `audit/lean-toolchain`, and
+  4-language manifest metadata/license parity), and `test-consumers.sh` (exercises 5 fresh
+  downstream consumers plus the `README.md` Quick start snippets, writing clean current-version
+  artifacts `.tgz`, `.whl`, and `SHA256SUMS` to `build/packages/`).
 
 Use the Lean version pinned in `lean-toolchain` and keep the library free of external Lake
 dependencies. Keep the helpers that accept a zero divisor (`splitNat`, `splitInt`,
@@ -28,13 +35,15 @@ lemmas `private`, so that callers only reach them through `Money.split`, `Money.
 
 Run `nix develop -c make check` and `nix build` before committing.
 
-- `make check`: `treefmt --ci`, `lake build --wfail`, leankeel, `lake test` and the shared Lean parity suite.
-- leankeel checks the library, tests, `ParityMain.lean`, and `DiffMain.lean` under the six deny rules in
-  `leankeel.toml` (`hasSorry`, `customAxiom`, `nonStandardAxiom`, `unsafeDecl`, `externDecl`,
+- `make check`: `treefmt --ci`, `scripts/check-metadata.sh`, `lake build --wfail`, leankeel,
+  `lake test`, and the shared Lean parity suite.
+- leankeel checks the library, tests, `ParityMain.lean`, and `DiffMain.lean` under the six deny rules
+  in `leankeel.toml` (`hasSorry`, `customAxiom`, `nonStandardAxiom`, `unsafeDecl`, `externDecl`,
   `implementedBy`).
 - `lake test` builds `Tests`, which fails the build when a case, a type-error check or an axiom
   check fails, then runs the runtime cases.
-- `nix build` runs `lake build --wfail` and `lake test`; `nix run` runs the test driver.
+- `nix build` builds `Leancent`, `leancent_test`, and `leancent_parity`, then runs `lake test` and
+  `leancent_parity bindings/parity-cases.json`; `nix run` runs the test driver.
 - `nix flake check` checks formatting with nixfmt.
 - `make test-parity-lean`: builds `leancent_parity` (`ParityMain.lean`) and evaluates all 56
   shared JSON cases in `bindings/parity-cases.json` directly against `Leancent.Bindings`
@@ -57,16 +66,19 @@ Run `nix develop -c make check` and `nix build` before committing.
     `bindings/parity-cases.json` as the fixed reference suite.
   - `make check-generate`: runs `leanfran generate` and fails on either modified or untracked files
     under the generated directories. Do not hand-edit generated files.
-  - `make test-consumers`: runs `scripts/test-consumers.sh` to build local packages and verify fresh
-    external consumers for Lean (Lake path dependency), TypeScript (npm tarball + `tsc`), Python
-    (wheel), Rust (Cargo path dependency), and Go (local module `replace`).
+  - `make test-consumers`: runs `scripts/test-consumers.sh` to build local packages, recreate
+    `build/packages/` (`leancent-<version>.tgz`, `leancent-<version>-py3-none-any.whl`,
+    `SHA256SUMS`), and verify fresh external consumers plus the `README.md` Quick start snippets
+    for Lean (Lake path dependency), TypeScript (npm tarball + `tsc`), Python (wheel), Rust (Cargo
+    path dependency), and Go (local module `replace`).
   - The TypeScript package keeps `fast-check` in `dependencies`: the `leanfran/runtime` type
     declarations import its types, so the consumer's `tsc` with `skipLibCheck: false` fails
     without it, although running the code never loads it.
-- GitHub Actions (`.github/workflows/ci.yml`) runs on `master` pushes and pull requests with two
+- GitHub Actions (`.github/workflows/ci.yml`) runs on `master` pushes and pull requests with three
   jobs: `check` (`nix develop --command make check` (including Lean parity),
-  `nix build`) and `bindings` (`nix develop .#bindings --command make check-generate`,
-  `make test-bindings`, `make test-diff`, `make test-consumers`), reusing the pinned actions in
+  `nix build`), `audit` (`nix develop --command make audit`), and `bindings`
+  (`nix develop .#bindings --command make check-generate`, `make test-bindings`,
+  `make test-diff`, `make test-consumers`), reusing the pinned actions in
   `.github/workflows/actions.lock`.
 
 ## Release

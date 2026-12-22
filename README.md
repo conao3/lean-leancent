@@ -177,16 +177,16 @@ See [AGENTS.md](AGENTS.md) for the complete theorem inventory and `leanassay` mu
 ## Development
 
 ```sh
-nix develop -c make check                        # format, lake build --wfail, leankeel, lake test, Lean parity
+nix develop -c make check                        # format, metadata/toolchain, lake build --wfail, leankeel, lake test, Lean parity
 nix develop -c make audit                        # leanassay mutation audit (audit/ package)
-nix build                                        # build and test the Lean package in Nix
+nix build                                        # build and run lake test + Lean parity in Nix
 nix develop .#bindings -c make check-generate    # regenerate and check zero drift in bindings/*/generated
 nix develop .#bindings -c make test-bindings     # TS typecheck (skipLibCheck: false) + 4-language parity & examples
 nix develop .#bindings -c make test-diff         # seeded random differential suite across all 4 languages
-nix develop .#bindings -c make test-consumers    # build packages and verify 5 fresh downstream consumers
+nix develop .#bindings -c make test-consumers    # build packages and verify 5 fresh downstream consumers + Quick start snippets
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `make check`, `nix build`, `make check-generate`, `make test-bindings`, `make test-diff`, and `make test-consumers` on `master` pushes and pull requests. Releases are dispatched from `master` with `gh workflow run release.yml --repo conao3/lean-leancent --ref master -f version_bump=patch`.
+GitHub Actions (`.github/workflows/ci.yml`) runs three jobs (`check`, `audit`, and `bindings`) on `master` pushes and pull requests. Releases are dispatched from `master` with `gh workflow run release.yml --repo conao3/lean-leancent --ref master -f version_bump=patch`, which runs the full test and consumer suite before pushing `v<version>` and `bindings/go/v<version>`.
 
 ## License
 

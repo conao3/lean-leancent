@@ -1,4 +1,10 @@
-import { allocate, format, mkRate, percent, usd } from "../src/index.ts"
+import { allocate, format, mkRate, percent, split, usd } from "../src/index.ts"
+
+const parts = split(usd(10000n), 3n)
+if (parts === null) {
+  throw new Error("unexpected null split")
+}
+console.log("split $100.00 three ways:", parts.map(format))
 
 const tenCents = usd(10n)
 const weights = [1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 91n]

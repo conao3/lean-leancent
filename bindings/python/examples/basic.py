@@ -1,5 +1,9 @@
 import leancent
 
+parts = leancent.split(leancent.usd(10000), 3)
+assert parts is not None
+print("split $100.00 three ways:", [leancent.format_money(p) for p in parts])
+
 ten_cents = leancent.usd(10)
 weights = [1, 1, 1, 1, 1, 1, 1, 1, 1, 91]
 shares = leancent.allocate(ten_cents, weights)
