@@ -3,11 +3,11 @@ name = "leancent"
 version = "0.2.1"
 edition = "2021"
 license = "Apache-2.0"
-description = "Type-safe money and allocation generated from Lean 4"
+description = "Type-safe money arithmetic, rounding, and allocation verified in Lean 4"
 repository = "https://github.com/conao3/lean-leancent"
 readme = "README.md"
 homepage = "https://sample.conao3.com/leancent/"
-include = ["src/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE"]
 
 [dependencies]
 leanfran = "0.20.0"

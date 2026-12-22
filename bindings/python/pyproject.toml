@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "leancent"
 version = "0.2.1"
-description = "Type-safe money with proven split totals (leanfran Python bindings)"
+description = "Type-safe money arithmetic, rounding, and allocation verified in Lean 4"
 license = "Apache-2.0"
 readme = "README.md"
 license-files = ["LICENSE"]

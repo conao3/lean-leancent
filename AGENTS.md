@@ -166,3 +166,14 @@ A separate Lake package in `audit/` runs [leanassay](https://github.com/conao3/l
 - Three proved theorems (`Money.split_nonneg`, `Money.length_allocate`, `Money.allocate_nonneg`)
   are omitted from the `using` lists because they hold structurally for every generated body edit
   and would trigger leanassay's zero-kill warning under `--wfail`.
+- Representative defects caught specifically by the tie, order, and quota theorems:
+  - Swapping the tie rule in `Money.divRound` (`≤ ↦ <` in `halfUp`, or swapping `halfUp` and
+    `halfEven`) still satisfies `divRound_neg`, `divRound_exact`, and `divRound_error`, and is
+    killed by `divRound_halfUp_tie` / `divRound_halfEven_tie`.
+  - Swapping the `++` operands in `Money.split` (placing remainder units last instead of first)
+    still satisfies `total_split`, `length_split`, `split_neg`, and `split_fair`, and is killed by
+    `split_eq_replicate_append`.
+  - Mutating remaining-weight subtraction in `Money.allocate` (`- ↦ +` or operand swap) or using a
+    sequential-remainder loop that gives `[1, ..., 1]` on `usd 10` with weights `[1, ..., 1, 91]`
+    still preserves total and length, and is ruled out by `allocate_quota` and
+    `total_take_allocate`.

@@ -9,7 +9,7 @@ Rounding is defined on the magnitude and the sign is reapplied, so every
 mode is symmetric around zero:
 
 * `halfUp`   : ties go away from zero (`2.5 → 3`, `-2.5 → -3`).
-* `halfEven` : ties go to the even neighbour (`2.5 → 2`, `3.5 → 4`,
+* `halfEven` : ties go to the even neighbor (`2.5 → 2`, `3.5 → 4`,
                `-2.5 → -2`).
 
 Non-ties round to the nearest integer in both modes.
@@ -184,7 +184,7 @@ theorem divRound_halfUp_tie (m : Money c) (d : Nat) (h : 0 < d)
   show RoundingMode.halfUp.roundInt m.amount d = _
   rw [roundInt_eq _ _ _ h, hr]
 
-/-- **Tie rule of `halfEven`**: an exact half rounds to the even neighbour. -/
+/-- **Tie rule of `halfEven`**: an exact half rounds to the even neighbor. -/
 theorem divRound_halfEven_tie (m : Money c) (d : Nat) (h : 0 < d)
     (ht : 2 * (m.amount.natAbs % d) = d) :
     (m.divRound d .halfEven h).amount = m.amount.sign *
