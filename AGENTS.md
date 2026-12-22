@@ -78,7 +78,7 @@ Run `nix develop -c make check` and `nix build` before committing.
   jobs: `check` (`nix develop --command make check` (including Lean parity),
   `nix build`), `audit` (`nix develop --command make audit`), and `bindings`
   (`nix develop .#bindings --command make check-generate`, `make test-bindings`,
-  `make test-diff`, `make test-consumers`), reusing the pinned actions in
+  `make test-diff` (fixed and run-number seeds), `make test-consumers`), reusing the pinned actions in
   `.github/workflows/actions.lock`.
 
 ## Release

@@ -37,8 +37,8 @@ Before (float / intermediate rounding):
   round(100.00 / 31, 2) * 17    -> 54.91                  ($0.07 daily-rounding drift)
 
 After (leancent minor-unit integers):
-  split(usd(10000), 3)          -> ['USD 33.34', 'USD 33.33', 'USD 33.33']  (sum USD 100.00)
-  mulDiv(usd(10000), 17, 31)    -> 'USD 54.84'                              (rounded once)
+  split(usd(10000), 3)                     -> ['USD 33.34', 'USD 33.33', 'USD 33.33']  (sum USD 100.00)
+  mulDiv(usd(10000), 17, 31, halfEven)     -> 'USD 54.84'                              (rounded once)
 ```
 
 `leancent` represents money as arbitrary-precision signed minor-unit integers (`USD` cents, `JPY` yen) indexed by currency in Lean 4 (`v4.35.0`, zero external Lake dependencies) and compiles `Leancent.Bindings` via [leanfran](https://github.com/conao3/lean-leanfran) to TypeScript, Python, Rust, and Go.
@@ -181,9 +181,9 @@ nix develop -c make check                        # format, metadata/toolchain, l
 nix develop -c make audit                        # leanassay mutation audit (audit/ package)
 nix build                                        # build and run lake test + Lean parity in Nix
 nix develop .#bindings -c make check-generate    # regenerate and check zero drift in bindings/*/generated
-nix develop .#bindings -c make test-bindings     # TS typecheck (skipLibCheck: false) + 4-language parity & examples
+nix develop .#bindings -c make test-bindings     # TS typecheck + 4-language parity & examples
 nix develop .#bindings -c make test-diff         # seeded random differential suite across all 4 languages
-nix develop .#bindings -c make test-consumers    # build packages and verify 5 fresh downstream consumers + Quick start snippets
+nix develop .#bindings -c make test-consumers    # build packages and verify 5 fresh downstream consumers (TS skipLibCheck: false) + Quick start snippets
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) runs three jobs (`check`, `audit`, and `bindings`) on `master` pushes and pull requests. Releases are dispatched from `master` with `gh workflow run release.yml --repo conao3/lean-leancent --ref master -f version_bump=patch`, which runs the full test and consumer suite before pushing `v<version>` and `bindings/go/v<version>`.
