@@ -225,7 +225,7 @@ function Shares({
                       data-extra
                       className="mr-2 rounded bg-good-bg px-1.5 py-0.5 text-sm font-medium text-good"
                     >
-                      {t.extra}
+                      {share.amount < 0n ? "-1" : "+1"}
                     </span>
                   )}
                   {show(share.amount)}

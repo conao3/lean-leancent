@@ -204,6 +204,13 @@ try {
     await preset(3, "even")
     assert.equal(await shares(), lang === "en" ? "-334,-333,-333" : "-334,-333,-333")
 
+    assert.equal(
+      await evaluate(
+        "[...document.querySelectorAll('[data-extra]')].map((el) => el.textContent).join()",
+      ),
+      "-1",
+    )
+
     assert.equal(await attribute("sum"), "null")
     await choose("fieldset:nth-of-type(2) [data-currency]", "USD")
     assert.equal(await attribute("sum"), "20000")
