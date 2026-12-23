@@ -1,0 +1,26 @@
+# Money Allocation Calculator
+
+> Split an amount of money evenly, by weight, or by days in the browser. The shares always add up to the total, and the page shows which shares got the leftover cents.
+
+Use it to split a bill, rent, an invoice or a refund, or to check the rounding of an allocation. It supports US dollars and Japanese yen without exchange rates. The page runs TypeScript generated from leancent, a money library whose allocation rules are written and proved in Lean 4. Amounts are not uploaded. There is no HTTP API. For code, use the package.
+
+`npm install leancent`, then `allocate(usd(10000n), [50n, 30n, 20n])` returns the shares, `split(usd(10000n), 3n)` splits evenly, and `mulDiv(usd(10000n), 17n, 31n, "halfEven")` prorates. Python, Rust, and Go packages use the same rules.
+
+## Rules
+
+- An even split rounds down and gives one leftover cent each to the first shares: 100.00 for 3 people is 33.34, 33.33, 33.33.
+- A weighted split rounds each running total up to a cent and takes the differences: 0.02 by 2, 1, 1 is 0.01, 0.01, 0.00. Every share stays less than one cent from its exact value.
+- Proration multiplies first and rounds once: 100.00 for 17 of 31 days is 54.84.
+- A negative amount gives the same shares with the sign changed.
+
+## Pages
+
+- [Money Allocation Calculator](https://s.conao3.com/tools/money-split/): English
+- [金額の按分計算シミュレータ](https://s.conao3.com/tools/money-split/ja/): Japanese
+
+## Background
+
+- [Fixing Money Allocation & Rounding in Lean 4 with leancent](https://s.conao3.com/blog/2026/69019d)
+- [日本語の解説記事](https://s.conao3.com/blog/2026/78d188)
+- [Source code and proofs](https://github.com/conao3/lean-leancent)
+- [Sitemap](https://s.conao3.com/tools/money-split/sitemap.xml)

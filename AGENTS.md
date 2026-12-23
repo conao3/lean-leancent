@@ -25,6 +25,11 @@
   downstream consumers plus the `README.md` Quick start snippets, writing clean current-version
   artifacts `.tgz`, `.whl`, and `SHA256SUMS` to `build/packages/`).
 
+- `site/`: the public calculator for `https://s.conao3.com/tools/money-split/`, which runs
+  `bindings/typescript/src`. See [its README](site/README.md). Run
+  `nix develop -c make site-check site-browser-test` after changing it or regenerating the bindings.
+  Do not use U+00B7, U+30FB, or U+2014 in its text.
+
 Use the Lean version pinned in `lean-toolchain` and keep the library free of external Lake
 dependencies. Keep the helpers that accept a zero divisor (`splitNat`, `splitInt`,
 `RoundingMode.roundNat`, `RoundingMode.roundInt`, `allocGo`, `allocNat`, `allocInt`) and their
@@ -74,11 +79,12 @@ Run `nix develop -c make check` and `nix build` before committing.
   - The TypeScript package keeps `fast-check` in `dependencies`: the `leanfran/runtime` type
     declarations import its types, so the consumer's `tsc` with `skipLibCheck: false` fails
     without it, although running the code never loads it.
-- GitHub Actions (`.github/workflows/ci.yml`) runs on `master` pushes and pull requests with three
+- GitHub Actions (`.github/workflows/ci.yml`) runs on `master` pushes and pull requests with four
   jobs: `check` (`nix develop --command make check` (including Lean parity),
   `nix build`), `audit` (`nix develop --command make audit`), and `bindings`
   (`nix develop .#bindings --command make check-generate`, `make test-bindings`,
-  `make test-diff` (fixed and run-number seeds), `make test-consumers`), reusing the pinned actions in
+  `make test-diff` (fixed and run-number seeds), `make test-consumers`), and `site`
+  (`make site-check site-browser-test`), reusing the pinned actions in
   `.github/workflows/actions.lock`.
 
 ## Release

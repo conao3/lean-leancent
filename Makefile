@@ -10,7 +10,7 @@ GENERATED_DIRS := \
 	bindings/rust/src/generated \
 	bindings/go/generated
 
-.PHONY: build test test-parity-lean format format-check check-metadata keel check audit generate check-generate bootstrap-bindings test-bindings diff-cases test-diff test-consumers
+.PHONY: build test test-parity-lean format format-check check-metadata keel check audit generate check-generate bootstrap-bindings test-bindings diff-cases test-diff test-consumers site-check site-browser-test
 
 build:
 	lake build --wfail Leancent Tests leancent_test leancent_diffgen
@@ -72,3 +72,10 @@ test-diff: diff-cases bootstrap-bindings
 
 test-consumers: bootstrap-bindings
 	LEANCENT_DIST=build/packages bash scripts/test-consumers.sh
+
+# The page in site/. It runs bindings/typescript/src, so check it after `make generate`.
+site-check:
+	cd site && pnpm install --frozen-lockfile && pnpm run check && pnpm run build
+
+site-browser-test:
+	node site/scripts/test-browser.mjs

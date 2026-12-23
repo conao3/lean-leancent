@@ -86,9 +86,15 @@
             packages = [
               pkgs.lean4
               pkgs.gnumake
+              pkgs.nodejs_24
+              pkgs.pnpm
               leankeel
               config.treefmt.build.wrapper
             ];
+            # The type-aware linter of site/ ships a static build that also runs on NixOS.
+            shellHook = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+              export TSRS_BINARY="$(git rev-parse --show-toplevel)/site/node_modules/.pnpm/node_modules/@tsrs/linux-x64-musl/tsrs"
+            '';
           };
 
           devShells.bindings = pkgs.mkShell {
