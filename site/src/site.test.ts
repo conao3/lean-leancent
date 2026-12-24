@@ -127,6 +127,7 @@ describe("routes", () => {
   })
 
   it("has a distinct title and description per language", () => {
+    for (const lang of LANGS) expect(COPY[lang].description.length).toBeLessThanOrEqual(160)
     for (const key of ["title", "description", "heading"] as const) {
       expect(new Set(LANGS.map((lang) => COPY[lang][key])).size).toBe(LANGS.length)
     }

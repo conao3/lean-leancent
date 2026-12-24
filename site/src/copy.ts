@@ -14,7 +14,7 @@ export type Preset = { label: string; currency: Currency; amount: string } & (
 const en = {
   title: "Money Allocation Calculator: Split to the Penny | leancent",
   description:
-    "Split an amount evenly, by weight, or by days. The shares always add up to the total, and you can see who gets the extra penny and why. Free, runs in your browser.",
+    "Split an amount evenly, by weight, or by days. The shares always add up to the total, and you can see who gets the extra penny. Free, runs in your browser.",
   heading: "Money Allocation Calculator",
   lead: "Split an amount evenly, by weight, or by days. The shares always add up to the total, down to the last cent.",
   langNav: "Language",
@@ -45,7 +45,7 @@ const en = {
       weights: ["2", "1", "1"],
     },
     {
-      label: "Refund of $10 for 3",
+      label: "$10 refund for 3 people",
       currency: "USD",
       amount: "-10.00",
       mode: "even",
@@ -121,20 +121,20 @@ const en = {
     },
     {
       heading: "Weighted split",
-      text: "The calculator adds up the exact shares in order and rounds each running total up to a cent. A share is the difference between two running totals. Every share stays less than one cent away from its exact value, and a weight of 0 gets nothing.",
+      text: "The calculator adds up the exact shares in order and rounds each running total up to a whole cent. A share is the difference between one running total and the next. Every share stays less than one cent away from its exact value, and a weight of 0 gets nothing.",
     },
     {
       heading: "Proration",
-      text: "The amount is multiplied by the days used and divided by the days in the period, and rounded once at the end. Rounding a daily rate first adds a small error for every day.",
+      text: "The amount is multiplied by the days used, divided by the days in the period, and rounded once at the end. Rounding a daily rate first adds a small error for every day.",
     },
     {
       heading: "Refunds",
-      text: "A negative amount is split exactly like the positive one, with the sign changed. The refund of each share cancels its charge line by line.",
+      text: "A negative amount is split exactly like the positive one, with the sign changed, so each line of a refund cancels the matching line of the charge.",
     },
   ],
   compareHeading: "Why the usual shortcut goes wrong",
   compareLead:
-    "A common method rounds every share down and hands the leftover cents to the first shares. The total is right, but a single share can be a full cent off.",
+    "For a weighted split, a common method rounds every share down and hands the leftover cents to the first shares. The total is right, but a single share can be a full cent off.",
   compareColumns: {
     input: "Split",
     exact: "Exact shares",
@@ -146,7 +146,7 @@ const en = {
     { input: "5¢ by 0, 1, 1", exact: "0, 2.5, 2.5", shortcut: "1, 2, 2", here: "0, 3, 2" },
   ],
   compareNote:
-    "In the first row, the shortcut gives everything to the share that should get half. In the second, a share with weight 0 gets a cent. The order of the weights matters for the result: the same weights in another order can move a leftover cent to a different share.",
+    "In the first row, the shortcut gives everything to the share that should get half. In the second, a share with weight 0 gets a cent. The result also depends on the order of the weights: the same weights in another order can move a leftover cent to a different share.",
   safetyHeading: "Amounts in different currencies are not added",
   safetyLead:
     "A plain number does not know its currency, so $100 plus ¥100 can become 200 without an error. leancent keeps the currency with the amount and returns null instead of a wrong sum.",
@@ -166,13 +166,13 @@ const en = {
     blog: "Blog (Conao3 Notes)",
     portfolio: "Portfolio",
     portfolioHref: "https://s.conao3.com/en/portfolio/",
-    tools: "Other tools",
+    tools: "Public tools",
     contributions: "OSS contributions",
     contributionsHref: "https://s.conao3.com/en/contributions/",
     article: "Fixing Money Allocation & Rounding in Lean 4 with leancent",
     articleHref: "https://s.conao3.com/blog/2026/69019d",
     articleSummary:
-      "How five money libraries split the same amounts, and how one rule runs in four languages.",
+      "How five money libraries split the same amounts, and how one set of rules runs in four languages.",
     other: "日本語の解説記事",
     otherHref: "https://s.conao3.com/blog/2026/78d188",
     otherLang: "ja" as Lang,
@@ -183,9 +183,9 @@ const en = {
 export type Copy = typeof en
 
 const ja: Copy = {
-  title: "金額の按分計算シミュレータ: 端数が合う割り勘と日割り | leancent",
+  title: "金額の按分計算シミュレータ: 端数まで合う割り勘と日割り | leancent",
   description:
-    "金額を人数、比率、日数で按分し、端数を 1 円単位で割り振ります。内訳の合計は必ず元の金額と一致し、どこに端数が付いたかを表で確認できます。登録不要でブラウザ内で計算します。",
+    "金額を人数、比率、日数で按分し、端数を 1 円単位で割り振ります。内訳の合計は必ず元の金額と一致し、どこに端数が付いたかを表で確認できます。登録は不要で、計算はブラウザ内で行います。",
   heading: "金額の按分計算シミュレータ",
   lead: "金額を人数、比率、日数で按分します。端数を割り振ったあとの合計は、必ず元の金額と一致します。",
   langNav: "言語",
@@ -245,7 +245,7 @@ const ja: Copy = {
   errors: {
     empty: "数値を入力してください。",
     format: "1234 のような数値を入力してください。",
-    decimals: "この通貨で使えない小数点以下の桁があります。",
+    decimals: "この通貨で使える小数点以下の桁数を超えています。",
     size: "30 桁以内で入力してください。",
     range: "入力できる範囲を超えています。",
     zero: "1 つ以上の比率を 0 より大きくしてください。",
@@ -253,7 +253,7 @@ const ja: Copy = {
   peopleRange: (max) => `1 から ${max} までの整数を入力してください。`,
   daysRange: "日数を整数で入力してください。期間は 1 日以上にしてください。",
   result: "計算結果",
-  fix: "上の入力欄を直すと結果を表示します。",
+  fix: "上の入力内容を修正すると、結果が表示されます。",
   columns: { share: "内訳", amount: "金額", exact: "端数処理前", alone: "個別に四捨五入" },
   extraNote: (unit) => `印の付いた行には、余った端数の 1 ${unit}が含まれます。`,
   units: { USD: "セント", JPY: "円" },
@@ -268,7 +268,7 @@ const ja: Copy = {
   used: (days, period) => `${period} 日中 ${days} 日分`,
   rest: "残りの日数分",
   rateFirst: (rate, days, total) =>
-    `日額を先に ${rate} に丸めて ${days} 日分を掛けると ${total} になります。`,
+    `日額を先に ${rate} に丸めてから ${days} 日分を計算すると ${total} になります。`,
   rateOff: (difference) => `差額は ${difference} です。`,
   rateSame: "この金額では差は出ません。",
   code: "同じ計算を TypeScript で書く場合",
@@ -289,12 +289,12 @@ const ja: Copy = {
     },
     {
       heading: "返金",
-      text: "マイナスの金額は、プラスの金額と同じ分け方で符号だけを変えます。請求時の内訳と返金の内訳が行ごとに打ち消し合います。",
+      text: "マイナスの金額は、プラスの金額と同じ分け方で符号だけを変えます。請求と返金の内訳は、行ごとに打ち消し合います。",
     },
   ],
   compareHeading: "切り捨てて先頭に足す方法で起きるずれ",
   compareLead:
-    "各行を切り捨て、余りを先頭から 1 円ずつ足す方法がよく使われます。合計は合いますが、1 行の金額が 1 円ずれることがあります。",
+    "比率での按分には、各行を切り捨て、余りを先頭から 1 円ずつ足す方法がよく使われます。合計は合いますが、1 行の金額が 1 円ずれることがあります。",
   compareColumns: {
     input: "按分",
     exact: "端数処理前",
@@ -306,8 +306,8 @@ const ja: Copy = {
     { input: "5 円を 0:1:1", exact: "0、2.5、2.5", shortcut: "1、2、2", here: "0、3、2" },
   ],
   compareNote:
-    "1 行目では、半分を受け取る人に全額が渡ります。2 行目では、比率 0 の人に 1 円が付きます。比率で按分した結果は並び順にも左右されます。同じ比率でも順番を変えると、端数の付く行が変わることがあります。",
-  safetyHeading: "通貨の違う金額は足さない",
+    "1 つ目の例では、半額を受け取るはずの行に全額が付きます。2 つ目の例では、比率 0 の行に 1 円が付きます。比率で按分した結果は並び順によっても変わります。同じ比率でも順番を入れ替えると、端数の付く行が変わることがあります。",
+  safetyHeading: "通貨の違う金額は合計しません",
   safetyLead:
     "数値だけで計算すると、100 ドルと 100 円を足した 200 がエラーなしで返ります。leancent は金額と通貨を組で扱い、通貨が違う場合は合計の代わりに null を返します。",
   first: "1 つ目の金額",
@@ -318,7 +318,7 @@ const ja: Copy = {
   limits: [
     "対応する通貨は日本円と米ドルで、為替換算はしません。",
     "税金、社会保険料、給与など、法令や契約で端数処理の方法が決まっている場合は、その方法に従ってください。",
-    "按分の規則は Lean 4 で書かれており、合計が元の金額と一致することと、各行の差が 1 円未満に収まることを証明しています。このページは、そこから生成した TypeScript を実行しています。入力の読み取りと結果の表示は証明の対象外です。",
+    "按分の規則は Lean 4 で書いており、合計が元の金額と一致することと、各行の差が 1 円未満に収まることを証明しています。このページは、そこから生成した TypeScript を実行しています。入力の読み取りと結果の表示は証明の対象外です。",
   ],
   footer: {
     bio: "バックエンドと Web 開発を中心に、OSS や開発ツールを制作しています。",
