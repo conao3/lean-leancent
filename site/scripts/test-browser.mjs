@@ -201,6 +201,8 @@ try {
     assert.equal(await attribute("total"), lang === "en" ? "5484" : "5374")
     assert.equal(await attribute("alone"), lang === "en" ? "7" : "-2")
     await shot(`${lang}-days`)
+    await type("period", "100001")
+    await until("document.querySelector('main').innerText.includes('100000')")
     await preset(3, "even")
     assert.equal(await shares(), lang === "en" ? "-334,-333,-333" : "-334,-333,-333")
 
@@ -210,6 +212,13 @@ try {
       ),
       "-1",
     )
+
+    await evaluate(
+      "Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })",
+    )
+    const copyFailed = lang === "en" ? "Could not copy" : "コピーできませんでした"
+    await click("[data-copy]")
+    await until(`document.querySelector("[data-copy]").innerText.includes("${copyFailed}")`)
 
     assert.equal(await attribute("sum"), "null")
     await choose("fieldset:nth-of-type(2) [data-currency]", "USD")

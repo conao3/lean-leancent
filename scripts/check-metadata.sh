@@ -24,6 +24,13 @@ if [[ "$actual_lean_out" != *"version $expected_lean_ver"* ]]; then
   fail "active lean --version ('$actual_lean_out') does not match lean-toolchain ('v$expected_lean_ver')"
 fi
 
+readme_versions="$(grep -oE 'v4\.[0-9]+\.[0-9]+|Lean-v[0-9]+\.[0-9]+\.[0-9]+' README.md | sed 's/^Lean-//' | sort -u)"
+[[ -n "$readme_versions" ]] || fail "README.md does not mention the Lean version"
+while IFS= read -r version; do
+  [[ "$version" == "v$expected_lean_ver" ]] || \
+    fail "README.md mentions Lean $version, but lean-toolchain has v$expected_lean_ver"
+done <<< "$readme_versions"
+
 toml_field() {
   local file="$1" key="$2"
   sed -n -E "s/^${key}[[:space:]]*=[[:space:]]*\"([^\"]*)\"[[:space:]]*$/\1/p" "$file" | head -n 1
@@ -32,6 +39,11 @@ toml_field() {
 json_field() {
   local file="$1" key="$2"
   sed -n -E "s/^[[:space:]]*\"${key}\"[[:space:]]*:[[:space:]]*\"([^\"]*)\",?[[:space:]]*$/\1/p" "$file" | head -n 1
+}
+
+# Version of the leancent entry in a uv or Cargo lockfile.
+lock_version() {
+  sed -n -E '/^name = "leancent"$/{n;s/^version = "([^"]*)"$/\1/p;}' "$1"
 }
 
 lake_ver="$(toml_field lakefile.toml version)"
@@ -63,6 +75,22 @@ check_eq version "$lake_ver" bindings/rust/Cargo.toml "$(toml_field bindings/rus
 check_eq description "$lake_desc" bindings/rust/Cargo.toml "$(toml_field bindings/rust/Cargo.toml description)"
 check_eq homepage "$lake_home" bindings/rust/Cargo.toml "$(toml_field bindings/rust/Cargo.toml homepage)"
 check_eq license "$lake_lic" bindings/rust/Cargo.toml "$(toml_field bindings/rust/Cargo.toml license)"
+
+check_eq version "$lake_ver" bindings/typescript/package-lock.json "$(json_field bindings/typescript/package-lock.json version)"
+check_eq version "$lake_ver" bindings/python/uv.lock "$(lock_version bindings/python/uv.lock)"
+check_eq version "$lake_ver" bindings/rust/Cargo.lock "$(lock_version bindings/rust/Cargo.lock)"
+
+# The generated code and every host runtime must use one leanfran release.
+leanfran_ver="$(json_field bindings/typescript/package.json leanfran)"
+[[ -n "$leanfran_ver" ]] || fail "missing leanfran version in bindings/typescript/package.json"
+check_leanfran() {
+  [[ "$2" == "$leanfran_ver" ]] || \
+    fail "leanfran version mismatch in $1: got '$2', expected '$leanfran_ver' (from bindings/typescript/package.json)"
+}
+check_leanfran bindings/python/pyproject.toml "$(sed -n -E 's/.*"leanfran==([^"]*)".*/\1/p' bindings/python/pyproject.toml)"
+check_leanfran bindings/rust/Cargo.toml "$(toml_field bindings/rust/Cargo.toml leanfran)"
+check_leanfran bindings/go/go.mod "$(sed -n -E 's/^require github\.com\/conao3\/leanfran-go v(.*)$/\1/p' bindings/go/go.mod)"
+check_leanfran site/package.json "$(json_field site/package.json leanfran)"
 
 grep -Fq "rev = \"v$lake_ver\"" README.md || \
   fail "README.md is missing 'rev = \"v$lake_ver\"' matching lakefile.toml version"

@@ -16,6 +16,7 @@ import { MODES, type Copy, type Mode, type Preset } from "./copy.ts"
 import {
   formatAmount,
   formatExact,
+  MAX_DAYS,
   MAX_PARTS,
   parseAmount,
   parseCount,
@@ -145,7 +146,9 @@ function CopyTable({ t, text }: { t: Copy; text: string }) {
       data-copy
       className={button}
       onPress={() => {
-        navigator.clipboard.writeText(text).then(
+        // The async function also turns a missing clipboard API into a rejection.
+        const write = async () => navigator.clipboard.writeText(text)
+        write().then(
           () => setDone({ text, ok: true }),
           () => setDone({ text, ok: false }),
         )
@@ -323,11 +326,11 @@ export function Calculator({ t }: { t: Copy }) {
   const { mode, currency } = form
   const amount = parseAmount(form.amount, currency)
   const people = parseCount(form.people, MAX_PARTS)
-  const days = parseCount(form.days, 100_000, 0)
-  const period = parseCount(form.period, 100_000)
+  const days = parseCount(form.days, MAX_DAYS, 0)
+  const period = parseCount(form.period, MAX_DAYS)
   const weights = parseWeights(form.rows.map((row) => row.weight))
   const amountError = "error" in amount ? message(amount.error) : undefined
-  const daysError = (parsed: typeof days) => ("error" in parsed ? t.daysRange : undefined)
+  const daysError = (parsed: typeof days) => ("error" in parsed ? t.daysRange(MAX_DAYS) : undefined)
   const rowName = (row: Row, i: number) =>
     row.name.trim() === "" ? t.person(i + 1) : row.name.trim()
 

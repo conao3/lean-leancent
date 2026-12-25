@@ -48,6 +48,24 @@ describe("input", () => {
     expect(parseCount("51", 50)).toEqual({ error: "range" })
   })
 
+  it("rejects commas that do not group thousands", () => {
+    expect(parseAmount("-1,234,567.89", "USD")).toEqual({ value: -123456789n })
+    for (const text of ["1,5", "12,34", "1234,567", ",100", "100,", "1,234,56", "1.234,567", ","])
+      expect(parseAmount(text, "USD"), text).toEqual({ error: "format" })
+    expect(parseCount("1,2", 50)).toEqual({ error: "format" })
+    expect(parseWeights(["33,3", "1,000"]).errors).toEqual(["format", null])
+  })
+
+  it("rejects the symbol of the other currency", () => {
+    for (const text of ["¥100", "￥100", "100円"]) {
+      expect(parseAmount(text, "USD"), text).toEqual({ error: "currency" })
+      expect(parseAmount(text, "JPY"), text).toEqual({ value: 100n })
+    }
+    expect(parseAmount("$100", "JPY")).toEqual({ error: "currency" })
+    expect(parseAmount("$100", "USD")).toEqual({ value: 10000n })
+    expect(parseWeights(["$500", "¥500"]).weights).toEqual([500n, 500n])
+  })
+
   it("scales decimal weights to whole numbers", () => {
     expect(parseWeights(["33.3", "66.70", "0"]).weights).toEqual([3330n, 6670n, 0n])
     expect(parseWeights(["1", "-1"]).errors).toEqual([null, "range"])

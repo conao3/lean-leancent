@@ -10,7 +10,7 @@ GENERATED_DIRS := \
 	bindings/rust/src/generated \
 	bindings/go/generated
 
-.PHONY: build test test-parity-lean format format-check check-metadata keel check audit generate check-generate bootstrap-bindings test-bindings diff-cases test-diff test-consumers site-check site-browser-test
+.PHONY: build test test-parity-lean test-tools format format-check check-metadata keel check audit generate check-generate bootstrap-bindings test-bindings diff-cases test-diff test-consumers site-check site-browser-test
 
 build:
 	lake build --wfail Leancent Tests leancent_test leancent_diffgen
@@ -21,6 +21,9 @@ test: build
 test-parity-lean: build
 	lake build --wfail leancent_parity
 	lake exe leancent_parity bindings/parity-cases.json
+
+test-tools: test-parity-lean
+	bash scripts/test-tools.sh
 
 format:
 	treefmt
@@ -34,7 +37,7 @@ check-metadata:
 keel: build
 	leankeel --output text source check-source --config leankeel.toml --paths $(LEAN_SOURCES)
 
-check: format-check check-metadata build keel test test-parity-lean
+check: format-check check-metadata build keel test test-parity-lean test-tools
 
 audit:
 	lake -d audit build --wfail

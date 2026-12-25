@@ -286,8 +286,15 @@ private def runFixture (root : Json) : Except String Nat := do
   pure totalRan
 
 def main (args : List String) : IO UInt32 := do
+  if args.length > 1 then
+    IO.eprintln "usage: leancent_parity [CASES.json]"
+    return 2
   let path := args.headD "bindings/parity-cases.json"
-  let content ← IO.FS.readFile path
+  let content ←
+    try IO.FS.readFile path
+    catch e =>
+      IO.eprintln s!"FAIL: cannot read {path}: {e}"
+      return 1
   match Json.parse content >>= runFixture with
   | .ok count =>
     IO.println s!"{count}/{count} shared parity fixture cases passed in Lean (Leancent.Bindings)"

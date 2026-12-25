@@ -19,12 +19,16 @@
   parity tests (`bindings/parity-cases.json`), configured by `leanfran.toml`.
 - `DiffMain.lean`: `leancent_diffgen`, which writes seeded random inputs and the
   `Leancent.Bindings` outputs for the differential runners under `bindings/` (`make test-diff`).
-- `scripts/`: `bump-version.sh` (updates `README.md`, `lakefile.toml`, and binding manifests/locks),
-  `check-metadata.sh` (verifies `lean --version`, `lean-toolchain`, `audit/lean-toolchain`, and
-  4-language manifest metadata/license parity), and `test-consumers.sh` (exercises 5 fresh
-  downstream consumers plus the `README.md` Quick start snippets, writing clean current-version
-  artifacts `.tgz`, `.whl`, and `SHA256SUMS` to `build/packages/`).
-
+- `scripts/`:
+  - `bump-version.sh` updates `README.md`, `lakefile.toml`, and binding manifests/locks.
+  - `check-metadata.sh` verifies `lean --version`, `lean-toolchain`, `audit/lean-toolchain`, the Lean
+    version in `README.md`, 4-language manifest metadata/license parity, lockfile versions, and one
+    leanfran version across the bindings and `site/`.
+  - `test-tools.sh` (`make test-tools`) checks that `check-metadata.sh`, `leancent_diffgen`, and
+    `leancent_parity` reject bad input.
+  - `test-consumers.sh` exercises 5 fresh downstream consumers plus the `README.md` Quick start
+    snippets, writing clean current-version artifacts `.tgz`, `.whl`, and `SHA256SUMS` to
+    `build/packages/`.
 - `site/`: the public calculator for `https://s.conao3.com/tools/money-split/`, which runs
   `bindings/typescript/src`. See [its README](site/README.md). Run
   `nix develop -c make site-check site-browser-test` after changing it or regenerating the bindings.
@@ -41,7 +45,7 @@ lemmas `private`, so that callers only reach them through `Money.split`, `Money.
 Run `nix develop -c make check` and `nix build` before committing.
 
 - `make check`: `treefmt --ci`, `scripts/check-metadata.sh`, `lake build --wfail`, leankeel,
-  `lake test`, and the shared Lean parity suite.
+  `lake test`, the shared Lean parity suite, and `scripts/test-tools.sh`.
 - leankeel checks the library, tests, `ParityMain.lean`, and `DiffMain.lean` under the six deny rules
   in `leankeel.toml` (`hasSorry`, `customAxiom`, `nonStandardAxiom`, `unsafeDecl`, `externDecl`,
   `implementedBy`).
@@ -84,8 +88,10 @@ Run `nix develop -c make check` and `nix build` before committing.
   `nix build`), `audit` (`nix develop --command make audit`), and `bindings`
   (`nix develop .#bindings --command make check-generate`, `make test-bindings`,
   `make test-diff` (fixed and run-number seeds), `make test-consumers`), and `site`
-  (`make site-check site-browser-test`), reusing the pinned actions in
-  `.github/workflows/actions.lock`.
+  (`make site-check site-browser-test`). A new push to a pull request cancels its earlier run.
+- The manual `.github/workflows/deploy.yml` runs the site checks with read-only access, then pushes
+  `master` to the `deploy` branch in a separate job. `.github/workflows/actions.lock` pins the
+  actions of every workflow.
 
 ## Release
 
@@ -111,7 +117,8 @@ Proved for every amount and every positive divisor:
 - `Money.split_neg`: splitting `-m` negates every part, zero included.
 - `Money.divRound_neg`: both rounding modes are symmetric around zero.
 - `Money.divRound_exact`: an exact multiple divides exactly in both modes.
-- `Money.split?_zero`, `Money.div?_zero`: the checked versions reject `0`.
+- `Money.split?_zero`, `Money.div?_zero`, `Money.split?_pos`, `Money.div?_pos`: the checked
+  versions reject `0` and match `Money.split` and `Money.divRound` on positive divisors.
 - `Money.split_fair`, `Money.split_nonneg`, `Money.split_eq_replicate_append`: parts differ by
   at most 1, keep the sign of a non-negative amount, and the remainder goes to the first parts.
 - `Money.divRound_error`: `2 * |result * d - m| ≤ d` in both modes (nearest value).

@@ -332,6 +332,8 @@ private structure Options where
 
 private def parseArgs : Options → List String → Except String Options
   | o, [] => .ok o
+  | _, ["--seed"] => .error "missing value for --seed"
+  | _, ["--per-op"] => .error "missing value for --per-op"
   | o, "--seed" :: v :: rest =>
     match v.toNat? with
     | some n => parseArgs { o with seed := some n } rest

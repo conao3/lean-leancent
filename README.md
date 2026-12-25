@@ -158,6 +158,8 @@ open Leancent
 
 `split m k h`, `allocate m ws h`, `divRound m d mode h`, and `mulDiv m num den mode h` require a proof `h` that the divisor, denominator, or weight sum is positive. Literal arguments discharge `h` automatically (`(usd 1).split 0` and `(usd 1).allocate []` fail at compile time); runtime inputs can use `split?`, `allocate?`, `div?`, and `mulDiv?`, which return `none` on zero or empty divisors.
 
+Amounts, part counts, and rate exponents have no upper limit. Before passing untrusted input, limit the part count of `split` (the result has that many items) and the exponent of a `Rate` (`percent` computes `10 ^ exponent`).
+
 ## Rounding
 
 Rounding operates on magnitude and reapplies the sign, making every mode symmetric around zero.
@@ -177,7 +179,7 @@ See [AGENTS.md](AGENTS.md) for the complete theorem inventory and `leanassay` mu
 ## Development
 
 ```sh
-nix develop -c make check                        # format, metadata/toolchain, lake build --wfail, leankeel, lake test, Lean parity
+nix develop -c make check                        # format, metadata/toolchain, lake build --wfail, leankeel, lake test, Lean parity, script checks
 nix develop -c make audit                        # leanassay mutation audit (audit/ package)
 nix build                                        # build and run lake test + Lean parity in Nix
 nix develop -c make site-check site-browser-test # check and build the calculator page in site/ (needs Chromium)

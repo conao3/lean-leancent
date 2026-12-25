@@ -1,3 +1,10 @@
+// Package leancent provides money arithmetic, rounding, and allocation generated from
+// definitions proved in Lean 4. Amounts are whole minor units: cents for USD, yen for JPY.
+//
+// A nil result with a nil error means that the operation has no answer: the currencies differ
+// in Add, Sub, or Total, or the divisor, denominator, part count, or weight sum is zero. An
+// error means that an argument is invalid, such as a nil or negative *big.Int where a natural
+// number is required.
 package leancent
 
 import (

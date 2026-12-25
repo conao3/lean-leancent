@@ -13,22 +13,27 @@ import {
 
 export type Currency = CurrencyType
 export type Rounding = RoundingModeType
-export type InputError = "empty" | "format" | "decimals" | "size" | "range" | "zero"
+export type InputError = "empty" | "format" | "decimals" | "size" | "range" | "zero" | "currency"
 export type Parsed<T> = { value: T } | { error: InputError }
 
 export const MAX_PARTS = 50
+export const MAX_DAYS = 100_000
 const MAX_DIGITS = 30
 const symbols: Record<Currency, string> = { USD: "$", JPY: "¥" }
+const otherSymbols: Record<Currency, RegExp> = { USD: /[¥円]/, JPY: /\$/ }
 export const decimalsOf = (currency: Currency) => Number(currencyDecimals(currency))
 
 /** Read a decimal number without going through a floating-point value. */
 function parseDecimal(input: string): Parsed<{ digits: bigint; scale: number }> {
   const text = input
     .normalize("NFKC")
-    .replaceAll(/[\s,$¥円]/g, "")
+    .replaceAll(/[\s$¥円]/g, "")
     .replace(/^[\u2212\u30fc]/, "-")
   if (text === "") return { error: "empty" }
-  const match = /^([+-]?)(\d*)(?:\.(\d*))?$/.exec(text)
+  // A comma only groups thousands. Dropping any comma would read "1,5" as 15.
+  if (text.includes(",") && !/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(text))
+    return { error: "format" }
+  const match = /^([+-]?)(\d*)(?:\.(\d*))?$/.exec(text.replaceAll(",", ""))
   const [, sign, whole = "", fraction = ""] = match ?? []
   if (match === null || whole + fraction === "") return { error: "format" }
   if (whole.length + fraction.length > MAX_DIGITS) return { error: "size" }
@@ -38,6 +43,7 @@ function parseDecimal(input: string): Parsed<{ digits: bigint; scale: number }> 
 
 /** An amount in cents or yen. */
 export function parseAmount(input: string, currency: Currency): Parsed<bigint> {
+  if (otherSymbols[currency].test(input.normalize("NFKC"))) return { error: "currency" }
   const parsed = parseDecimal(input)
   if ("error" in parsed) return parsed
   const { digits, scale } = parsed.value
