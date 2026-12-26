@@ -1,0 +1,167 @@
+{
+  "base": "7b334f771e854680cc9186d746850423e804f151",
+  "toolchain": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "platform": "Linux x86_64",
+  "method": "Sequential warm builds. Wall time includes Lake startup and driver output capture. Compile-time guards ran at initial build and are cached. Counts cover runtime PASS lines and parity fixture cases separately.",
+  "runs": [
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.168167873,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.1790883,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.168181443,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.167639667,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.482021414,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.185841173,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.173363111,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.178061612,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.166435284,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.166600749,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.212258201,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.165043361,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.164871906,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.1631958,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.160468831,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.168786373,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.175839684,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.16253414,
+        "passed": 81
+      }
+    },
+    {
+      "native": {
+        "command": "lake test",
+        "exit": 0,
+        "wall_seconds": 0.179768282,
+        "passed": 96
+      },
+      "parity": {
+        "command": "lake exe leancent_parity bindings/parity-cases.json",
+        "exit": 0,
+        "wall_seconds": 0.164941645,
+        "passed": 81
+      }
+    }
+  ],
+  "flakes": 0,
+  "summary": {
+    "native": {
+      "runs": 10,
+      "passed_per_run": 96,
+      "failures": 0,
+      "median_seconds": 0.170772277,
+      "min_seconds": 0.160468831,
+      "max_seconds": 0.482021414
+    },
+    "parity": {
+      "runs": 10,
+      "passed_per_run": 81,
+      "failures": 0,
+      "median_seconds": 0.167120208,
+      "min_seconds": 0.16253414,
+      "max_seconds": 0.185841173
+    }
+  }
+}

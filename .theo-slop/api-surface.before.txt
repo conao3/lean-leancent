@@ -1,0 +1,750 @@
+7b334f771e854680cc9186d746850423e804f151 | Lean 4.35.0
+Import Leancent. Sorted environment names under Leancent excluding private
+and internal detail names, with types rendered by Lean.Meta.ppExpr.
+Includes generated declarations. Default proof arguments remain available
+on Money.split, divRound, mulDiv, allocate and allocateLargest.
+
+Leancent.Bindings.add? : Leancent.TaggedMoney → Leancent.TaggedMoney → Option Leancent.TaggedMoney
+Leancent.Bindings.add?_spec : ∀ (a b : Leancent.TaggedMoney),
+  Leancent.Bindings.add? a b =
+    if a.currency = b.currency then some { currency := a.currency, amount := a.amount + b.amount } else none
+Leancent.Bindings.allocate? : Leancent.TaggedMoney → List Nat → Option (List Leancent.TaggedMoney)
+Leancent.Bindings.allocate?_eq : ∀ (m : Leancent.TaggedMoney) (ws : List Nat),
+  Leancent.Bindings.allocate? m ws =
+    Option.map (fun x => List.map (fun r => { currency := m.currency, amount := r.amount }) x)
+      ({ amount := m.amount }.allocate? ws)
+Leancent.Bindings.allocate?_eq_none_iff : ∀ (m : Leancent.TaggedMoney) (ws : List Nat), Leancent.Bindings.allocate? m ws = none ↔ ws.sum = 0
+Leancent.Bindings.allocate?_spec : ∀ (m : Leancent.TaggedMoney) (ws : List Nat) (ps : List Leancent.TaggedMoney),
+  Leancent.Bindings.allocate? m ws = some ps →
+    (∀ (p : Leancent.TaggedMoney), p ∈ ps → p.currency = m.currency) ∧
+      ps.length = ws.length ∧
+        (List.map Leancent.TaggedMoney.amount ps).sum = m.amount ∧
+          ∀ (wp : Nat × Leancent.TaggedMoney),
+            wp ∈ ws.zip ps → (wp.snd.amount * ↑ws.sum - m.amount * ↑wp.fst).natAbs < ws.sum
+Leancent.Bindings.currencyCode : Leancent.Currency → String
+Leancent.Bindings.currencyCode_eq : ∀ (c : Leancent.Currency), Leancent.Bindings.currencyCode c = c.code
+Leancent.Bindings.currencyDecimals : Leancent.Currency → Nat
+Leancent.Bindings.currencyDecimals_eq : ∀ (c : Leancent.Currency), Leancent.Bindings.currencyDecimals c = c.decimals
+Leancent.Bindings.div? : Leancent.TaggedMoney → Nat → Leancent.RoundingMode → Option Leancent.TaggedMoney
+Leancent.Bindings.div?_eq : ∀ (m : Leancent.TaggedMoney) (d : Nat) (mode : Leancent.RoundingMode),
+  Leancent.Bindings.div? m d mode =
+    Option.map (fun r => { currency := m.currency, amount := r.amount }) ({ amount := m.amount }.div? d mode)
+Leancent.Bindings.div?_eq_none_iff : ∀ (m : Leancent.TaggedMoney) (d : Nat) (mode : Leancent.RoundingMode), Leancent.Bindings.div? m d mode = none ↔ d = 0
+Leancent.Bindings.div?_spec : ∀ (m r : Leancent.TaggedMoney) (d : Nat) (mode : Leancent.RoundingMode),
+  Leancent.Bindings.div? m d mode = some r → r.currency = m.currency ∧ 2 * (r.amount * ↑d - m.amount).natAbs ≤ d
+Leancent.Bindings.format : Leancent.TaggedMoney → String
+Leancent.Bindings.format_eq : ∀ (m : Leancent.TaggedMoney), Leancent.Bindings.format m = { amount := m.amount }.format
+Leancent.Bindings.jpy : Int → Leancent.TaggedMoney
+Leancent.Bindings.jpy_eq : ∀ (amount : Int), Leancent.Bindings.jpy amount = { currency := Leancent.Currency.JPY, amount := amount }
+Leancent.Bindings.jpy_spec : ∀ (amount : Int),
+  (Leancent.Bindings.jpy amount).currency = Leancent.Currency.JPY ∧ (Leancent.Bindings.jpy amount).amount = amount
+Leancent.Bindings.mkMoney : Leancent.Currency → Int → Leancent.TaggedMoney
+Leancent.Bindings.mkMoney_eq : ∀ (c : Leancent.Currency) (amount : Int), Leancent.Bindings.mkMoney c amount = { currency := c, amount := amount }
+Leancent.Bindings.mkMoney_spec : ∀ (c : Leancent.Currency) (amount : Int),
+  (Leancent.Bindings.mkMoney c amount).currency = c ∧ (Leancent.Bindings.mkMoney c amount).amount = amount
+Leancent.Bindings.mkRate : Nat → Nat → Leancent.Rate
+Leancent.Bindings.mkRate_eq : ∀ (mantissa exponent : Nat), Leancent.Bindings.mkRate mantissa exponent = { mantissa := mantissa, exponent := exponent }
+Leancent.Bindings.mkRate_spec : ∀ (mantissa exponent : Nat),
+  (Leancent.Bindings.mkRate mantissa exponent).mantissa = mantissa ∧
+    (Leancent.Bindings.mkRate mantissa exponent).exponent = exponent
+Leancent.Bindings.mulDiv? : Leancent.TaggedMoney → Nat → Nat → Leancent.RoundingMode → Option Leancent.TaggedMoney
+Leancent.Bindings.mulDiv?_eq : ∀ (m : Leancent.TaggedMoney) (num den : Nat) (mode : Leancent.RoundingMode),
+  Leancent.Bindings.mulDiv? m num den mode =
+    Option.map (fun r => { currency := m.currency, amount := r.amount }) ({ amount := m.amount }.mulDiv? num den mode)
+Leancent.Bindings.mulDiv?_eq_none_iff : ∀ (m : Leancent.TaggedMoney) (num den : Nat) (mode : Leancent.RoundingMode),
+  Leancent.Bindings.mulDiv? m num den mode = none ↔ den = 0
+Leancent.Bindings.mulDiv?_spec : ∀ (m r : Leancent.TaggedMoney) (num den : Nat) (mode : Leancent.RoundingMode),
+  Leancent.Bindings.mulDiv? m num den mode = some r →
+    r.currency = m.currency ∧ 2 * (r.amount * ↑den - m.amount * ↑num).natAbs ≤ den
+Leancent.Bindings.neg : Leancent.TaggedMoney → Leancent.TaggedMoney
+Leancent.Bindings.neg_eq : ∀ (m : Leancent.TaggedMoney),
+  Leancent.Bindings.neg m = { currency := m.currency, amount := (-{ amount := m.amount }).amount }
+Leancent.Bindings.neg_neg : ∀ (m : Leancent.TaggedMoney), Leancent.Bindings.neg (Leancent.Bindings.neg m) = m
+Leancent.Bindings.neg_spec : ∀ (m : Leancent.TaggedMoney),
+  (Leancent.Bindings.neg m).currency = m.currency ∧ (Leancent.Bindings.neg m).amount = -m.amount
+Leancent.Bindings.percent : Leancent.TaggedMoney → Leancent.Rate → Leancent.RoundingMode → Leancent.TaggedMoney
+Leancent.Bindings.percent_100 : ∀ (m : Leancent.TaggedMoney) (mode : Leancent.RoundingMode), Leancent.Bindings.percent m 100 mode = m
+Leancent.Bindings.percent_eq : ∀ (m : Leancent.TaggedMoney) (r : Leancent.Rate) (mode : Leancent.RoundingMode),
+  Leancent.Bindings.percent m r mode =
+    { currency := m.currency, amount := ({ amount := m.amount }.percent r mode).amount }
+Leancent.Bindings.percent_eq_mulDiv? : ∀ (m : Leancent.TaggedMoney) (r : Leancent.Rate) (mode : Leancent.RoundingMode),
+  Leancent.Bindings.mulDiv? m r.mantissa (100 * 10 ^ r.exponent) mode = some (Leancent.Bindings.percent m r mode)
+Leancent.Bindings.percent_spec : ∀ (m : Leancent.TaggedMoney) (r : Leancent.Rate) (mode : Leancent.RoundingMode),
+  (Leancent.Bindings.percent m r mode).currency = m.currency ∧
+    2 * ((Leancent.Bindings.percent m r mode).amount * ↑(100 * 10 ^ r.exponent) - m.amount * ↑r.mantissa).natAbs ≤
+      100 * 10 ^ r.exponent
+Leancent.Bindings.split? : Leancent.TaggedMoney → Nat → Option (List Leancent.TaggedMoney)
+Leancent.Bindings.split?_eq : ∀ (m : Leancent.TaggedMoney) (k : Nat),
+  Leancent.Bindings.split? m k =
+    Option.map (fun x => List.map (fun r => { currency := m.currency, amount := r.amount }) x)
+      ({ amount := m.amount }.split? k)
+Leancent.Bindings.split?_eq_none_iff : ∀ (m : Leancent.TaggedMoney) (k : Nat), Leancent.Bindings.split? m k = none ↔ k = 0
+Leancent.Bindings.split?_spec : ∀ (m : Leancent.TaggedMoney) (k : Nat) (ps : List Leancent.TaggedMoney),
+  Leancent.Bindings.split? m k = some ps →
+    (∀ (p : Leancent.TaggedMoney), p ∈ ps → p.currency = m.currency) ∧
+      ps.length = k ∧
+        (List.map Leancent.TaggedMoney.amount ps).sum = m.amount ∧
+          ∀ (p : Leancent.TaggedMoney), p ∈ ps → ∀ (q : Leancent.TaggedMoney), q ∈ ps → (p.amount - q.amount).natAbs ≤ 1
+Leancent.Bindings.sub? : Leancent.TaggedMoney → Leancent.TaggedMoney → Option Leancent.TaggedMoney
+Leancent.Bindings.sub?_spec : ∀ (a b : Leancent.TaggedMoney),
+  Leancent.Bindings.sub? a b =
+    if a.currency = b.currency then some { currency := a.currency, amount := a.amount - b.amount } else none
+Leancent.Bindings.total? : Leancent.Currency → List Leancent.TaggedMoney → Option Leancent.TaggedMoney
+Leancent.Bindings.total?_eq_none_iff : ∀ (c : Leancent.Currency) (ms : List Leancent.TaggedMoney),
+  Leancent.Bindings.total? c ms = none ↔ ∃ m, m ∈ ms ∧ m.currency ≠ c
+Leancent.Bindings.total?_eq_some_iff : ∀ (c : Leancent.Currency) (ms : List Leancent.TaggedMoney) (r : Leancent.TaggedMoney),
+  Leancent.Bindings.total? c ms = some r ↔
+    (∀ (m : Leancent.TaggedMoney), m ∈ ms → m.currency = c) ∧
+      r = { currency := c, amount := (Leancent.Money.total (List.map (fun m => { amount := m.amount }) ms)).amount }
+Leancent.Bindings.usd : Int → Leancent.TaggedMoney
+Leancent.Bindings.usd_eq : ∀ (amount : Int), Leancent.Bindings.usd amount = { currency := Leancent.Currency.USD, amount := amount }
+Leancent.Bindings.usd_spec : ∀ (amount : Int),
+  (Leancent.Bindings.usd amount).currency = Leancent.Currency.USD ∧ (Leancent.Bindings.usd amount).amount = amount
+Leancent.Bindings.zero : Leancent.Currency → Leancent.TaggedMoney
+Leancent.Bindings.zero_eq : ∀ (c : Leancent.Currency), Leancent.Bindings.zero c = { currency := c, amount := Leancent.Money.zero.amount }
+Leancent.Bindings.zero_spec : ∀ (c : Leancent.Currency), (Leancent.Bindings.zero c).currency = c ∧ (Leancent.Bindings.zero c).amount = 0
+Leancent.Currency : Type
+Leancent.Currency.JPY : Leancent.Currency
+Leancent.Currency.JPY.elim : {motive : Leancent.Currency → Sort u} →
+  (t : Leancent.Currency) → t.ctorIdx = 1 → motive Leancent.Currency.JPY → motive t
+Leancent.Currency.JPY.sizeOf_spec : sizeOf Leancent.Currency.JPY = 1
+Leancent.Currency.USD : Leancent.Currency
+Leancent.Currency.USD.elim : {motive : Leancent.Currency → Sort u} →
+  (t : Leancent.Currency) → t.ctorIdx = 0 → motive Leancent.Currency.USD → motive t
+Leancent.Currency.USD.sizeOf_spec : sizeOf Leancent.Currency.USD = 1
+Leancent.Currency.casesOn : {motive : Leancent.Currency → Sort u} →
+  (t : Leancent.Currency) → motive Leancent.Currency.USD → motive Leancent.Currency.JPY → motive t
+Leancent.Currency.code : Leancent.Currency → String
+Leancent.Currency.ctorElim : {motive : Leancent.Currency → Sort u} →
+  (ctorIdx : Nat) → (t : Leancent.Currency) → ctorIdx = t.ctorIdx → Leancent.Currency.ctorElimType ctorIdx → motive t
+Leancent.Currency.ctorElimType : {motive : Leancent.Currency → Sort u} → Nat → Sort (max 1 u)
+Leancent.Currency.ctorIdx : Leancent.Currency → Nat
+Leancent.Currency.decimals : Leancent.Currency → Nat
+Leancent.Currency.noConfusion : {P : Sort v✝} → {x y : Leancent.Currency} → x = y → Leancent.Currency.noConfusionType P x y
+Leancent.Currency.noConfusionType : Sort v✝ → Leancent.Currency → Leancent.Currency → Sort v✝
+Leancent.Currency.ofNat : Nat → Leancent.Currency
+Leancent.Currency.ofNat_ctorIdx : ∀ (x : Leancent.Currency), Leancent.Currency.ofNat x.ctorIdx = x
+Leancent.Currency.rec : {motive : Leancent.Currency → Sort u} →
+  motive Leancent.Currency.USD → motive Leancent.Currency.JPY → (t : Leancent.Currency) → motive t
+Leancent.Currency.recOn : {motive : Leancent.Currency → Sort u} →
+  (t : Leancent.Currency) → motive Leancent.Currency.USD → motive Leancent.Currency.JPY → motive t
+Leancent.Ledger : Leancent.Currency → Type
+Leancent.Ledger.balance : {c : Leancent.Currency} → Leancent.Ledger c → String → Leancent.Money c
+Leancent.Ledger.balances : {c : Leancent.Currency} → Leancent.Ledger c → List (Leancent.Posting c)
+Leancent.Ledger.casesOn : {c : Leancent.Currency} →
+  {motive : Leancent.Ledger c → Sort u} →
+    (t : Leancent.Ledger c) →
+      ((transactions : List (Leancent.Transaction c)) → motive { transactions := transactions }) → motive t
+Leancent.Ledger.ctorIdx : {c : Leancent.Currency} → Leancent.Ledger c → Nat
+Leancent.Ledger.mk : {c : Leancent.Currency} → List (Leancent.Transaction c) → Leancent.Ledger c
+Leancent.Ledger.mk.inj : ∀ {c : Leancent.Currency} {transactions transactions_1 : List (Leancent.Transaction c)},
+  { transactions := transactions } = { transactions := transactions_1 } → transactions = transactions_1
+Leancent.Ledger.mk.injEq : ∀ {c : Leancent.Currency} (transactions transactions_1 : List (Leancent.Transaction c)),
+  ({ transactions := transactions } = { transactions := transactions_1 }) = (transactions = transactions_1)
+Leancent.Ledger.mk.noConfusion : {c : Leancent.Currency} →
+  {P : Sort u} →
+    {transactions transactions' : List (Leancent.Transaction c)} →
+      { transactions := transactions } = { transactions := transactions' } → (transactions ≍ transactions' → P) → P
+Leancent.Ledger.mk.sizeOf_spec : ∀ {c : Leancent.Currency} (transactions : List (Leancent.Transaction c)),
+  sizeOf { transactions := transactions } = 1 + sizeOf transactions
+Leancent.Ledger.net : {c : Leancent.Currency} → Leancent.Ledger c → Leancent.Money c
+Leancent.Ledger.net_post : ∀ {c : Leancent.Currency} (l : Leancent.Ledger c) (t : Leancent.Transaction c), (l.post t).net = l.net
+Leancent.Ledger.net_zero : ∀ {c : Leancent.Currency} (l : Leancent.Ledger c), l.net = 0
+Leancent.Ledger.noConfusion : {P : Sort u} →
+  {c : Leancent.Currency} →
+    {t : Leancent.Ledger c} →
+      {c' : Leancent.Currency} → {t' : Leancent.Ledger c'} → c = c' → t ≍ t' → Leancent.Ledger.noConfusionType P t t'
+Leancent.Ledger.noConfusionType : Sort u → {c : Leancent.Currency} → Leancent.Ledger c → {c' : Leancent.Currency} → Leancent.Ledger c' → Sort u
+Leancent.Ledger.post : {c : Leancent.Currency} → Leancent.Ledger c → Leancent.Transaction c → Leancent.Ledger c
+Leancent.Ledger.rec : {c : Leancent.Currency} →
+  {motive : Leancent.Ledger c → Sort u} →
+    ((transactions : List (Leancent.Transaction c)) → motive { transactions := transactions }) →
+      (t : Leancent.Ledger c) → motive t
+Leancent.Ledger.recOn : {c : Leancent.Currency} →
+  {motive : Leancent.Ledger c → Sort u} →
+    (t : Leancent.Ledger c) →
+      ((transactions : List (Leancent.Transaction c)) → motive { transactions := transactions }) → motive t
+Leancent.Ledger.transactions : {c : Leancent.Currency} → Leancent.Ledger c → List (Leancent.Transaction c)
+Leancent.Money : Leancent.Currency → Type
+Leancent.Money.add_amount : ∀ {c : Leancent.Currency} (a b : Leancent.Money c), (a + b).amount = a.amount + b.amount
+Leancent.Money.allocate : {c : Leancent.Currency} →
+  Leancent.Money c → (ws : List Nat) → autoParam (0 < ws.sum) Leancent.Money.allocate._auto_1 → List (Leancent.Money c)
+Leancent.Money.allocate.congr_simp : ∀ {c : Leancent.Currency} (m m_1 : Leancent.Money c),
+  m = m_1 → ∀ (ws ws_1 : List Nat) (e_ws : ws = ws_1) (_h : 0 < ws.sum), m.allocate ws _h = m_1.allocate ws_1 ⋯
+Leancent.Money.allocate? : {c : Leancent.Currency} → Leancent.Money c → List Nat → Option (List (Leancent.Money c))
+Leancent.Money.allocate?_nil : ∀ {c : Leancent.Currency} (m : Leancent.Money c), m.allocate? [] = none
+Leancent.Money.allocate?_pos : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum),
+  m.allocate? ws = some (m.allocate ws h)
+Leancent.Money.allocate?_spec : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (xs : List (Leancent.Money c)),
+  m.allocate? ws = some xs → Leancent.Money.total xs = m ∧ xs.length = ws.length
+Leancent.Money.allocate?_zero_sum : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat), ws.sum = 0 → m.allocate? ws = none
+Leancent.Money.allocateLargest : {c : Leancent.Currency} →
+  Leancent.Money c →
+    (ws : List Nat) → autoParam (0 < ws.sum) Leancent.Money.allocateLargest._auto_1 → List (Leancent.Money c)
+Leancent.Money.allocateLargest.congr_simp : ∀ {c : Leancent.Currency} (m m_1 : Leancent.Money c),
+  m = m_1 →
+    ∀ (ws ws_1 : List Nat) (e_ws : ws = ws_1) (_h : 0 < ws.sum), m.allocateLargest ws _h = m_1.allocateLargest ws_1 ⋯
+Leancent.Money.allocateLargest? : {c : Leancent.Currency} → Leancent.Money c → List Nat → Option (List (Leancent.Money c))
+Leancent.Money.allocateLargest?_spec : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (xs : List (Leancent.Money c)),
+  m.allocateLargest? ws = some xs →
+    Leancent.Money.total xs = m ∧
+      xs.length = ws.length ∧
+        ∀ (wp : Nat × Leancent.Money c), wp ∈ ws.zip xs → (wp.snd.amount * ↑ws.sum - m.amount * ↑wp.fst).natAbs < ws.sum
+Leancent.Money.allocateLargest_quota : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum) (wp : Nat × Leancent.Money c),
+  wp ∈ ws.zip (m.allocateLargest ws h) → (wp.snd.amount * ↑ws.sum - m.amount * ↑wp.fst).natAbs < ws.sum
+Leancent.Money.allocate_neg : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum),
+  (-m).allocate ws h = List.map (fun p => -p) (m.allocate ws h)
+Leancent.Money.allocate_nonneg : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum),
+  0 ≤ m.amount → ∀ (p : Leancent.Money c), p ∈ m.allocate ws h → 0 ≤ p.amount
+Leancent.Money.allocate_quota : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum) (wp : Nat × Leancent.Money c),
+  wp ∈ ws.zip (m.allocate ws h) → (wp.snd.amount * ↑ws.sum - m.amount * ↑wp.fst).natAbs < ws.sum
+Leancent.Money.allocate_zero_weight : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum) (wp : Nat × Leancent.Money c),
+  wp ∈ ws.zip (m.allocate ws h) → wp.fst = 0 → wp.snd = 0
+Leancent.Money.amount : {c : Leancent.Currency} → Leancent.Money c → Int
+Leancent.Money.casesOn : {c : Leancent.Currency} →
+  {motive : Leancent.Money c → Sort u} →
+    (t : Leancent.Money c) → ((amount : Int) → motive { amount := amount }) → motive t
+Leancent.Money.ctorIdx : {c : Leancent.Currency} → Leancent.Money c → Nat
+Leancent.Money.div? : {c : Leancent.Currency} → Leancent.Money c → Nat → Leancent.RoundingMode → Option (Leancent.Money c)
+Leancent.Money.div?_pos : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (d : Nat) (mode : Leancent.RoundingMode) (h : 0 < d),
+  m.div? d mode = some (m.divRound d mode h)
+Leancent.Money.div?_zero : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (mode : Leancent.RoundingMode), m.div? 0 mode = none
+Leancent.Money.divRound : {c : Leancent.Currency} →
+  Leancent.Money c →
+    (d : Nat) → Leancent.RoundingMode → autoParam (0 < d) Leancent.Money.divRound._auto_1 → Leancent.Money c
+Leancent.Money.divRound.congr_simp : ∀ {c : Leancent.Currency} (m m_1 : Leancent.Money c),
+  m = m_1 →
+    ∀ (d d_1 : Nat) (e_d : d = d_1) (mode mode_1 : Leancent.RoundingMode),
+      mode = mode_1 → ∀ (_h : 0 < d), m.divRound d mode _h = m_1.divRound d_1 mode_1 ⋯
+Leancent.Money.divRound_error : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (d : Nat) (mode : Leancent.RoundingMode) (h : 0 < d),
+  2 * ((m.divRound d mode h).amount * ↑d - m.amount).natAbs ≤ d
+Leancent.Money.divRound_exact : ∀ {c : Leancent.Currency} (k : Int) (d : Nat) (mode : Leancent.RoundingMode) (h : 0 < d),
+  { amount := k * ↑d }.divRound d mode h = { amount := k }
+Leancent.Money.divRound_halfEven_tie : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (d : Nat) (h : 0 < d),
+  2 * (m.amount.natAbs % d) = d →
+    (m.divRound d Leancent.RoundingMode.halfEven h).amount =
+      m.amount.sign * ↑(if m.amount.natAbs / d % 2 = 0 then m.amount.natAbs / d else m.amount.natAbs / d + 1)
+Leancent.Money.divRound_halfUp_tie : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (d : Nat) (h : 0 < d),
+  2 * (m.amount.natAbs % d) = d →
+    (m.divRound d Leancent.RoundingMode.halfUp h).amount = m.amount.sign * ↑(m.amount.natAbs / d + 1)
+Leancent.Money.divRound_neg : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (d : Nat) (mode : Leancent.RoundingMode) (h : 0 < d),
+  (-m).divRound d mode h = -m.divRound d mode h
+Leancent.Money.ext : ∀ {c : Leancent.Currency} {a b : Leancent.Money c}, a.amount = b.amount → a = b
+Leancent.Money.ext_iff : ∀ {c : Leancent.Currency} {a b : Leancent.Money c}, a = b ↔ a.amount = b.amount
+Leancent.Money.format : {c : Leancent.Currency} → Leancent.Money c → String
+Leancent.Money.instAdd : {c : Leancent.Currency} → Add (Leancent.Money c)
+Leancent.Money.instDecidableLe : {c : Leancent.Currency} → (a b : Leancent.Money c) → Decidable (a ≤ b)
+Leancent.Money.instDecidableLt : {c : Leancent.Currency} → (a b : Leancent.Money c) → Decidable (a < b)
+Leancent.Money.instLE : {c : Leancent.Currency} → LE (Leancent.Money c)
+Leancent.Money.instLT : {c : Leancent.Currency} → LT (Leancent.Money c)
+Leancent.Money.instNeg : {c : Leancent.Currency} → Neg (Leancent.Money c)
+Leancent.Money.instSub : {c : Leancent.Currency} → Sub (Leancent.Money c)
+Leancent.Money.instToString : {c : Leancent.Currency} → ToString (Leancent.Money c)
+Leancent.Money.instZero : {c : Leancent.Currency} → Zero (Leancent.Money c)
+Leancent.Money.length_allocate : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum), (m.allocate ws h).length = ws.length
+Leancent.Money.length_allocateLargest : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum),
+  (m.allocateLargest ws h).length = ws.length
+Leancent.Money.length_split : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (h : 0 < k), (m.split k h).length = k
+Leancent.Money.mk : {c : Leancent.Currency} → Int → Leancent.Money c
+Leancent.Money.mk.inj : ∀ {c : Leancent.Currency} {amount amount_1 : Int}, { amount := amount } = { amount := amount_1 } → amount = amount_1
+Leancent.Money.mk.injEq : ∀ {c : Leancent.Currency} (amount amount_1 : Int), ({ amount := amount } = { amount := amount_1 }) = (amount = amount_1)
+Leancent.Money.mk.noConfusion : {c : Leancent.Currency} →
+  {P : Sort u} → {amount amount' : Int} → { amount := amount } = { amount := amount' } → (amount = amount' → P) → P
+Leancent.Money.mk.sizeOf_spec : ∀ {c : Leancent.Currency} (amount : Int), sizeOf { amount := amount } = 1 + sizeOf amount
+Leancent.Money.mulDiv : {c : Leancent.Currency} →
+  Leancent.Money c →
+    Nat → (den : Nat) → Leancent.RoundingMode → autoParam (0 < den) Leancent.Money.mulDiv._auto_1 → Leancent.Money c
+Leancent.Money.mulDiv.congr_simp : ∀ {c : Leancent.Currency} (m m_1 : Leancent.Money c),
+  m = m_1 →
+    ∀ (num num_1 : Nat),
+      num = num_1 →
+        ∀ (den den_1 : Nat) (e_den : den = den_1) (mode mode_1 : Leancent.RoundingMode),
+          mode = mode_1 → ∀ (h : 0 < den), m.mulDiv num den mode h = m_1.mulDiv num_1 den_1 mode_1 ⋯
+Leancent.Money.mulDiv? : {c : Leancent.Currency} → Leancent.Money c → Nat → Nat → Leancent.RoundingMode → Option (Leancent.Money c)
+Leancent.Money.mulDiv?_pos : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (num den : Nat) (mode : Leancent.RoundingMode) (h : 0 < den),
+  m.mulDiv? num den mode = some (m.mulDiv num den mode h)
+Leancent.Money.mulDiv?_zero : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (num : Nat) (mode : Leancent.RoundingMode), m.mulDiv? num 0 mode = none
+Leancent.Money.mulDiv_error : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (num den : Nat) (mode : Leancent.RoundingMode) (h : 0 < den),
+  2 * ((m.mulDiv num den mode h).amount * ↑den - m.amount * ↑num).natAbs ≤ den
+Leancent.Money.mulDiv_exact : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (num den : Nat) (k : Int) (mode : Leancent.RoundingMode) (h : 0 < den),
+  m.amount * ↑num = k * ↑den → m.mulDiv num den mode h = { amount := k }
+Leancent.Money.mulDiv_neg : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (num den : Nat) (mode : Leancent.RoundingMode) (h : 0 < den),
+  (-m).mulDiv num den mode h = -m.mulDiv num den mode h
+Leancent.Money.neg_amount : ∀ {c : Leancent.Currency} (a : Leancent.Money c), (-a).amount = -a.amount
+Leancent.Money.noConfusion : {P : Sort u} →
+  {c : Leancent.Currency} →
+    {t : Leancent.Money c} →
+      {c' : Leancent.Currency} → {t' : Leancent.Money c'} → c = c' → t ≍ t' → Leancent.Money.noConfusionType P t t'
+Leancent.Money.noConfusionType : Sort u → {c : Leancent.Currency} → Leancent.Money c → {c' : Leancent.Currency} → Leancent.Money c' → Sort u
+Leancent.Money.percent : {c : Leancent.Currency} → Leancent.Money c → Leancent.Rate → Leancent.RoundingMode → Leancent.Money c
+Leancent.Money.percent_100 : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (mode : Leancent.RoundingMode), m.percent 100 mode = m
+Leancent.Money.percent_eq_mulDiv : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (r : Leancent.Rate) (mode : Leancent.RoundingMode),
+  m.percent r mode = m.mulDiv r.mantissa (100 * 10 ^ r.exponent) mode ⋯
+Leancent.Money.percent_error : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (r : Leancent.Rate) (mode : Leancent.RoundingMode),
+  2 * ((m.percent r mode).amount * ↑(100 * 10 ^ r.exponent) - m.amount * ↑r.mantissa).natAbs ≤ 100 * 10 ^ r.exponent
+Leancent.Money.percent_neg : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (r : Leancent.Rate) (mode : Leancent.RoundingMode),
+  (-m).percent r mode = -m.percent r mode
+Leancent.Money.percent_one_hundred : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (r : Leancent.Rate) (mode : Leancent.RoundingMode),
+  r.mantissa = 100 * 10 ^ r.exponent → m.percent r mode = m
+Leancent.Money.rec : {c : Leancent.Currency} →
+  {motive : Leancent.Money c → Sort u} →
+    ((amount : Int) → motive { amount := amount }) → (t : Leancent.Money c) → motive t
+Leancent.Money.recOn : {c : Leancent.Currency} →
+  {motive : Leancent.Money c → Sort u} →
+    (t : Leancent.Money c) → ((amount : Int) → motive { amount := amount }) → motive t
+Leancent.Money.split : {c : Leancent.Currency} →
+  Leancent.Money c → (k : Nat) → autoParam (0 < k) Leancent.Money.split._auto_1 → List (Leancent.Money c)
+Leancent.Money.split.congr_simp : ∀ {c : Leancent.Currency} (m m_1 : Leancent.Money c),
+  m = m_1 → ∀ (k k_1 : Nat) (e_k : k = k_1) (_h : 0 < k), m.split k _h = m_1.split k_1 ⋯
+Leancent.Money.split? : {c : Leancent.Currency} → Leancent.Money c → Nat → Option (List (Leancent.Money c))
+Leancent.Money.split?_pos : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (h : 0 < k), m.split? k = some (m.split k h)
+Leancent.Money.split?_spec : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (ps : List (Leancent.Money c)),
+  m.split? k = some ps → Leancent.Money.total ps = m ∧ ps.length = k
+Leancent.Money.split?_zero : ∀ {c : Leancent.Currency} (m : Leancent.Money c), m.split? 0 = none
+Leancent.Money.split_eq_replicate_append : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (h : 0 < k),
+  m.split k h =
+    List.replicate (m.amount.natAbs % k) { amount := m.amount.sign * ↑(m.amount.natAbs / k + 1) } ++
+      List.replicate (k - m.amount.natAbs % k) { amount := m.amount.sign * ↑(m.amount.natAbs / k) }
+Leancent.Money.split_fair : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (h : 0 < k) (p : Leancent.Money c),
+  p ∈ m.split k h → ∀ (q : Leancent.Money c), q ∈ m.split k h → (p.amount - q.amount).natAbs ≤ 1
+Leancent.Money.split_neg : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (h : 0 < k),
+  (-m).split k h = List.map (fun p => -p) (m.split k h)
+Leancent.Money.split_nonneg : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (h : 0 < k),
+  0 ≤ m.amount → ∀ (p : Leancent.Money c), p ∈ m.split k h → 0 ≤ p.amount
+Leancent.Money.split_quota : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (h : 0 < k) (p : Leancent.Money c),
+  p ∈ m.split k h → (p.amount * ↑k - m.amount).natAbs < k
+Leancent.Money.sub_amount : ∀ {c : Leancent.Currency} (a b : Leancent.Money c), (a - b).amount = a.amount - b.amount
+Leancent.Money.total : {c : Leancent.Currency} → List (Leancent.Money c) → Leancent.Money c
+Leancent.Money.total_allocate : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum),
+  Leancent.Money.total (m.allocate ws h) = m
+Leancent.Money.total_allocateLargest : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum),
+  Leancent.Money.total (m.allocateLargest ws h) = m
+Leancent.Money.total_amount : ∀ {c : Leancent.Currency} (xs : List (Leancent.Money c)),
+  (Leancent.Money.total xs).amount = (List.map Leancent.Money.amount xs).sum
+Leancent.Money.total_split : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (k : Nat) (h : 0 < k), Leancent.Money.total (m.split k h) = m
+Leancent.Money.total_take_allocate : ∀ {c : Leancent.Currency} (m : Leancent.Money c) (ws : List Nat) (h : 0 < ws.sum) (k : Nat),
+  (Leancent.Money.total (List.take k (m.allocate ws h))).amount =
+    m.amount.sign * ↑(m.amount.natAbs - m.amount.natAbs * (List.drop k ws).sum / ws.sum)
+Leancent.Money.zero : {c : Leancent.Currency} → Leancent.Money c
+Leancent.Money.zero_amount : ∀ {c : Leancent.Currency}, Leancent.Money.amount 0 = 0
+Leancent.Posting : Leancent.Currency → Type
+Leancent.Posting.account : {c : Leancent.Currency} → Leancent.Posting c → String
+Leancent.Posting.casesOn : {c : Leancent.Currency} →
+  {motive : Leancent.Posting c → Sort u} →
+    (t : Leancent.Posting c) →
+      ((account : String) → (delta : Leancent.Money c) → motive { account := account, delta := delta }) → motive t
+Leancent.Posting.ctorIdx : {c : Leancent.Currency} → Leancent.Posting c → Nat
+Leancent.Posting.delta : {c : Leancent.Currency} → Leancent.Posting c → Leancent.Money c
+Leancent.Posting.mk : {c : Leancent.Currency} → String → Leancent.Money c → Leancent.Posting c
+Leancent.Posting.mk.inj : ∀ {c : Leancent.Currency} {account : String} {delta : Leancent.Money c} {account_1 : String}
+  {delta_1 : Leancent.Money c},
+  { account := account, delta := delta } = { account := account_1, delta := delta_1 } →
+    account = account_1 ∧ delta = delta_1
+Leancent.Posting.mk.injEq : ∀ {c : Leancent.Currency} (account : String) (delta : Leancent.Money c) (account_1 : String)
+  (delta_1 : Leancent.Money c),
+  ({ account := account, delta := delta } = { account := account_1, delta := delta_1 }) =
+    (account = account_1 ∧ delta = delta_1)
+Leancent.Posting.mk.noConfusion : {c : Leancent.Currency} →
+  {P : Sort u} →
+    {account : String} →
+      {delta : Leancent.Money c} →
+        {account' : String} →
+          {delta' : Leancent.Money c} →
+            { account := account, delta := delta } = { account := account', delta := delta' } →
+              (account = account' → delta ≍ delta' → P) → P
+Leancent.Posting.mk.sizeOf_spec : ∀ {c : Leancent.Currency} (account : String) (delta : Leancent.Money c),
+  sizeOf { account := account, delta := delta } = 1 + sizeOf account + sizeOf delta
+Leancent.Posting.noConfusion : {P : Sort u} →
+  {c : Leancent.Currency} →
+    {t : Leancent.Posting c} →
+      {c' : Leancent.Currency} → {t' : Leancent.Posting c'} → c = c' → t ≍ t' → Leancent.Posting.noConfusionType P t t'
+Leancent.Posting.noConfusionType : Sort u → {c : Leancent.Currency} → Leancent.Posting c → {c' : Leancent.Currency} → Leancent.Posting c' → Sort u
+Leancent.Posting.rec : {c : Leancent.Currency} →
+  {motive : Leancent.Posting c → Sort u} →
+    ((account : String) → (delta : Leancent.Money c) → motive { account := account, delta := delta }) →
+      (t : Leancent.Posting c) → motive t
+Leancent.Posting.recOn : {c : Leancent.Currency} →
+  {motive : Leancent.Posting c → Sort u} →
+    (t : Leancent.Posting c) →
+      ((account : String) → (delta : Leancent.Money c) → motive { account := account, delta := delta }) → motive t
+Leancent.Rate : Type
+Leancent.Rate.casesOn : {motive : Leancent.Rate → Sort u} →
+  (t : Leancent.Rate) → ((mantissa exponent : Nat) → motive { mantissa := mantissa, exponent := exponent }) → motive t
+Leancent.Rate.ctorIdx : Leancent.Rate → Nat
+Leancent.Rate.exponent : Leancent.Rate → Nat
+Leancent.Rate.instOfNat : {n : Nat} → OfNat Leancent.Rate n
+Leancent.Rate.instOfScientific : OfScientific Leancent.Rate
+Leancent.Rate.mantissa : Leancent.Rate → Nat
+Leancent.Rate.mk : Nat → Nat → Leancent.Rate
+Leancent.Rate.mk.inj : ∀ {mantissa exponent mantissa_1 exponent_1 : Nat},
+  { mantissa := mantissa, exponent := exponent } = { mantissa := mantissa_1, exponent := exponent_1 } →
+    mantissa = mantissa_1 ∧ exponent = exponent_1
+Leancent.Rate.mk.injEq : ∀ (mantissa exponent mantissa_1 exponent_1 : Nat),
+  ({ mantissa := mantissa, exponent := exponent } = { mantissa := mantissa_1, exponent := exponent_1 }) =
+    (mantissa = mantissa_1 ∧ exponent = exponent_1)
+Leancent.Rate.mk.noConfusion : {P : Sort u} →
+  {mantissa exponent mantissa' exponent' : Nat} →
+    { mantissa := mantissa, exponent := exponent } = { mantissa := mantissa', exponent := exponent' } →
+      (mantissa = mantissa' → exponent = exponent' → P) → P
+Leancent.Rate.mk.sizeOf_spec : ∀ (mantissa exponent : Nat),
+  sizeOf { mantissa := mantissa, exponent := exponent } = 1 + sizeOf mantissa + sizeOf exponent
+Leancent.Rate.noConfusion : {P : Sort u} → {t t' : Leancent.Rate} → t = t' → Leancent.Rate.noConfusionType P t t'
+Leancent.Rate.noConfusionType : Sort u → Leancent.Rate → Leancent.Rate → Sort u
+Leancent.Rate.rec : {motive : Leancent.Rate → Sort u} →
+  ((mantissa exponent : Nat) → motive { mantissa := mantissa, exponent := exponent }) → (t : Leancent.Rate) → motive t
+Leancent.Rate.recOn : {motive : Leancent.Rate → Sort u} →
+  (t : Leancent.Rate) → ((mantissa exponent : Nat) → motive { mantissa := mantissa, exponent := exponent }) → motive t
+Leancent.Rate.ten_pow_pos : ∀ (e : Nat), 0 < 10 ^ e
+Leancent.RoundingMode : Type
+Leancent.RoundingMode.casesOn : {motive : Leancent.RoundingMode → Sort u} →
+  (t : Leancent.RoundingMode) → motive Leancent.RoundingMode.halfEven → motive Leancent.RoundingMode.halfUp → motive t
+Leancent.RoundingMode.ctorElim : {motive : Leancent.RoundingMode → Sort u} →
+  (ctorIdx : Nat) →
+    (t : Leancent.RoundingMode) → ctorIdx = t.ctorIdx → Leancent.RoundingMode.ctorElimType ctorIdx → motive t
+Leancent.RoundingMode.ctorElimType : {motive : Leancent.RoundingMode → Sort u} → Nat → Sort (max 1 u)
+Leancent.RoundingMode.ctorIdx : Leancent.RoundingMode → Nat
+Leancent.RoundingMode.halfEven : Leancent.RoundingMode
+Leancent.RoundingMode.halfEven.elim : {motive : Leancent.RoundingMode → Sort u} →
+  (t : Leancent.RoundingMode) → t.ctorIdx = 0 → motive Leancent.RoundingMode.halfEven → motive t
+Leancent.RoundingMode.halfEven.sizeOf_spec : sizeOf Leancent.RoundingMode.halfEven = 1
+Leancent.RoundingMode.halfUp : Leancent.RoundingMode
+Leancent.RoundingMode.halfUp.elim : {motive : Leancent.RoundingMode → Sort u} →
+  (t : Leancent.RoundingMode) → t.ctorIdx = 1 → motive Leancent.RoundingMode.halfUp → motive t
+Leancent.RoundingMode.halfUp.sizeOf_spec : sizeOf Leancent.RoundingMode.halfUp = 1
+Leancent.RoundingMode.noConfusion : {P : Sort v✝} → {x y : Leancent.RoundingMode} → x = y → Leancent.RoundingMode.noConfusionType P x y
+Leancent.RoundingMode.noConfusionType : Sort v✝ → Leancent.RoundingMode → Leancent.RoundingMode → Sort v✝
+Leancent.RoundingMode.ofNat : Nat → Leancent.RoundingMode
+Leancent.RoundingMode.ofNat_ctorIdx : ∀ (x : Leancent.RoundingMode), Leancent.RoundingMode.ofNat x.ctorIdx = x
+Leancent.RoundingMode.rec : {motive : Leancent.RoundingMode → Sort u} →
+  motive Leancent.RoundingMode.halfEven → motive Leancent.RoundingMode.halfUp → (t : Leancent.RoundingMode) → motive t
+Leancent.RoundingMode.recOn : {motive : Leancent.RoundingMode → Sort u} →
+  (t : Leancent.RoundingMode) → motive Leancent.RoundingMode.halfEven → motive Leancent.RoundingMode.halfUp → motive t
+Leancent.TaggedMoney : Type
+Leancent.TaggedMoney.amount : Leancent.TaggedMoney → Int
+Leancent.TaggedMoney.casesOn : {motive : Leancent.TaggedMoney → Sort u} →
+  (t : Leancent.TaggedMoney) →
+    ((currency : Leancent.Currency) → (amount : Int) → motive { currency := currency, amount := amount }) → motive t
+Leancent.TaggedMoney.ctorIdx : Leancent.TaggedMoney → Nat
+Leancent.TaggedMoney.currency : Leancent.TaggedMoney → Leancent.Currency
+Leancent.TaggedMoney.mk : Leancent.Currency → Int → Leancent.TaggedMoney
+Leancent.TaggedMoney.mk.inj : ∀ {currency : Leancent.Currency} {amount : Int} {currency_1 : Leancent.Currency} {amount_1 : Int},
+  { currency := currency, amount := amount } = { currency := currency_1, amount := amount_1 } →
+    currency = currency_1 ∧ amount = amount_1
+Leancent.TaggedMoney.mk.injEq : ∀ (currency : Leancent.Currency) (amount : Int) (currency_1 : Leancent.Currency) (amount_1 : Int),
+  ({ currency := currency, amount := amount } = { currency := currency_1, amount := amount_1 }) =
+    (currency = currency_1 ∧ amount = amount_1)
+Leancent.TaggedMoney.mk.noConfusion : {P : Sort u} →
+  {currency : Leancent.Currency} →
+    {amount : Int} →
+      {currency' : Leancent.Currency} →
+        {amount' : Int} →
+          { currency := currency, amount := amount } = { currency := currency', amount := amount' } →
+            (currency = currency' → amount = amount' → P) → P
+Leancent.TaggedMoney.mk.sizeOf_spec : ∀ (currency : Leancent.Currency) (amount : Int),
+  sizeOf { currency := currency, amount := amount } = 1 + sizeOf currency + sizeOf amount
+Leancent.TaggedMoney.noConfusion : {P : Sort u} → {t t' : Leancent.TaggedMoney} → t = t' → Leancent.TaggedMoney.noConfusionType P t t'
+Leancent.TaggedMoney.noConfusionType : Sort u → Leancent.TaggedMoney → Leancent.TaggedMoney → Sort u
+Leancent.TaggedMoney.rec : {motive : Leancent.TaggedMoney → Sort u} →
+  ((currency : Leancent.Currency) → (amount : Int) → motive { currency := currency, amount := amount }) →
+    (t : Leancent.TaggedMoney) → motive t
+Leancent.TaggedMoney.recOn : {motive : Leancent.TaggedMoney → Sort u} →
+  (t : Leancent.TaggedMoney) →
+    ((currency : Leancent.Currency) → (amount : Int) → motive { currency := currency, amount := amount }) → motive t
+Leancent.Transaction : Leancent.Currency → Type
+Leancent.Transaction.balanced : ∀ {c : Leancent.Currency} (self : Leancent.Transaction c),
+  Leancent.Money.total (List.map Leancent.Posting.delta self.postings) = 0
+Leancent.Transaction.casesOn : {c : Leancent.Currency} →
+  {motive : Leancent.Transaction c → Sort u} →
+    (t : Leancent.Transaction c) →
+      ((postings : List (Leancent.Posting c)) →
+          (balanced : Leancent.Money.total (List.map Leancent.Posting.delta postings) = 0) →
+            motive { postings := postings, balanced := balanced }) →
+        motive t
+Leancent.Transaction.check? : {c : Leancent.Currency} → List (Leancent.Posting c) → Option (Leancent.Transaction c)
+Leancent.Transaction.ctorIdx : {c : Leancent.Currency} → Leancent.Transaction c → Nat
+Leancent.Transaction.mk : {c : Leancent.Currency} →
+  (postings : List (Leancent.Posting c)) →
+    Leancent.Money.total (List.map Leancent.Posting.delta postings) = 0 → Leancent.Transaction c
+Leancent.Transaction.mk.inj : ∀ {c : Leancent.Currency} {postings : List (Leancent.Posting c)}
+  {balanced : Leancent.Money.total (List.map Leancent.Posting.delta postings) = 0}
+  {postings_1 : List (Leancent.Posting c)}
+  {balanced_1 : Leancent.Money.total (List.map Leancent.Posting.delta postings_1) = 0},
+  { postings := postings, balanced := balanced } = { postings := postings_1, balanced := balanced_1 } →
+    postings = postings_1
+Leancent.Transaction.mk.injEq : ∀ {c : Leancent.Currency} (postings : List (Leancent.Posting c))
+  (balanced : Leancent.Money.total (List.map Leancent.Posting.delta postings) = 0)
+  (postings_1 : List (Leancent.Posting c))
+  (balanced_1 : Leancent.Money.total (List.map Leancent.Posting.delta postings_1) = 0),
+  ({ postings := postings, balanced := balanced } = { postings := postings_1, balanced := balanced_1 }) =
+    (postings = postings_1)
+Leancent.Transaction.mk.noConfusion : {c : Leancent.Currency} →
+  {P : Sort u} →
+    {postings : List (Leancent.Posting c)} →
+      {balanced : Leancent.Money.total (List.map Leancent.Posting.delta postings) = 0} →
+        {postings' : List (Leancent.Posting c)} →
+          {balanced' : Leancent.Money.total (List.map Leancent.Posting.delta postings') = 0} →
+            { postings := postings, balanced := balanced } = { postings := postings', balanced := balanced' } →
+              (postings ≍ postings' → P) → P
+Leancent.Transaction.mk.sizeOf_spec : ∀ {c : Leancent.Currency} (postings : List (Leancent.Posting c))
+  (balanced : Leancent.Money.total (List.map Leancent.Posting.delta postings) = 0),
+  sizeOf { postings := postings, balanced := balanced } = 1 + sizeOf postings + sizeOf balanced
+Leancent.Transaction.noConfusion : {P : Sort u} →
+  {c : Leancent.Currency} →
+    {t : Leancent.Transaction c} →
+      {c' : Leancent.Currency} →
+        {t' : Leancent.Transaction c'} → c = c' → t ≍ t' → Leancent.Transaction.noConfusionType P t t'
+Leancent.Transaction.noConfusionType : Sort u → {c : Leancent.Currency} → Leancent.Transaction c → {c' : Leancent.Currency} → Leancent.Transaction c' → Sort u
+Leancent.Transaction.postings : {c : Leancent.Currency} → Leancent.Transaction c → List (Leancent.Posting c)
+Leancent.Transaction.rec : {c : Leancent.Currency} →
+  {motive : Leancent.Transaction c → Sort u} →
+    ((postings : List (Leancent.Posting c)) →
+        (balanced : Leancent.Money.total (List.map Leancent.Posting.delta postings) = 0) →
+          motive { postings := postings, balanced := balanced }) →
+      (t : Leancent.Transaction c) → motive t
+Leancent.Transaction.recOn : {c : Leancent.Currency} →
+  {motive : Leancent.Transaction c → Sort u} →
+    (t : Leancent.Transaction c) →
+      ((postings : List (Leancent.Posting c)) →
+          (balanced : Leancent.Money.total (List.map Leancent.Posting.delta postings) = 0) →
+            motive { postings := postings, balanced := balanced }) →
+        motive t
+Leancent.Transaction.transfer : {c : Leancent.Currency} → String → String → Leancent.Money c → Leancent.Transaction c
+Leancent.instDecidableEqCurrency : DecidableEq Leancent.Currency
+Leancent.instDecidableEqMoney : {c : Leancent.Currency} → DecidableEq (Leancent.Money c)
+Leancent.instDecidableEqMoney.decEq : {c : Leancent.Currency} → (x x_1 : Leancent.Money c) → Decidable (x = x_1)
+Leancent.instDecidableEqPosting : {c : Leancent.Currency} → DecidableEq (Leancent.Posting c)
+Leancent.instDecidableEqPosting.decEq : {c : Leancent.Currency} → (x x_1 : Leancent.Posting c) → Decidable (x = x_1)
+Leancent.instDecidableEqRate : DecidableEq Leancent.Rate
+Leancent.instDecidableEqRate.decEq : (x x_1 : Leancent.Rate) → Decidable (x = x_1)
+Leancent.instDecidableEqRoundingMode : DecidableEq Leancent.RoundingMode
+Leancent.instDecidableEqTaggedMoney : DecidableEq Leancent.TaggedMoney
+Leancent.instDecidableEqTaggedMoney.decEq : (x x_1 : Leancent.TaggedMoney) → Decidable (x = x_1)
+Leancent.instInhabitedCurrency : Inhabited Leancent.Currency
+Leancent.instInhabitedCurrency.default : Leancent.Currency
+Leancent.instInhabitedMoney : {a : Leancent.Currency} → Inhabited (Leancent.Money a)
+Leancent.instInhabitedMoney.default : {c : Leancent.Currency} → Leancent.Money c
+Leancent.instInhabitedRate : Inhabited Leancent.Rate
+Leancent.instInhabitedRate.default : Leancent.Rate
+Leancent.instInhabitedRoundingMode : Inhabited Leancent.RoundingMode
+Leancent.instInhabitedRoundingMode.default : Leancent.RoundingMode
+Leancent.instInhabitedTaggedMoney : Inhabited Leancent.TaggedMoney
+Leancent.instInhabitedTaggedMoney.default : Leancent.TaggedMoney
+Leancent.instReprCurrency : Repr Leancent.Currency
+Leancent.instReprCurrency.repr : Leancent.Currency → Nat → Format
+Leancent.instReprMoney : {c : Leancent.Currency} → Repr (Leancent.Money c)
+Leancent.instReprMoney.repr : {c : Leancent.Currency} → Leancent.Money c → Nat → Format
+Leancent.instReprPosting : {c : Leancent.Currency} → Repr (Leancent.Posting c)
+Leancent.instReprPosting.repr : {c : Leancent.Currency} → Leancent.Posting c → Nat → Format
+Leancent.instReprRate : Repr Leancent.Rate
+Leancent.instReprRate.repr : Leancent.Rate → Nat → Format
+Leancent.instReprRoundingMode : Repr Leancent.RoundingMode
+Leancent.instReprRoundingMode.repr : Leancent.RoundingMode → Nat → Format
+Leancent.instReprTaggedMoney : Repr Leancent.TaggedMoney
+Leancent.instReprTaggedMoney.repr : Leancent.TaggedMoney → Nat → Format
+Leancent.jpy : Int → Leancent.Money Leancent.Currency.JPY
+Leancent.usd : Int → Leancent.Money Leancent.Currency.USD
+
+CLI (Main.lean)
+leancent split CUR AMOUNT COUNT
+leancent allocate CUR AMOUNT WEIGHT...  (Hamilton)
+leancent ledger CUR ACCOUNT DELTA...
+CUR = USD | JPY. Signed minor units. Success 0, invalid input 1.
+Tools: leancent_parity [CASES.json], leancent_diffgen [--seed N] [--per-op N] OUTPUT
+
+Host package entry points and generated function signatures
+
+bindings/typescript/src/index.ts
+export * from "./generated/leancent.ts"
+
+export {
+  Leancent_Currency as Currency,
+  Leancent_TaggedMoney as TaggedMoney,
+  Leancent_Rate as Rate,
+  Leancent_RoundingMode as RoundingMode,
+  addQ as add,
+  subQ as sub,
+  totalQ as total,
+  divQ as div,
+  mulDivQ as mulDiv,
+  splitQ as split,
+  allocateQ as allocate,
+} from "./generated/leancent.ts"
+
+export type {
+  Leancent_Currency as CurrencyType,
+  Leancent_CurrencyInput as CurrencyInput,
+  Leancent_TaggedMoney as TaggedMoneyType,
+  Leancent_TaggedMoneyInput as TaggedMoneyInput,
+  Leancent_Rate as RateType,
+  Leancent_RateInput as RateInput,
+  Leancent_RoundingMode as RoundingModeType,
+  Leancent_RoundingModeInput as RoundingModeInput,
+} from "./generated/leancent.ts"
+
+
+bindings/typescript/src/generated/leancent.ts
+export type Leancent_Currency = "USD" | "JPY"
+export type Leancent_CurrencyInput = "USD" | "JPY"
+export type Leancent_TaggedMoney = { readonly currency: Leancent_Currency; readonly amount: bigint }
+export type Leancent_TaggedMoneyInput = { readonly currency: Leancent_CurrencyInput; readonly amount: bigint | number | string }
+export type Leancent_RoundingMode = "halfEven" | "halfUp"
+export type Leancent_RoundingModeInput = "halfEven" | "halfUp"
+export type Leancent_Rate = { readonly mantissa: bigint; readonly exponent: bigint }
+export type Leancent_RateInput = { readonly mantissa: bigint | number | string; readonly exponent: bigint | number | string }
+export const Leancent_Currency: L.LeanSchema<Leancent_CurrencyInput, Leancent_Currency>
+export const Leancent_TaggedMoney: L.LeanSchema<Leancent_TaggedMoneyInput, Leancent_TaggedMoney>
+export const Leancent_RoundingMode: L.LeanSchema<Leancent_RoundingModeInput, Leancent_RoundingMode>
+export const Leancent_Rate: L.LeanSchema<Leancent_RateInput, Leancent_Rate>
+export function neg(m: Leancent_TaggedMoney): Leancent_TaggedMoney
+export function mulDivQ(m: Leancent_TaggedMoney, num: bigint | number, den: bigint | number, mode: Leancent_RoundingMode): Leancent_TaggedMoney | null
+export function zero(c: Leancent_Currency): Leancent_TaggedMoney
+export function mkMoney(c: Leancent_Currency, amount: bigint | number): Leancent_TaggedMoney
+export function currencyDecimals(c: Leancent_Currency): bigint
+export function mkRate(mantissa: bigint | number, exponent: bigint | number): Leancent_Rate
+export function totalQ(c: Leancent_Currency, ms: readonly Leancent_TaggedMoney[]): Leancent_TaggedMoney | null
+export function divQ(m: Leancent_TaggedMoney, d: bigint | number, mode: Leancent_RoundingMode): Leancent_TaggedMoney | null
+export function splitQ(m: Leancent_TaggedMoney, k: bigint | number): Leancent_TaggedMoney[] | null
+export function usd(amount: bigint | number): Leancent_TaggedMoney
+export function allocateQ(m: Leancent_TaggedMoney, ws: readonly (bigint | number)[]): Leancent_TaggedMoney[] | null
+export function format(m: Leancent_TaggedMoney): string
+export function addQ(a: Leancent_TaggedMoney, b: Leancent_TaggedMoney): Leancent_TaggedMoney | null
+export function jpy(amount: bigint | number): Leancent_TaggedMoney
+export function percent(m: Leancent_TaggedMoney, r: Leancent_Rate, mode: Leancent_RoundingMode): Leancent_TaggedMoney
+export function currencyCode(c: Leancent_Currency): string
+export function subQ(a: Leancent_TaggedMoney, b: Leancent_TaggedMoney): Leancent_TaggedMoney | null
+
+bindings/python/src/leancent/__init__.py
+    from leancent.generated import leancent
+    from leancent.generated.leancent import (
+        Leancent_Currency as Currency,
+        Leancent_Rate as Rate,
+        Leancent_RoundingMode as RoundingMode,
+        Leancent_TaggedMoney as TaggedMoney,
+        add_q as add,
+        allocate_q as allocate,
+        currencyCode as currency_code,
+        currencyDecimals as currency_decimals,
+        div_q as div,
+        format as format_money,
+        jpy,
+        mkMoney as mk_money,
+        mkRate as mk_rate,
+        mulDiv_q as mul_div,
+        neg,
+        percent,
+        split_q as split,
+        sub_q as sub,
+        total_q as total,
+        usd,
+        zero,
+    )
+__all__ = [
+    "Currency",
+    "Rate",
+    "RoundingMode",
+    "TaggedMoney",
+    "add",
+    "allocate",
+    "currency_code",
+    "currency_decimals",
+    "div",
+    "format_money",
+    "jpy",
+    "leancent",
+    "mk_money",
+    "mk_rate",
+    "mul_div",
+    "neg",
+    "percent",
+    "split",
+    "sub",
+    "total",
+    "usd",
+    "zero",
+]
+
+
+bindings/python/src/leancent/generated/leancent.py
+def _pub_neg(m: "Leancent_TaggedMoney") -> "Leancent_TaggedMoney":
+def _pub_mulDiv_q(m: "Leancent_TaggedMoney", num: "Nat", den: "Nat", mode: "Leancent_RoundingMode") -> "Leancent_TaggedMoney | None":
+def _pub_zero(c: "Leancent_Currency") -> "Leancent_TaggedMoney":
+def _pub_mkMoney(c: "Leancent_Currency", amount: "int") -> "Leancent_TaggedMoney":
+def _pub_currencyDecimals(c: "Leancent_Currency") -> "Nat":
+def _pub_mkRate(mantissa: "Nat", exponent: "Nat") -> "Leancent_Rate":
+def _pub_total_q(c: "Leancent_Currency", ms: "list[Leancent_TaggedMoney]") -> "Leancent_TaggedMoney | None":
+def _pub_div_q(m: "Leancent_TaggedMoney", d: "Nat", mode: "Leancent_RoundingMode") -> "Leancent_TaggedMoney | None":
+def _pub_split_q(m: "Leancent_TaggedMoney", k: "Nat") -> "list[Leancent_TaggedMoney] | None":
+def _pub_usd(amount: "int") -> "Leancent_TaggedMoney":
+def _pub_allocate_q(m: "Leancent_TaggedMoney", ws: "list[Nat]") -> "list[Leancent_TaggedMoney] | None":
+def _pub_format(m: "Leancent_TaggedMoney") -> "str":
+def _pub_add_q(a: "Leancent_TaggedMoney", b: "Leancent_TaggedMoney") -> "Leancent_TaggedMoney | None":
+def _pub_jpy(amount: "int") -> "Leancent_TaggedMoney":
+def _pub_percent(m: "Leancent_TaggedMoney", r: "Leancent_Rate", mode: "Leancent_RoundingMode") -> "Leancent_TaggedMoney":
+def _pub_currencyCode(c: "Leancent_Currency") -> "str":
+def _pub_sub_q(a: "Leancent_TaggedMoney", b: "Leancent_TaggedMoney") -> "Leancent_TaggedMoney | None":
+
+bindings/rust/src/lib.rs
+#![doc = include_str!("../README.md")]
+
+pub mod generated;
+
+pub use generated::leancent::{
+    add_q as add, allocate_q as allocate, currency_code, currency_decimals, div_q as div, format,
+    jpy, mk_money, mk_rate, mul_div_q as mul_div, neg, percent, split_q as split, sub_q as sub,
+    total_q as total, usd, zero, LeancentCurrency as Currency, LeancentRate as Rate,
+    LeancentRoundingMode as RoundingMode, LeancentTaggedMoney as TaggedMoney,
+};
+pub use leanfran::runtime::{Int, Nat};
+
+
+bindings/rust/src/generated/leancent.rs
+pub enum LeancentCurrency
+pub struct LeancentTaggedMoney { pub currency: LeancentCurrency, pub amount: rt::Int }
+pub enum LeancentRoundingMode
+pub struct LeancentRate { pub mantissa: rt::Nat, pub exponent: rt::Nat }
+pub fn neg(m: LeancentTaggedMoney) -> LeancentTaggedMoney
+pub fn mul_div_q(m: LeancentTaggedMoney, num: rt::Nat, den: rt::Nat, mode: LeancentRoundingMode) -> Option<LeancentTaggedMoney>
+pub fn zero(c: LeancentCurrency) -> LeancentTaggedMoney
+pub fn mk_money(c: LeancentCurrency, amount: rt::Int) -> LeancentTaggedMoney
+pub fn currency_decimals(c: LeancentCurrency) -> rt::Nat
+pub fn mk_rate(mantissa: rt::Nat, exponent: rt::Nat) -> LeancentRate
+pub fn total_q(c: LeancentCurrency, ms: Vec<LeancentTaggedMoney>) -> Option<LeancentTaggedMoney>
+pub fn div_q(m: LeancentTaggedMoney, d: rt::Nat, mode: LeancentRoundingMode) -> Option<LeancentTaggedMoney>
+pub fn split_q(m: LeancentTaggedMoney, k: rt::Nat) -> Option<Vec<LeancentTaggedMoney>>
+pub fn usd(amount: rt::Int) -> LeancentTaggedMoney
+pub fn allocate_q(m: LeancentTaggedMoney, ws: Vec<rt::Nat>) -> Option<Vec<LeancentTaggedMoney>>
+pub fn format(m: LeancentTaggedMoney) -> String
+pub fn add_q(a: LeancentTaggedMoney, b: LeancentTaggedMoney) -> Option<LeancentTaggedMoney>
+pub fn jpy(amount: rt::Int) -> LeancentTaggedMoney
+pub fn percent(m: LeancentTaggedMoney, r: LeancentRate, mode: LeancentRoundingMode) -> LeancentTaggedMoney
+pub fn currency_code(c: LeancentCurrency) -> String
+pub fn sub_q(a: LeancentTaggedMoney, b: LeancentTaggedMoney) -> Option<LeancentTaggedMoney>
+pub mod lean
+pub mod local
+
+bindings/go/leancent.go
+type Currency = lc.LeancentCurrency
+type TaggedMoney = lc.LeancentTaggedMoney
+type Rate = lc.LeancentRate
+type RoundingMode = lc.LeancentRoundingMode
+func USD() Currency
+func JPY() Currency
+func HalfEven() RoundingMode
+func HalfUp() RoundingMode
+func Usd(amount *big.Int) (TaggedMoney, error)
+func Jpy(amount *big.Int) (TaggedMoney, error)
+func MkMoney(c Currency, amount *big.Int) (TaggedMoney, error)
+func Zero(c Currency) TaggedMoney
+func Neg(m TaggedMoney) (TaggedMoney, error)
+func Add(a, b TaggedMoney) (*TaggedMoney, error)
+func Sub(a, b TaggedMoney) (*TaggedMoney, error)
+func Total(c Currency, ms []TaggedMoney) (*TaggedMoney, error)
+func Div(m TaggedMoney, d *big.Int, mode RoundingMode) (*TaggedMoney, error)
+func MulDiv(m TaggedMoney, num, den *big.Int, mode RoundingMode) (*TaggedMoney, error)
+func Split(m TaggedMoney, k *big.Int) (*[]TaggedMoney, error)
+func Allocate(m TaggedMoney, ws []*big.Int) (*[]TaggedMoney, error)
+func Percent(m TaggedMoney, r Rate, mode RoundingMode) (TaggedMoney, error)
+func MkRate(mantissa, exponent *big.Int) (Rate, error)
+func Format(m TaggedMoney) (string, error)
+func CurrencyCode(c Currency) string
+func CurrencyDecimals(c Currency) *big.Int

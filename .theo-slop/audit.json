@@ -1,0 +1,49 @@
+{
+  "base": "7b334f771e854680cc9186d746850423e804f151",
+  "stage": 1,
+  "status": "pending independent verification",
+  "findings": [
+    {
+      "id": "A1",
+      "kind": "test false positive",
+      "severity": "medium",
+      "path": "Tests/TypeErrors.lean",
+      "lines": [97, 98, 149, 152, 153, 158, 159],
+      "claim": "Any LT.lt hypothesis passes the positivity audit, even if independent of the divisor.",
+      "evidence": "In a temporary module, import Lean and Leancent, open Lean Elab Command Meta, define def Leancent.auditProbe (d : Nat) (_h : 1 < 2) : Nat := 1 / d, enter namespace Leancent.Tests and append lines 99 through EOF. lake env lean exited 0. Removing the unrelated hypothesis gave exit 1 for missing positivity.",
+      "recommendation": "Check that the left operand is zero and the right operand is the relevant divisor or weight sum. Include a negative control with an unrelated proposition."
+    },
+    {
+      "id": "A2",
+      "kind": "test false positive",
+      "severity": "medium",
+      "path": "scripts/test-tools.sh",
+      "lines": [19, 21, 60, 61, 62],
+      "claim": "The CLI success cases accept additional shares, wrong amounts and additional ledger rows because expect searches combined output for a substring.",
+      "evidence": "Sourcing lines 10-22 in Bash and running expect 0 \"1 1 0\" printf \"11 1 0 99\" returned 0. The simulated split has the wrong total and length.",
+      "recommendation": "Compare complete stdout for successful money CLI cases. Keep substring checks for diagnostic messages."
+    },
+    {
+      "id": "A3",
+      "kind": "unreachable checks",
+      "severity": "low",
+      "path": "ParityMain.lean",
+      "lines": [118, 139, 156, 174, 193, 214, 233, 249],
+      "claim": "All eight private category functions reject empty arrays after their only caller has already required positive exact sizes.",
+      "evidence": "Lines 11-13 and 268-283 enforce counts before dispatch. Replacing each category separately with [] and piping JSON into leancent_parity /dev/stdin produced exit 1 and case count mismatch for all eight, never has 0 cases.",
+      "recommendation": "Keep the central count checks and remove the eight redundant branches if the private call graph remains unchanged."
+    },
+    {
+      "id": "A4",
+      "kind": "redundant conditional",
+      "severity": "low",
+      "path": "site/scripts/test-browser.mjs",
+      "lines": [207],
+      "claim": "Both language branches expect the same negative split.",
+      "evidence": "Both literals are -334,-333,-333. The language comparison has no effect on the expected value.",
+      "recommendation": "Use one literal while keeping both locale runs and the assertion."
+    }
+  ],
+  "sleep_findings": [],
+  "duplicate_tests_confirmed": 0
+}
