@@ -41,6 +41,7 @@
               ./Leancent
               ./Tests.lean
               ./Tests
+              ./Main.lean
               ./TestMain.lean
               ./ParityMain.lean
               ./bindings/parity-cases.json
@@ -57,7 +58,7 @@
             buildPhase = ''
               runHook preBuild
               export HOME="$TMPDIR"
-              lake build --wfail Leancent leancent_test leancent_parity
+              lake build --wfail Leancent leancent leancent_test leancent_parity
               lake test
               lake exe leancent_parity bindings/parity-cases.json
               runHook postBuild
@@ -65,6 +66,7 @@
             installPhase = ''
               runHook preInstall
               mkdir -p "$out/bin" "$out/share/leancent"
+              cp .lake/build/bin/leancent "$out/bin/leancent"
               cp .lake/build/bin/leancent_test "$out/bin/leancent-test"
               cp -r Leancent.lean Leancent lakefile.toml lake-manifest.json lean-toolchain LICENSE "$out/share/leancent/"
               cp -r .lake/build "$out/share/leancent/build"

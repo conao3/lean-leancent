@@ -56,6 +56,18 @@ drift site/package.json 's/("leanfran": ")[0-9.]+/\10.0.1/' "leanfran version mi
 drift bindings/go/LICENSE '1d' "differs from root LICENSE"
 expect 0 "" bash "$check"
 
+cli=.lake/build/bin/leancent
+expect 0 "1 1 0" "$cli" split USD 2 3
+expect 0 "0 -1 0" "$cli" allocate JPY -1 1 5 2
+expect 0 $'bank USD -0.10\nfee USD 0.10' "$cli" ledger USD bank -10 fee 4 fee 6
+expect 1 "Expected" "$cli" split USD 1 0
+expect 1 "Expected" "$cli" allocate USD 1 0 0
+expect 1 "Expected" "$cli" allocate USD 1 -1 2
+expect 1 "Expected" "$cli" ledger USD bank -10 fee 9
+expect 1 "Expected" "$cli" ledger USD bank -10 fee
+expect 1 "Expected" "$cli" ledger JPY bank -10 fee USD 10
+expect 1 "Expected" "$cli" ledger EUR bank -10 fee 10
+
 diffgen=.lake/build/bin/leancent_diffgen
 expect 2 "missing value for --seed" "$diffgen" --seed
 expect 2 "missing value for --per-op" "$diffgen" --seed 1 --per-op

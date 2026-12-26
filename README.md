@@ -144,11 +144,11 @@ open Leancent
 #eval toString (jpy 500 - jpy 800)                         -- "JPY -300"
 -- usd 1 + jpy 1                                           -- compile-time type error
 
-#eval ((usd 10000).split 3).map (·.amount)                 -- [3334, 3333, 3333]
-#eval ((usd (-10000)).split? 3).map (·.map (·.amount))     -- some [-3334, -3333, -3333]
-#eval ((usd 10000).allocate [50, 30, 20]).map (·.amount)   -- [5000, 3000, 2000]
-#eval ((usd 2).allocate [1, 1, 1, 1]).map (·.amount)       -- [1, 0, 1, 0] (cumulative thresholds)
-#eval ((usd 2).split 4).map (·.amount)                     -- [1, 1, 0, 0] (front-loaded remainder)
+#eval ((usd 10000).split 3).map (fun m => m.amount)                 -- [3334, 3333, 3333]
+#eval ((usd (-10000)).split? 3).map (fun xs => xs.map (fun m => m.amount))     -- some [-3334, -3333, -3333]
+#eval ((usd 10000).allocate [50, 30, 20]).map (fun m => m.amount)   -- [5000, 3000, 2000]
+#eval ((usd 2).allocate [1, 1, 1, 1]).map (fun m => m.amount)       -- [1, 0, 1, 0] (cumulative thresholds)
+#eval ((usd 2).split 4).map (fun m => m.amount)                     -- [1, 1, 0, 0] (front-loaded remainder)
 
 #eval ((usd 10000).mulDiv 17 31 .halfEven).amount          -- 5484 ($100 * 17/31 rounded once)
 #eval ((usd 10000).percent 8.25 .halfEven).amount          -- 825  (decimal literal without Float)
@@ -159,6 +159,50 @@ open Leancent
 `split m k h`, `allocate m ws h`, `divRound m d mode h`, and `mulDiv m num den mode h` require a proof `h` that the divisor, denominator, or weight sum is positive. Literal arguments discharge `h` automatically (`(usd 1).split 0` and `(usd 1).allocate []` fail at compile time); runtime inputs can use `split?`, `allocate?`, `div?`, and `mulDiv?`, which return `none` on zero or empty divisors.
 
 Amounts, part counts, and rate exponents have no upper limit. Before passing untrusted input, limit the part count of `split` (the result has that many items) and the exponent of a `Rate` (`percent` computes `10 ^ exponent`).
+
+## Largest remainders and double entry
+
+Use `Money.allocateLargest` for Hamilton allocation. It rounds each proportional
+share of the magnitude down, gives one unit to each of the largest remaining
+fractions in descending order, and restores the sign. Input order breaks ties.
+Zero weights receive zero. The checked form `allocateLargest?` returns `none`
+for empty or all-zero weights. Equal weights give the same order as `split`.
+The cumulative method `Money.allocate` remains available for prefix rounding.
+
+`Money.total_allocateLargest` proves conservation. `Money.allocateLargest_quota`
+proves `|share * sumWeights - amount * weight| < sumWeights` for each recipient.
+`Money.split_quota` gives the corresponding strict bound for equal splits.
+Matching winning remainders to recipients can take quadratic time, so limit
+the number of weights from untrusted inputs.
+
+A `Ledger c` holds transactions of one currency. Each `Posting c` pairs an
+account name with a signed change. `Transaction.check?` accepts exactly the
+batches whose changes sum to zero, including an empty batch. A transfer
+subtracts from the source and adds to the destination. `Ledger.net_zero` and
+`Ledger.net_post` prove conservation after combining repeated accounts.
+
+```lean
+import Leancent
+open Leancent
+
+#eval ((usd 1).allocateLargest [1, 5, 2]).map (fun m => m.amount)  -- [0, 1, 0]
+def book := ({} : Ledger .USD).post (.transfer "cash" "rent" (usd 250))
+#eval (book.balance "cash").amount                         -- -250
+#eval book.net.amount                                      -- 0
+```
+
+The CLI accepts USD or JPY and signed integer minor units. Split and allocation
+print shares in input order. The ledger command checks a single nonempty batch
+of account and amount pairs and prints combined balances in first-seen order.
+Invalid input exits with status 1.
+
+```sh
+lake exe leancent split USD 2 3                       # 1 1 0
+lake exe leancent allocate JPY -1 1 5 2               # 0 -1 0
+lake exe leancent ledger USD bank -10 fee 4 fee 6
+# bank USD -0.10
+# fee USD 0.10
+```
 
 ## Rounding
 

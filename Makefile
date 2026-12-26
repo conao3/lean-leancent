@@ -1,6 +1,6 @@
 # Run inside the dev shell: `nix develop -c make check`.
 
-LEAN_SOURCES := Leancent.lean Leancent Tests.lean Tests TestMain.lean ParityMain.lean DiffMain.lean
+LEAN_SOURCES := Main.lean Leancent.lean Leancent Tests.lean Tests TestMain.lean ParityMain.lean DiffMain.lean
 DIFF_CASES := build/diff-cases.json
 DIFF_SEED ?=
 DIFF_PER_OP ?= 100
@@ -13,7 +13,7 @@ GENERATED_DIRS := \
 .PHONY: build test test-parity-lean test-tools format format-check check-metadata keel check audit generate check-generate bootstrap-bindings test-bindings diff-cases test-diff test-consumers site-check site-browser-test
 
 build:
-	lake build --wfail Leancent Tests leancent_test leancent_diffgen
+	lake build --wfail Leancent leancent Tests leancent_test leancent_diffgen
 
 test: build
 	lake test

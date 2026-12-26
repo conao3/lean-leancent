@@ -92,7 +92,7 @@ is false
 example := (usd 1).allocate []
 
 -- Metaprogramming boundary audit:
--- (1) All 7 zero-divisor helpers exist in the environment and are strictly `private`
+-- (1) All zero-divisor helpers exist in the environment and are strictly `private`
 --     (so neither removing `private` nor renaming a helper silently passes).
 -- (2) Every public `Leancent` definition taking `Nat` or `List Nat` either requires an
 --     explicit positivity proof (`0 < ...`) or is in the checked/constructor allowlist.
@@ -105,7 +105,11 @@ run_cmd liftTermElabM do
     `Leancent.RoundingMode.roundInt,
     `Leancent.allocGo,
     `Leancent.allocNat,
-    `Leancent.allocInt
+    `Leancent.allocInt,
+    `Leancent.Money.floors,
+    `Leancent.Money.residues,
+    `Leancent.Money.winners,
+    `Leancent.Money.distribute
   ]
   for target in requiredPrivateHelpers do
     if env.contains target then
@@ -123,6 +127,7 @@ run_cmd liftTermElabM do
     ``Leancent.Money.mulDiv?,
     ``Leancent.Money.split?,
     ``Leancent.Money.allocate?,
+    ``Leancent.Money.allocateLargest?,
     ``Leancent.Bindings.div?,
     ``Leancent.Bindings.mulDiv?,
     ``Leancent.Bindings.split?,
