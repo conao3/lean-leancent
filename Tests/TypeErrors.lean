@@ -91,6 +91,19 @@ is false
 #guard_msgs in
 example := (usd 1).allocate []
 
+private def hasPositiveGuard (xs : Array Expr) (operand : Expr) : MetaM Bool := do
+  let expected ← mkAppM ``LT.lt #[mkNatLit 0, operand]
+  xs.anyM fun x => do
+    let ty := (← inferType x).consumeTypeAnnotations
+    return (← isDefEq ty expected)
+
+-- A positive numerator cannot justify a zero denominator.
+run_cmd liftTermElabM do
+  let probe ← Term.elabType (← `(∀ (num den : Nat), 0 < num → Nat))
+  forallTelescope probe fun xs _ => do
+    if ← hasPositiveGuard xs xs[1]! then
+      throwError "accepted a numerator guard for the denominator"
+
 -- Metaprogramming boundary audit:
 -- (1) All zero-divisor helpers exist in the environment and are strictly `private`
 --     (so neither removing `private` nor renaming a helper silently passes).
@@ -143,24 +156,29 @@ run_cmd liftTermElabM do
       let lastStr := match declName with | .str _ s => s | _ => ""
       if !isInst && !auxSuffixes.contains lastStr then
         if let .defnInfo di := cinfo then
-          let (takesNat, hasPosProof, returnsProp) ← forallTelescopeReducing di.type fun xs body => do
-            let retProp ← isProp body
-            let mut hasNat := false
-            let mut hasLt := false
+          if natAllowlist.contains declName then continue
+          let guarded ← forallTelescopeReducing di.type fun xs body => do
+            if ← isProp body then return false
+            let mut found := false
             for x in xs do
-              let rawTy := (← inferType x).consumeTypeAnnotations
-              if (← isProp rawTy) && rawTy.isAppOfArity ``LT.lt 4 then
-                hasLt := true
-              let ty ← whnf rawTy
-              if ty.isConstOf ``Nat || (ty.isAppOfArity ``List 1 && ty.appArg!.isConstOf ``Nat) then
-                hasNat := true
-            pure (hasNat, hasLt, retProp)
-          if takesNat && !returnsProp && !natAllowlist.contains declName then
-            if hasPosProof then
-              verifiedGuarded := verifiedGuarded.push declName
-            else
-              throwError "public Nat-accepting definition '{declName}' lacks a positivity proof and is not allowlisted"
-  for expected in [``Leancent.Money.divRound, ``Leancent.Money.mulDiv, ``Leancent.Money.split, ``Leancent.Money.allocate] do
+              let ty ← whnf (← inferType x)
+              let operand ←
+                if ty.isConstOf ``Nat then
+                  -- mulDiv's numerator is allowed to be zero.
+                  if declName == ``Leancent.Money.mulDiv && (← x.fvarId!.getUserName) == `num then
+                    continue
+                  pure x
+                else if ty.isAppOfArity ``List 1 && ty.appArg!.isConstOf ``Nat then
+                  mkAppM ``List.sum #[x]
+                else
+                  continue
+              unless ← hasPositiveGuard xs operand do
+                throwError "'{declName}' lacks a positivity proof for {operand}"
+              found := true
+            return found
+          if guarded then verifiedGuarded := verifiedGuarded.push declName
+  for expected in [``Leancent.Money.divRound, ``Leancent.Money.mulDiv, ``Leancent.Money.split,
+      ``Leancent.Money.allocate, ``Leancent.Money.allocateLargest] do
     if !verifiedGuarded.contains expected then
       throwError "expected guarded definition '{expected}' was not verified by positivity-proof audit"
 

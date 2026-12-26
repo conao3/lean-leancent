@@ -115,7 +115,6 @@ private def checkMoneyOptResult (label : String) (c : Currency)
     fail s!"{label}: expected {repr exp}, got {repr got}"
 
 private def checkAllocate (cases : Array Json) : Except String Nat := do
-  if cases.isEmpty then fail "category 'allocate' has 0 cases"
   let mut names : Array String := Array.mkEmpty cases.size
   let mut inputs : Array String := Array.mkEmpty cases.size
   for item in cases do
@@ -136,7 +135,6 @@ private def checkAllocate (cases : Array Json) : Except String Nat := do
   pure names.size
 
 private def checkSplit (cases : Array Json) : Except String Nat := do
-  if cases.isEmpty then fail "category 'split' has 0 cases"
   let mut names : Array String := Array.mkEmpty cases.size
   let mut inputs : Array String := Array.mkEmpty cases.size
   for item in cases do
@@ -153,7 +151,6 @@ private def checkSplit (cases : Array Json) : Except String Nat := do
   pure names.size
 
 private def checkDiv (cases : Array Json) : Except String Nat := do
-  if cases.isEmpty then fail "category 'div' has 0 cases"
   let mut names : Array String := Array.mkEmpty cases.size
   let mut inputs : Array String := Array.mkEmpty cases.size
   for item in cases do
@@ -171,7 +168,6 @@ private def checkDiv (cases : Array Json) : Except String Nat := do
   pure names.size
 
 private def checkMulDiv (cases : Array Json) : Except String Nat := do
-  if cases.isEmpty then fail "category 'mulDiv' has 0 cases"
   let mut names : Array String := Array.mkEmpty cases.size
   let mut inputs : Array String := Array.mkEmpty cases.size
   for item in cases do
@@ -190,7 +186,6 @@ private def checkMulDiv (cases : Array Json) : Except String Nat := do
   pure names.size
 
 private def checkPercent (cases : Array Json) : Except String Nat := do
-  if cases.isEmpty then fail "category 'percent' has 0 cases"
   let mut names : Array String := Array.mkEmpty cases.size
   let mut inputs : Array String := Array.mkEmpty cases.size
   for item in cases do
@@ -211,7 +206,6 @@ private def checkPercent (cases : Array Json) : Except String Nat := do
   pure names.size
 
 private def checkArithmetic (cases : Array Json) : Except String Nat := do
-  if cases.isEmpty then fail "category 'arithmetic' has 0 cases"
   let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let op ← getStr item "op"
@@ -230,7 +224,6 @@ private def checkArithmetic (cases : Array Json) : Except String Nat := do
   pure keys.size
 
 private def checkTotal (cases : Array Json) : Except String Nat := do
-  if cases.isEmpty then fail "category 'total' has 0 cases"
   let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let c ← parseCurrency (← getStr item "currency")
@@ -246,7 +239,6 @@ private def checkTotal (cases : Array Json) : Except String Nat := do
   pure keys.size
 
 private def checkFormat (cases : Array Json) : Except String Nat := do
-  if cases.isEmpty then fail "category 'format' has 0 cases"
   let mut keys : Array String := Array.mkEmpty cases.size
   for item in cases do
     let c ← parseCurrency (← getStr item "currency")

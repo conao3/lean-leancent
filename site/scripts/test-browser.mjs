@@ -204,7 +204,7 @@ try {
     await type("period", "100001")
     await until("document.querySelector('main').innerText.includes('100000')")
     await preset(3, "even")
-    assert.equal(await shares(), lang === "en" ? "-334,-333,-333" : "-334,-333,-333")
+    assert.equal(await shares(), "-334,-333,-333")
 
     assert.equal(
       await evaluate(

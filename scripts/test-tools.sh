@@ -21,6 +21,13 @@ expect() {
   [[ $out == *"$text"* ]] || fail "'$*' did not print '$text': $out"
 }
 
+expect_stdout() {
+  local text="$1"
+  shift
+  "$@" >"$work/stdout" || fail "'$*' exited with $?"
+  printf '%s\n' "$text" | diff -u - "$work/stdout" || fail "unexpected stdout from '$*'"
+}
+
 files=(
   README.md LICENSE lakefile.toml lean-toolchain audit/lean-toolchain site/package.json
   scripts/check-metadata.sh
@@ -57,9 +64,9 @@ drift bindings/go/LICENSE '1d' "differs from root LICENSE"
 expect 0 "" bash "$check"
 
 cli=.lake/build/bin/leancent
-expect 0 "1 1 0" "$cli" split USD 2 3
-expect 0 "0 -1 0" "$cli" allocate JPY -1 1 5 2
-expect 0 $'bank USD -0.10\nfee USD 0.10' "$cli" ledger USD bank -10 fee 4 fee 6
+expect_stdout "1 1 0" "$cli" split USD 2 3
+expect_stdout "0 -1 0" "$cli" allocate JPY -1 1 5 2
+expect_stdout $'bank USD -0.10\nfee USD 0.10' "$cli" ledger USD bank -10 fee 4 fee 6
 expect 1 "Expected" "$cli" split USD 1 0
 expect 1 "Expected" "$cli" allocate USD 1 0 0
 expect 1 "Expected" "$cli" allocate USD 1 -1 2
