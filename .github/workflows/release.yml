@@ -43,6 +43,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@v32.1.1
+      - uses: nix-community/cache-nix-action@v7.0.2
+        with:
+          primary-key: nix-release-check-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
       - name: Choose version
         id: version
         env:
@@ -166,6 +170,10 @@ jobs:
           ref: refs/tags/v${{ needs.check.outputs.version }}
           persist-credentials: false
       - uses: cachix/install-nix-action@v32.1.1
+      - uses: nix-community/cache-nix-action@v7.0.2
+        with:
+          primary-key: nix-release-publish-npm-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
       - name: Build package
         run: nix develop .#bindings --command bash -c 'cd bindings/typescript && npm ci && npm run build'
       - uses: actions/setup-node@v7.2.0
@@ -202,6 +210,10 @@ jobs:
           ref: refs/tags/v${{ needs.check.outputs.version }}
           persist-credentials: false
       - uses: cachix/install-nix-action@v32.1.1
+      - uses: nix-community/cache-nix-action@v7.0.2
+        with:
+          primary-key: nix-release-publish-crates-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
       - name: Prepare the development shell
         run: nix develop .#bindings --command true
       - uses: rust-lang/crates-io-auth-action@v1.0.6
@@ -234,6 +246,10 @@ jobs:
           ref: refs/tags/v${{ needs.check.outputs.version }}
           persist-credentials: false
       - uses: cachix/install-nix-action@v32.1.1
+      - uses: nix-community/cache-nix-action@v7.0.2
+        with:
+          primary-key: nix-release-publish-pypi-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
       - name: Build package
         run: nix develop .#bindings --command uv --directory bindings/python build
       - uses: pypa/gh-action-pypi-publish@v1.14.3

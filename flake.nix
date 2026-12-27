@@ -29,7 +29,7 @@
           ...
         }:
         let
-          leankeel = inputs.leankeel.packages.${system}.default;
+          leankeel = inputs.leankeel.packages.${system}.default.overrideAttrs { doCheck = false; };
           leanfran = inputs.leanfran.packages.${system}.leanfran;
           src = pkgs.lib.fileset.toSource {
             root = ./.;
