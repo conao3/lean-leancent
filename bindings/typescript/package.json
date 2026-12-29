@@ -1,6 +1,6 @@
 {
   "name": "leancent",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "Apache-2.0",
   "description": "Type-safe money arithmetic, rounding, and allocation verified in Lean 4",
   "homepage": "https://sample.conao3.com/leancent/",

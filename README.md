@@ -48,7 +48,7 @@ For Lean 4, add `leancent` to `lakefile.toml` and run `lake update`:
 [[require]]
 name = "leancent"
 git = "https://github.com/conao3/lean-leancent"
-rev = "v0.2.1"
+rev = "v0.3.0"
 ```
 
 | Language | Install |
@@ -56,7 +56,7 @@ rev = "v0.2.1"
 | TypeScript | `npm install leancent` |
 | Python 3.12+ | `uv add leancent` or `pip install leancent` |
 | Rust | `cargo add leancent` |
-| Go 1.26+ | `go get github.com/conao3/lean-leancent/bindings/go@v0.2.1` |
+| Go 1.26+ | `go get github.com/conao3/lean-leancent/bindings/go@v0.3.0` |
 
 **Lean 4**
 
