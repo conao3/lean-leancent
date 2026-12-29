@@ -44,7 +44,7 @@ example : True := by
 -- Exact diagnostics reported for mixed currency addition and zero-divisor / empty-weight calls.
 /--
 error: failed to synthesize instance of type class
-  HAdd (Money Currency.USD) (Money Currency.JPY) ?m.7
+  HAdd (Money Currency.USD) (Money Currency.JPY) ?m.5
 
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 -/

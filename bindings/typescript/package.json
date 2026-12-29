@@ -34,6 +34,6 @@
   },
   "dependencies": {
     "fast-check": "4.11.1",
-    "leanfran": "0.20.0"
+    "leanfran": "0.32.0"
   }
 }

@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/conao3/lean-leancent/actions/workflows/ci.yml"><img src="https://github.com/conao3/lean-leancent/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/lean-leancent" alt="License: Apache-2.0"></a>
-  <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-v4.35.0-blue" alt="Lean v4.35.0"></a>
+  <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-v4.37.1-blue" alt="Lean v4.37.1"></a>
   <a href="https://github.com/conao3/lean-leancent/stargazers"><img src="https://img.shields.io/github/stars/conao3/lean-leancent?style=flat" alt="GitHub stars"></a>
 </p>
 
@@ -22,7 +22,7 @@
 
 # leancent
 
-Splitting `$100.00` three ways with rounded decimals pays `$33.33 × 3 = $99.99`, losing `$0.01`. Prorating `$100.00` over `17/31` days by rounding a daily rate first yields `$3.23 × 17 = $54.91` instead of `$54.84`, and untagged numbers let `USD` cents and `JPY` yen add together silently. `leancent` represents money as arbitrary-precision signed minor-unit integers indexed by currency in Lean 4 (`v4.35.0`, zero external Lake dependencies) and compiles `Leancent.Bindings` via [leanfran](https://github.com/conao3/lean-leanfran) to TypeScript, Python, Rust, and Go.
+Splitting `$100.00` three ways with rounded decimals pays `$33.33 × 3 = $99.99`, losing `$0.01`. Prorating `$100.00` over `17/31` days by rounding a daily rate first yields `$3.23 × 17 = $54.91` instead of `$54.84`, and untagged numbers let `USD` cents and `JPY` yen add together silently. `leancent` represents money as arbitrary-precision signed minor-unit integers indexed by currency in Lean 4 (`v4.37.1`, zero external Lake dependencies) and compiles `Leancent.Bindings` via [leanfran](https://github.com/conao3/lean-leanfran) to TypeScript, Python, Rust, and Go.
 
 Run a proven three-way split in one command (or try the [live demo](https://sample.conao3.com/leancent/)):
 

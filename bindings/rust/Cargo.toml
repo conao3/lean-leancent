@@ -10,7 +10,7 @@ homepage = "https://sample.conao3.com/leancent/"
 include = ["src/**", "Cargo.toml", "README.md", "LICENSE"]
 
 [dependencies]
-leanfran = "0.20.0"
+leanfran = "0.32.0"
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }

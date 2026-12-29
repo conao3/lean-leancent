@@ -14,10 +14,10 @@ open Leancent
 /-- info: 'Leancent.Money.ext' depends on axioms: [propext] -/
 #guard_msgs in #print axioms Money.ext
 
-/-- info: 'Leancent.Money.total_split' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.total_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.total_split
 
-/-- info: 'Leancent.Money.length_split' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.length_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.length_split
 
 /-- info: 'Leancent.Money.split?_zero' does not depend on any axioms -/
@@ -26,10 +26,10 @@ open Leancent
 /-- info: 'Leancent.Money.split?_pos' depends on axioms: [propext] -/
 #guard_msgs in #print axioms Money.split?_pos
 
-/-- info: 'Leancent.Money.split?_spec' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.split?_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.split?_spec
 
-/-- info: 'Leancent.Money.split_neg' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.split_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.split_neg
 
 /-- info: 'Leancent.Money.div?_zero' does not depend on any axioms -/
@@ -41,16 +41,16 @@ open Leancent
 /-- info: 'Leancent.Money.divRound_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.divRound_neg
 
-/-- info: 'Leancent.Money.divRound_exact' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.divRound_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.divRound_exact
 
-/-- info: 'Leancent.Money.split_fair' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.split_fair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.split_fair
 
-/-- info: 'Leancent.Money.split_nonneg' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.split_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.split_nonneg
 
-/-- info: 'Leancent.Money.split_eq_replicate_append' depends on axioms: [propext] -/
+/-- info: 'Leancent.Money.split_eq_replicate_append' depends on axioms: [propext, Classical.choice] -/
 #guard_msgs in #print axioms Money.split_eq_replicate_append
 
 /-- info: 'Leancent.Money.divRound_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -62,37 +62,37 @@ open Leancent
 /-- info: 'Leancent.Money.divRound_halfEven_tie' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.divRound_halfEven_tie
 
-/-- info: 'Leancent.Money.total_allocate' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.total_allocate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.total_allocate
 
 /-- info: 'Leancent.Money.length_allocate' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.length_allocate
 
-/-- info: 'Leancent.Money.allocate?_nil' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.allocate?_nil' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate?_nil
 
-/-- info: 'Leancent.Money.allocate?_zero_sum' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.allocate?_zero_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate?_zero_sum
 
-/-- info: 'Leancent.Money.allocate?_spec' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.allocate?_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate?_spec
 
 /-- info: 'Leancent.Money.allocate_neg' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate_neg
 
-/-- info: 'Leancent.Money.allocate_nonneg' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.allocate_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate_nonneg
 
-/-- info: 'Leancent.Money.allocate_quota' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.allocate_quota' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate_quota
 
 /-- info: 'Leancent.Money.allocate_zero_weight' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate_zero_weight
 
-/-- info: 'Leancent.Money.total_take_allocate' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.total_take_allocate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.total_take_allocate
 
-/-- info: 'Leancent.Money.allocate?_pos' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.allocate?_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.allocate?_pos
 
 /-- info: 'Leancent.Money.total_amount' depends on axioms: [propext] -/
@@ -113,10 +113,10 @@ open Leancent
 /-- info: 'Leancent.Money.percent_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.percent_error
 
-/-- info: 'Leancent.Money.percent_one_hundred' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.percent_one_hundred' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.percent_one_hundred
 
-/-- info: 'Leancent.Money.percent_100' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.percent_100' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.percent_100
 
 /-- info: 'Leancent.Money.percent_eq_mulDiv' does not depend on any axioms -/
@@ -128,7 +128,7 @@ open Leancent
 /-- info: 'Leancent.Money.mulDiv_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.mulDiv_error
 
-/-- info: 'Leancent.Money.mulDiv_exact' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Money.mulDiv_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Money.mulDiv_exact
 
 /-- info: 'Leancent.Money.mulDiv?_zero' does not depend on any axioms -/
@@ -167,16 +167,16 @@ open Leancent
 /-- info: 'Leancent.Bindings.split?_eq_none_iff' depends on axioms: [propext] -/
 #guard_msgs in #print axioms Bindings.split?_eq_none_iff
 
-/-- info: 'Leancent.Bindings.split?_spec' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Bindings.split?_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Bindings.split?_spec
 
-/-- info: 'Leancent.Bindings.allocate?_eq' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Bindings.allocate?_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Bindings.allocate?_eq
 
-/-- info: 'Leancent.Bindings.allocate?_eq_none_iff' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Bindings.allocate?_eq_none_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Bindings.allocate?_eq_none_iff
 
-/-- info: 'Leancent.Bindings.allocate?_spec' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Bindings.allocate?_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Bindings.allocate?_spec
 
 /-- info: 'Leancent.Bindings.percent_eq' does not depend on any axioms -/
@@ -188,7 +188,7 @@ open Leancent
 /-- info: 'Leancent.Bindings.percent_eq_mulDiv?' depends on axioms: [propext] -/
 #guard_msgs in #print axioms Bindings.percent_eq_mulDiv?
 
-/-- info: 'Leancent.Bindings.percent_100' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Leancent.Bindings.percent_100' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Bindings.percent_100
 
 /-- info: 'Leancent.Bindings.mkMoney_eq' does not depend on any axioms -/
