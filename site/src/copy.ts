@@ -114,6 +114,7 @@ const en = {
   rateSame: "That is the same amount here.",
   code: "The same calculation in TypeScript",
   privacy: "The calculation runs in your browser. Your amounts are not uploaded.",
+  adLabel: "Advertisements",
   howHeading: "How the leftover pennies are assigned",
   how: [
     {
@@ -178,6 +179,8 @@ const en = {
     otherHref: "https://s.conao3.com/blog/2026/78d188",
     otherLang: "ja" as Lang,
     package: "leancent on npm",
+    privacy: "Privacy Policy",
+    privacyHref: "https://s.conao3.com/en/privacy/",
   },
 }
 
@@ -275,6 +278,7 @@ const ja: Copy = {
   rateSame: "この金額では差は出ません。",
   code: "同じ計算を TypeScript で書く場合",
   privacy: "計算はブラウザ内で行います。入力した金額は送信されません。",
+  adLabel: "広告",
   howHeading: "端数の割り振り方",
   how: [
     {
@@ -339,6 +343,8 @@ const ja: Copy = {
     otherHref: "https://s.conao3.com/blog/2026/69019d",
     otherLang: "en",
     package: "npm の leancent",
+    privacy: "プライバシーポリシー",
+    privacyHref: "https://s.conao3.com/ja/privacy/",
   },
 }
 

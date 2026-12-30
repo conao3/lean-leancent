@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-aria-components"
+import { AdSlot } from "./AdSlot.tsx"
 import { Calculator, CurrencySelect, NumberInput } from "./Calculator.tsx"
 import { COPY, LANGS, type Copy, type Lang } from "./copy.ts"
 import { Footer, GithubIcon } from "./Footer.tsx"
@@ -163,6 +164,7 @@ export function App({ lang }: { lang: Lang }) {
             ))}
           </ul>
         </section>
+        <AdSlot label={t.adLabel} />
       </main>
       <Footer t={t} />
     </>
